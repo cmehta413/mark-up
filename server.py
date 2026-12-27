@@ -146,7 +146,7 @@ class Handler(BaseHTTPRequestHandler):
             case ("PUT", "/api/correction"):
                 word = str(data.get("word") or "").strip().lower().replace("’", "'")
                 sounds = " ".join(str(data.get("sounds_like") or "").lower().replace("’", "'").split())
-                if not re.fullmatch(r"[^\W\d_](?:[^\W\d_]|['-])*", word):
+                if not re.fullmatch(r"[^\W\d_](?:[^\W\d_]|['*_-])*", word):
                     raise ValueError("Correct one word at a time")
                 if sounds and not rhymes.can_say(sounds):
                     raise ValueError("Use ordinary words for how it sounds, like “more” or “ten sin”")

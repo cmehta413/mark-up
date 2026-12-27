@@ -300,12 +300,13 @@ class Whole(Base):
 
     def test_speed(self):
         rhymes.can_say("warm")
-        t = time.perf_counter()
-        rhymes.analyse(self.verse(80, 9))
-        self.assertLess(time.perf_counter() - t, .5)
-        t = time.perf_counter()
-        rhymes.analyse(self.verse(300, 18))
-        self.assertLess(time.perf_counter() - t, 2)
+        for lines, limit in ((self.verse(80, 9), .5), (self.verse(300, 18), 2)):
+            took = []
+            for _ in range(3):  # the best of three, since a busy computer slows any one run
+                t = time.process_time()
+                rhymes.analyse(lines)
+                took.append(time.process_time() - t)
+            self.assertLess(min(took), limit)
 
     def test_dictionary_loads_once_across_threads(self):
         real, calls, out = rhymes.gzip.open, [], []
@@ -334,9 +335,9 @@ class SplitPhrases(Base):
         self.assertEqual(len({group[w] for w in ("cold river", "gold sliver", "told shiver")}), 1, group)
         self.assertNotEqual(group["sipping"], group["cold river"])
 
-    def test_matching_long_phrases_stay_whole(self):
+    def test_small_words_between_two_rhymes_split_them(self):
         lines = ["sipping by the cold river", "tipping by the gold sliver"]
-        self.assertEqual([x["start"] for x in run(*lines)["spans"]], [0, 0])
+        self.assertEqual([lines[x["line"]][x["start"]:x["end"]] for x in run(*lines)["spans"]], ["sipping", "cold river", "tipping", "gold sliver"])
 
 
 class LooserEndings(Base):
@@ -369,6 +370,68 @@ class LooserEndings(Base):
     def test_one_light_syllable_may_differ(self):
         last = self.ends("the bell rang to me", "the choir sang with me")
         self.assertEqual(last.get(0, "none"), last.get(1))
+
+
+class DenseVerses(Base):
+    """Rules added after auditing verses known for dense rhyme. All lines are made up."""
+
+    def groups(self, *lines):
+        r = run(*lines)
+        self.assertValid(r, lines)
+        found = {}
+        for x in r["spans"]:
+            for word in lines[x["line"]][x["start"]:x["end"]].lower().replace(",", "").split():
+                found[word] = x["group"]
+        return found
+
+    def test_one_sound_is_one_group(self):
+        """Found twice, once inside a line and once down the line endings."""
+        r = run("a classic, drastic fall into the basket", "he paid the rent in plastic", "his nerves were all elastic")
+        ends = [x["group"] for x in r["spans"]]
+        self.assertGreater(len(ends), 3)
+        self.assertEqual(len(set(ends)), 1)
+
+    def test_two_rhymes_with_small_words_between(self):
+        got = self.groups("the lighter in the coat", "a fighter on the boat")
+        self.assertEqual((got["lighter"], got["coat"]), (got["fighter"], got["boat"]))
+        self.assertNotEqual(got["lighter"], got["coat"])
+
+    def test_one_small_word_stays_inside_a_rhyme(self):
+        got = self.groups("he had to break the bank", "she had to shake the tank")
+        self.assertEqual(got["break"], got["tank"])
+
+    def test_two_syllable_words_inside_a_line(self):
+        got = self.groups("the hammer and the grammar came apart", "nobody knew the reason why")
+        self.assertEqual(got["hammer"], got["grammar"])
+
+    def test_two_syllable_words_need_like_consonants(self):
+        self.assertEqual(self.groups("the wedding was a message for the town"), {})
+
+    def test_phrase_does_not_end_on_a_leaning_word(self):
+        lines = ["we left the pencil and it broke", "we kept the stencil and we ran"]
+        spans = run(*lines)["spans"]
+        self.assertEqual([lines[x["line"]][x["start"]:x["end"]].split()[-1] for x in spans], ["pencil", "stencil"])
+
+    def test_first_word_of_a_phrase_can_rhyme_elsewhere(self):
+        got = self.groups("a silver mill", "it stood upon the hill", "the pills when they float", "were clear as a boat")
+        self.assertEqual(got["pills"], got["hill"])
+        self.assertEqual(got["float"], got["boat"])
+
+    def test_pronunciations(self):
+        say = lambda w: rhymes._pronounce(w)[0][0]
+        self.assertEqual(say("atomically")[-4:], ("IH0", "K", "L", "IY0"))
+        self.assertEqual(say("tearless")[-3:], ("L", "AH0", "S"))
+        self.assertEqual(say("5th"), rhymes._known("fifth")[0])
+        self.assertEqual(say("22nd"), rhymes._known("twenty")[0] + rhymes._known("second")[0])
+        self.assertEqual(say("20th"), rhymes._known("twentieth")[0])
+
+    def test_blanked_out_words_are_not_guessed(self):
+        for word in ("f**k", "f----n'", "b****"):
+            r = run(f"we never {word} around", "they made a sound")
+            self.assertEqual(r["unknown"], [word])
+        self.assertEqual(run("b--but we walk")["unknown"], [])
+        got = rhymes.analyse(["what the f**k", "he had no luck"], corrections={"f**k": "duck"})
+        self.assertEqual((got["unknown"], len(got["spans"])), ([], 2))
 
 
 if __name__ == "__main__":

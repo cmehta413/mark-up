@@ -28,6 +28,12 @@ class Api(unittest.TestCase):
         r = c.getresponse(); body = r.read(); c.close()
         return r.status, body
 
+    def test_blanked_out_word_can_be_corrected(self):
+        uri = json.loads(self.call("GET", "/api/now")[1])["track"]["uri"]
+        put = lambda word: self.call("PUT", "/api/correction", {"uri": uri, "scope": "song", "word": word, "sounds_like": "duck"})[0]
+        self.assertEqual((put("F**k"), put("f--k"), put("two words"), put("**")), (200, 200, 400, 400))
+        self.assertEqual(self.srv.store.rhyme_settings(uri)["corrections"]["f**k"], "duck")
+
     def test_accent_is_suggested_until_one_is_chosen(self):
         uri = json.loads(self.call("GET", "/api/now")[1])["track"]["uri"]
         ask = lambda: json.loads(self.call("GET", "/api/accent-hint?uri=" + uri)[1])

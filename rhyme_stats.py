@@ -2,7 +2,7 @@
 from store import cut
 
 # The middle half of 45 mostly 1990s and 2000s rap songs, measured with this same code (see docs/rap-reference.md).
-TYPICAL = {"density": (.14, .21), "endings": (.51, .72), "inside": (.23, .46)}
+TYPICAL = {"density": (.13, .21), "endings": (.52, .73), "inside": (.23, .47)}
 
 
 def with_marks(lines, spans, marks):
@@ -84,6 +84,9 @@ def stats(lines, beats, spans):
 
     def words(group):
         return list({w.lower(): w for _, w in reversed(families[group])}.values())[::-1]
+    def long_words(group):  # longest first, without the one-syllable words that joined the same rhyme
+        most = sorted(families[group], key=lambda m: -m[0])
+        return list({w.lower(): w for n, w in reversed(most) if 2 * n >= most[1][0]}.values())[::-1]
     shown = [g for g in families if len(words(g)) > 1]
     longest = max(shown, key=lambda g: (sorted((n for n, _ in families[g]), reverse=True)[1], len(families[g])), default=None)
     biggest = max(shown, key=lambda g: (len(words(g)), len(families[g])), default=None)
@@ -94,7 +97,7 @@ def stats(lines, beats, spans):
         "endings": sum(e is not None for e in ends), "inside": round(inside / len(bars), 2),
         "syllables_per_bar": round(total / len(bars), 1),
         "pattern": pattern, "longest_run": longest_run, "lengths": lengths,
-        "longest": words(longest)[:4] if longest is not None else [],
+        "longest": long_words(longest)[:4] if longest is not None else [],
         "biggest": words(biggest)[:12] if biggest is not None else [],
         "biggest_count": len(words(biggest)) if biggest is not None else 0,
         "by_bar": [{"line": i, "rhymed": len(rhymed[i]), "syllables": len(beats[i][0])} for i in bars],

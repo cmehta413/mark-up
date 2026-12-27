@@ -20,6 +20,7 @@ are am so as if by from do does did not no than then there there's what what's w
 would should shall must may might have has had having just 'em em 'cause cause cuz 'til til till gon gon' ain't don't can't
 won't didn't wasn't isn't and' an' wit i'ma ima imma lil lil' up out off some any all get got too into onto y'all
 uh um yeah yo ay ayy oh ooh hey ha huh""".split())
+LEANING = set("a an the and or but nor of to for from with as if my your his our their than".split())  # never end a phrase
 WEAK_ENDS = FUNCTION_WORDS - {"there", "where"}
 AD_LIBS = set("uh um huh yeah yea yeahh yo ay ayy aye oh ooh hey ha haha woo what aah ah nah skrrt brrt grr".split())
 
@@ -205,6 +206,10 @@ def _drop_g(p):
     return p[:-1] + ("N",) if p[-1] == "NG" else None
 
 
+def _drop_al(p):  # "biblical" to "biblic-ly"
+    return p[:-2] + ("L", "IY0") if p[-2:] == ("AH0", "L") else None
+
+
 # (ending, what replaces it to find the stem, how to finish the sound)
 _ENDINGS = [
     ("in'", ("ing",), _drop_g), ("in", ("ing",), _drop_g), ("in'", ("", "e"), _add("IH0", "N")),
@@ -213,7 +218,8 @@ _ENDINGS = [
     ("'re", ("",), _add("ER0")), ("'ve", ("",), _add("AH0", "V")), ("ied", ("y",), _past), ("ed", ("", "e"), _past),
     ("a", ("er", "or"), _drop_er), ("ah", ("er", "or"), _drop_er), ("in", ("", "e"), _add("IH0", "N")),
     ("ing", ("", "e"), _add("IH0", "NG")), ("er", ("", "e"), _add("ER0")), ("a", ("",), _add("AH0")),
-    ("est", ("", "e"), _add("AH0", "S", "T")), ("ly", ("",), _add("L", "IY0")), ("y", ("", "e"), _add("IY0")),
+    ("est", ("", "e"), _add("AH0", "S", "T")), ("ically", ("ic",), _add("L", "IY0")), ("ically", ("ical",), _drop_al),
+    ("ly", ("",), _add("L", "IY0")), ("y", ("", "e"), _add("IY0")),
     ("ness", ("",), _add("N", "AH0", "S")), ("less", ("",), _add("L", "AH0", "S")), ("able", ("", "e"), _add("AH0", "B", "AH0", "L")),
 ]
 
@@ -221,7 +227,7 @@ _ENDINGS = [
 def _by_ending(word, depth):
     for ending, swaps, finish in _ENDINGS:
         stem = word[:-len(ending)]
-        if not word.endswith(ending) or len(stem) < 2:
+        if not word.endswith(ending) or len(stem) < 2 or finish is _plural and word.endswith("ss"):  # "tearless"
             continue
         for swap in swaps:
             options = [stem + swap]
@@ -263,7 +269,17 @@ def _number(n):
     return []
 
 
+_ORDINALS = {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth", "nine": "ninth",
+             "twelve": "twelfth", **{t: t[:-1] + "ieth" for t in _TENS[2:]}}
+
+
 def _by_number(word):
+    m = re.fullmatch(r"'?(\d{1,6})(?:st|nd|rd|th)", word)
+    names = m and _number(int(m[1]))
+    if names:
+        parts = [_known(n) for n in names[:-1] + [_ORDINALS.get(names[-1], names[-1] + "th")]]
+        if all(parts):
+            return (sum((p[0] for p in parts), ()),)
     m = re.fullmatch(r"'?(\d{1,6})('?s|'?z)?", word)
     if not m:
         parts = re.findall(r"\d+|[a-z']+", word)
@@ -351,6 +367,8 @@ def _pronounce(word):
 # ---- words and letters ---------------------------------------------------------------------------
 
 _APOSTROPHES = dict.fromkeys("’‘ʼ`´′＇", "'")
+# A word with letters blanked out, like "f**k" or "f----n'". Not "b--but", which is a stutter.
+_MASKED = re.compile(r"(?<![\w*])(?:[a-z]{1,2}\*+\w*|([b-df-hj-np-tv-z])(?:-{2,}|_{2,})(?!\1)[a-z]{0,3}(?!\w))[’']?", re.I)
 _MARKS = "\u0300-\u036f"
 _TOKEN = re.compile(rf"[’‘ʼ`´′＇']?[^\W_][\w{_MARKS}]*(?:[’‘ʼ`´′＇'\-‐‑&][^\W_][\w{_MARKS}]*)*[’‘ʼ`´′＇']?")
 
@@ -381,13 +399,22 @@ class _Speaker:
         return word.strip("'") in self.fixed or bool(_known(word))
 
     def say(self, word):
-        fixed = self.fixed.get(word.strip("'"))
+        masked = _MASKED.fullmatch(word)
+        fixed = self.fixed.get((_clean(word)[0] if masked else word).strip("'"))
+        if masked and not fixed:
+            return (), False
         options, guessed = (fixed, False) if fixed else _pronounce(word)
         return tuple(p for p in options if any(map(_is_vowel, p))), guessed
 
     def tokens(self, text):
         """(word, start, end); hyphenated words split unless known whole."""
+        masked = {i: m for m in _MASKED.finditer(text) for i in range(*m.span())}
         for m in _TOKEN.finditer(text):
+            hidden = masked.get(m.start())
+            if hidden:
+                if m.start() == hidden.start():
+                    yield hidden[0].lower().replace("’", "'"), *hidden.span()
+                continue
             word, at = _clean(m[0])
             if not word.strip("'-&"):
                 continue
@@ -885,7 +912,7 @@ def _runs(a, b, same):
                     n += 1
                     fresh += w > 0
                     strong += w == 1
-                    if n > 1 and fresh > 1 and x.last and y.last and end >= .4:
+                    if n > 1 and fresh > 1 and x.last and y.last and end >= .4 and not (x.word in LEANING or y.word in LEANING):
                         score = total + w + .5 * end * (w > 0) - broken
                         # Weights set by comparing real verses with shuffled words.
                         score += min(strong, 2) * .25 - .25 - .2 * ((x.word in FUNCTION_WORDS) + (y.word in FUNCTION_WORDS))
@@ -1034,6 +1061,143 @@ def _link_singles(lines, groups):
                 groups.add(group, j, m, m + 1)
 
 
+def _split_at_small_words(lines, groups):
+    """"Lighter on the coat / fighter on the boat" is two rhymes, not one long one: a run of small words separates them.
+    In MCFlow no single rhyme runs across two or more."""
+    for ids in list(groups.members.values()):
+        leads = []
+        for sid in ids:
+            line, first, stop = groups.spans[sid][:3]
+            words, small, k = lines[line].syllables, 0, stop
+            while k > first and words[k - 1].word in FUNCTION_WORDS:  # an ending like "on it" belongs to the rhyme
+                k -= 1
+            tail = None
+            while k > first:
+                k -= 1
+                if words[k].word in FUNCTION_WORDS:
+                    small += words[k].first
+                elif small >= 2:
+                    break
+                else:
+                    small, tail = 0, k
+            else:
+                continue
+            while not words[tail].first and tail > k + 1:
+                tail -= 1
+            groups.owner[line][first:tail] = [None] * (tail - first)
+            groups.spans[sid][1] = tail
+            leads.append((line, first, k + 1))
+        while leads:
+            line, first, stop = leads.pop(0)
+            alike = []
+            for other in leads:
+                a, b = lines[line].syllables[first:stop], lines[other[0]].syllables[other[1]:other[2]]
+                pairs = list(zip(a[::-1], b[::-1]))
+                if (abs(other[0] - line) <= 3 and all(p.mask & q.mask for p, q in pairs) and any(_anchor(p, q) for p, q in pairs)
+                        and _consonants(*pairs[0]) >= .5):
+                    alike.append(other)
+            if alike:
+                group = groups.new()
+                for at in [(line, first, stop)] + alike:
+                    groups.add(group, *at)
+                leads = [x for x in leads if x not in alike]
+
+
+def _merge_groups(lines, groups):
+    """One sound that was started twice becomes one group: "action / passion" beside "caption / backs son"."""
+    def full(span):  # with the rest of its first word, as in "[re]action"
+        line, first, stop = span[:3]
+        words = lines[line].syllables
+        while not words[first].first and words[first - 1].mask:
+            first -= 1
+        return words[first:stop]
+
+    def rhyme(a, b):
+        x, y = full(a), full(b)
+        n = 0
+        while n < min(len(x), len(y)) and x[-1 - n].mask & y[-1 - n].mask:
+            n += 1
+            p, q = x[-n], y[-n]
+            if _anchor(p, q):
+                sim = _consonants(x[-1], y[-1])
+                return sim >= (.8 if n == 1 else .4)
+        return False
+
+    by_line = [[] for _ in lines]
+    for span in groups.spans:
+        by_line[span[0]].append(span)
+    votes = {}  # {two groups: [pairs of spans that rhyme, pairs compared]}
+    for i, here in enumerate(by_line):
+        near = [b for row in by_line[i:i + 4] for b in row]
+        for k, a in enumerate(here):
+            for b in near[k + 1:]:
+                if a[3] != b[3]:
+                    count = votes.setdefault(frozenset((a[3], b[3])), [0, 0])
+                    count[0] += rhyme(a, b)
+                    count[1] += 1
+    while votes:
+        pair = max(votes, key=lambda p: (votes[p][0] / votes[p][1], votes[p][0], -min(p)))
+        yes, asked = votes.pop(pair)
+        if 2 * yes < asked:
+            break
+        keep, gone = sorted(pair)
+        for sid in groups.members[gone]:
+            groups.spans[sid][3] = keep
+        groups.members[keep] += groups.members[gone]
+        groups.members[gone] = []
+        for other in [p for p in votes if gone in p]:
+            count = votes.setdefault(other - {gone} | {keep}, [0, 0])
+            for n, more in enumerate(votes.pop(other)):
+                count[n] += more
+
+
+def _falling(line, k):
+    """Is syllable k the stress of a word that ends one light syllable later, like "drastic"?"""
+    s = line.syllables[k]
+    if k + 1 >= len(line.syllables) or s.stress != 1 or s.word in FUNCTION_WORDS or not s.mask:
+        return False
+    t = line.syllables[k + 1]
+    return not s.last and t.last and not t.first and t.stress < 1 and bool(t.mask)
+
+
+def _link_falling(lines, groups):
+    """Two-syllable rhymes of one word each ("masses", "drastic") that join a nearby group or meet close together."""
+    def like(a, b):
+        (i, k), (j, m) = a, b
+        p, q, x, y = lines[i].syllables[k], lines[j].syllables[m], lines[i].syllables[k + 1], lines[j].syllables[m + 1]
+        return (_anchor(p, q) and x.mask & y.mask and _coda(p.mid, q.mid) >= .4 and _consonants(x, y) >= .4)
+
+    tails = [[] for _ in lines]
+    for line, first, stop, group, _ in groups.spans:
+        if stop - first >= 2 and lines[line].syllables[stop - 2].stress:
+            tails[line].append(((line, stop - 2), group))
+    free = []
+    for i, line in enumerate(lines):
+        for k in range(len(line.syllables)):
+            if not _falling(line, k) or groups.owner[i][k] is not None or groups.owner[i][k + 1] is not None:
+                continue
+            home = next((g for near in (i, i - 1, i + 1) if 0 <= near < len(lines)
+                         for at, g in tails[near] if like((i, k), at)), None)
+            if home is not None:
+                groups.add(home, i, k, k + 2)
+            else:
+                free.append((i, k))
+    for x, (i, k) in enumerate(free):
+        if groups.owner[i][k] is not None:
+            continue
+        same = [(i, k)]
+        for j, m in free[x + 1:]:
+            if j > i + 1:
+                break
+            away = m - same[-1][1] if same[-1][0] == j else len(lines[i].syllables) - same[-1][1] + m
+            if away <= 14 and groups.owner[j][m] is None and all(like(o, (j, m)) for o in same):
+                same.append((j, m))
+        if len(same) > 1:
+            group = groups.new()
+            for j, m in same:
+                groups.add(group, j, m, m + 2)
+
+
 def _link_possible(lines, others, groups):
     """Line endings that rhyme cleanly only in another accent."""
     def tail(i):
@@ -1079,6 +1243,9 @@ def analyse(lines, accent="standard", corrections=None):
     _link_ends(used, groups)
     _link_phrases(used, groups)
     _split_phrases(used, groups)
+    _split_at_small_words(used, groups)
+    _merge_groups(used, groups)
+    _link_falling(used, groups)
     _link_singles(used, groups)
     _link_possible(used, [[_Line(lines[i], speaker, a) for i in real] for a in ACCENTS if a != accent], groups)
 

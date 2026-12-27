@@ -33,6 +33,15 @@ class StatsTest(unittest.TestCase):
         got = count(["purple", "window", "lamp", "silver"])
         self.assertEqual((got["density"], got["endings"], got["longest"], got["biggest"]), (0, 0, [], []))
 
+    def test_longest_leaves_out_short_members(self):
+        lines = ["a yellow banana", "we rode through Savannah", "he played the piano, Hannah", "she wore a bandana"]
+        spans = [{"line": 0, "start": 2, "end": 15, "group": 0}, {"line": 1, "start": 8, "end": 24, "group": 0},
+                 {"line": 2, "start": 21, "end": 27, "group": 0}, {"line": 3, "start": 11, "end": 18, "group": 0}]
+        spans[2]["end"] = spans[2]["start"] + 1  # one syllable
+        got = rhyme_stats.stats(lines, rhymes.beats(lines), spans)
+        self.assertEqual(got["longest"][:2], ["yellow banana", "through Savannah"])
+        self.assertNotIn("Hannah", got["longest"])
+
     def test_too_short_and_empty(self):
         for lines in ([], [""], ["one", "", "two"], ["♪"] * 9):
             self.assertIsNone(count(lines), lines)
