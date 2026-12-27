@@ -7,7 +7,10 @@ from functools import lru_cache
 from pathlib import Path
 
 DICTIONARY = Path(__file__).with_name("dictionary") / "cmudict.gz"
-ACCENTS = {"standard": "Standard", "southern": "Southern", "new_york": "New York", "st_louis": "St. Louis"}
+# Pronunciation only, so "accent" and not "dialect". Named for a place, but most of these sounds are also heard across
+# African American English; sources are in docs/rap-reference.md.
+ACCENTS = {"standard": "General American", "southern": "Southern (“ride” like “rahd”)",
+           "new_york": "New York, r-dropping (“door” like “doh”)", "st_louis": "St. Louis and Memphis (“there” like “thurr”)"}
 
 VOWELS = {v: 1 << i for i, v in enumerate("AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW".split())}
 REDUCED = 1 << 15  # shared by weak "uh"-like syllables, so "batter" fits "batta"
@@ -487,7 +490,7 @@ def _accented(phones, accent):
         closing_r = after == "R" and not (i + 2 < len(p) and p[i + 2][1])
         if s and after == "R":  # vowels that most American speech merges before r
             x = {"OW": "AO", "IY": "IH", "AE": "EH", "UH": "AO"}.get(x, x)
-        if x == "AO" and after != "R":
+        if x == "AO" and after != "R" and accent != "new_york":  # New York keeps "caught" and "cot" apart
             x = "AA"
         if accent == "southern":
             if x == "EH" and after in ("N", "M"):
@@ -501,7 +504,7 @@ def _accented(phones, accent):
             i += 2
             continue
         elif accent == "new_york":
-            if x == "ER":
+            if x == "ER" and s == "0":  # "better" loses its r; the stressed vowel of "bird" keeps it
                 x = "AH"
             elif s and closing_r:
                 out.append(("OW" if x == "AO" else x, s))
@@ -540,7 +543,7 @@ def _coda(a, b):
     if len(a) > len(b):
         a, b = b, a
     if b[:-1] == a and b[-1] in ("S", "Z", "T", "D"):  # walls / call, but an open vowel needs more care
-        return .85 if a else .4
+        return .85 if a else .5 if b[0] in ("S", "Z") else .4
     if not a:
         return .2 if b[0] in ("L", "R") else 0
     return (_alike(a[0], b[0]) + _alike(a[-1], b[-1])) / 2
@@ -647,12 +650,22 @@ def _weight(a, b):
     return .5 if not a.stress or not b.stress else {2: 1, 1.5: .9, 1: .6}[a.stress + b.stress]
 
 
+LONG = set("IY EY AY OW UW AW AO".split())
+
+
+def _open_match(a, b):
+    """A long vowel left open against the same one closed by one or two consonants (go / rolled)."""
+    return any(v == w and v in LONG and (not c or not d) and len(c + d) <= 2 for v, c in a.options for w, d in b.options)
+
+
 def _end_match(a, b):
     """Compare two line endings. (syllables matched, quality) or None."""
     good, sims, found = 0, 0, None
     for n in range(1, min(len(a), len(b), 7) + 1):
         x, y = a[-n], b[-n]
         if not x.mask & y.mask:
+            if n == 2 and x.stress <= .5 and y.stress <= .5:
+                continue  # one light syllable may differ inside a longer rhyme (rang to me / sang with me)
             break
         if n == 1:
             last = sim = _consonants(x, y)
@@ -664,13 +677,13 @@ def _end_match(a, b):
         if _anchor(x, y, n == 1 or not found):
             good += 1
             if n == 1:
-                ok = last >= .5
+                ok = last >= .5 or _open_match(x, y)
             elif found:
                 ok = True
             else:
                 rest = [(p, q) for p, q in zip(a[1 - n:], b[1 - n:])]
                 full = any(not p.weak and not q.weak and not _same_word(p.word, q.word) for p, q in rest)
-                ok = last >= (.4 if full else .5) and (full or sim >= MIDDLE) and x.stress + y.stress >= 1.5
+                ok = last >= (.4 if full else .5) and x.stress + y.stress >= 1.5
             if ok:
                 found = n, sims / n
             elif n == 1:
@@ -791,7 +804,8 @@ def _link_ends(lines, groups):
                 other = lines[m[0]]
                 got = _best_end(line, other)
                 far = i - m[0]
-                if got and (far < 3 or got[1] >= .75):
+                loose = got and got[2] == 1 and got[1] < .5  # a vowel-only match has to be on the very next line
+                if got and (far < 3 or got[1] >= .75) and (far == 1 or not loose):
                     hits.append((got[0] - .15 * (far - 1), got, m))
                 elif _same_word(line.readings[0][-1].word, other.readings[0][-1].word):
                     repeats += 1
@@ -841,7 +855,6 @@ def _end_differs(lines, a, b):
     return any(not _same_word(p, q) for p, q in zip(reversed(x), reversed(y)))
 
 
-MIDDLE = .15  # how alike the consonants inside "batter" and "faster" must be
 NEED, PAUSE_COST = (2.15, 2.4, 3), .4  # by lines apart
 
 

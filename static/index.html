@@ -47,7 +47,12 @@
     <span class="clock"><span id="clock">0:00</span> / <span id="length">0:00</span></span>
     <span class="spacer"></span>
     <button id="untake" hidden>Cancel</button>
-    <button id="take" title="Highlights each bar as it plays until you finish. Shortcut: N">Start a note</button>
+    <button id="take" title="Highlights each line as it plays until you finish. Shortcut: N">Start a note</button>
+  </div>
+  <div id="scheme" class="scheme" role="group" aria-label="Rhyme scheme" hidden>
+    <span class="scheme-name" title="Lines with the same letter rhyme at the end. x: no end rhyme found nearby.">Rhyme scheme</span>
+    <div id="letters" class="letters"></div>
+    <p id="scheme-says" class="hint"></p>
   </div>
 </section>
 
@@ -67,6 +72,7 @@
     <div id="rhyme-tools" class="rhyme-tools" hidden>
       <label>Accent <select id="accent"></select></label>
       <label>for <select id="accent-scope"><option value="artist">this artist</option><option value="song">this song</option><option value="all">every song</option></select></label>
+      <p class="hint">Changes how words are pronounced when looking for rhymes. Each is named for a place, but many of these sounds are shared across African American English.</p>
       <p id="rhyme-state" class="hint" role="status"></p>
       <details>
         <summary>Correct how a word sounds</summary>

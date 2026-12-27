@@ -53,5 +53,39 @@ class StatsTest(unittest.TestCase):
         self.assertEqual(rhyme_stats._whole_words("done, it", 0, 4), "done")
 
 
+class SchemeTest(unittest.TestCase):
+    def letters(self, lines, marks=()):
+        spans = rhyme_stats.with_marks(lines, rhymes.analyse(lines)["spans"], marks)
+        return ["".join(x["letter"] for x in p) for p in rhyme_stats.scheme(lines, rhymes.beats(lines), spans)]
+
+    def test_couplets_alternate_enclosed(self):
+        a, b, c, d = StatsTest.PAIRS
+        self.assertEqual(self.letters([a, b, c, d]), ["AABB"])
+        self.assertEqual(self.letters([a, c, b, d]), ["ABAB"])
+        self.assertEqual(self.letters([a, c, d, b]), ["ABBA"])
+
+    def test_unrhymed_lines_and_gaps(self):
+        a, b, c, d = StatsTest.PAIRS
+        self.assertEqual(self.letters([a, "purple", b, "", c, d]), ["AxA", "AA"])
+        self.assertEqual(self.letters([]), [])
+
+    def test_long_verse_never_splits_a_couplet(self):
+        a, b, c, d = StatsTest.PAIRS
+        got = self.letters([a, b, c, d, "give me the keys", "down on your knees", "purple", "I rode on the train", "home in the rain", c, d])
+        self.assertEqual("".join(got).count("x"), 1)
+        self.assertEqual(sum(map(len, got)), 11)
+
+
+class NewYorkTest(unittest.TestCase):
+    def test_stressed_vowel_keeps_its_r(self):
+        self.assertEqual(rhymes._accented(("B", "ER1", "D"), "new_york")[1][0], "ER")
+        self.assertEqual(rhymes._accented(("B", "EH1", "T", "ER0"), "new_york")[-1][0], "AH")
+        self.assertEqual(rhymes._accented(("D", "AO1", "R"), "new_york"), [("D", ""), ("OW", "1")])
+
+    def test_caught_and_cot(self):
+        self.assertEqual(rhymes._accented(("K", "AO1", "T"), "new_york")[1][0], "AO")
+        self.assertEqual(rhymes._accented(("K", "AO1", "T"), "standard")[1][0], "AA")
+
+
 if __name__ == "__main__":
     unittest.main()

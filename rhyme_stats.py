@@ -2,7 +2,7 @@
 from store import cut
 
 # The middle half of 45 mostly 1990s and 2000s rap songs, measured with this same code (see docs/rap-reference.md).
-TYPICAL = {"density": (.12, .20), "endings": (.46, .69), "inside": (.19, .35)}
+TYPICAL = {"density": (.12, .21), "endings": (.49, .70), "inside": (.19, .34)}
 
 
 def with_marks(lines, spans, marks):
@@ -99,3 +99,45 @@ def stats(lines, beats, spans):
         "biggest_count": len(words(biggest)) if biggest is not None else 0,
         "by_bar": [{"line": i, "rhymed": len(rhymed[i]), "syllables": len(beats[i][0])} for i in bars],
     }
+
+
+def scheme(lines, beats, spans):
+    """End rhymes in standard notation, passage by passage: A, B, C… in order of appearance, x for a line whose ending
+    rhymes with no other ending in the passage. A passage ends where no end rhyme crosses: at a gap in the lyrics, or once
+    it is eight lines long. Sixteen lines is the limit."""
+    ending = {}
+    for s in spans:
+        last = beats[s["line"]][1]
+        if last and s["start"] < last[1] and s["end"] >= last[1]:
+            ending[s["line"]] = s["group"]
+    passages, now, gap = [], [], False
+    for i, text in enumerate(lines):
+        if not beats[i][0]:
+            gap = gap or not text.strip()
+            continue
+        if len(now) >= (3 if gap else 8):
+            before = {ending[k] for k in now[-3:] if k in ending}
+            ahead = [k for k in range(i, len(lines)) if beats[k][0]][:3]
+            if len(now) >= 16 or not before & {ending.get(k) for k in ahead}:
+                passages.append(now)
+                now = []
+        now.append(i)
+        gap = False
+    if now:
+        passages.append(now)
+    out = []
+    for passage in passages:
+        groups, letters = [ending.get(i) for i in passage], {}
+        found = []
+        for i, g in zip(passage, groups):
+            paired = g is not None and groups.count(g) > 1
+            letter = _letter(letters.setdefault(g, len(letters))) if paired else "x"
+            found.append({"line": i, "letter": letter, "group": g if paired else None,
+                          "word": next((_whole_words(lines[i], s["start"], s["end"]) for s in spans
+                                        if s["line"] == i and s["group"] == g and s["end"] >= beats[i][1][1]), "") if paired else ""})
+        out.append(found)
+    return out
+
+
+def _letter(n):
+    return chr(65 + n % 26) + "\u2032" * (n // 26)

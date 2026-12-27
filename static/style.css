@@ -237,3 +237,18 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 .column:hover { background: var(--sand); }
 .strip-says { min-height: 3em; margin-top: 6px; }
 .stat-words { margin: 0; font: 17px/1.6 var(--lyric); overflow-wrap: anywhere; }
+
+/* The rhyme scheme around the line being heard. */
+.scheme { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; }
+.scheme-name { font-size: 14px; color: var(--muted); }
+.letters { display: flex; flex: 0 1 auto; min-width: 0; gap: 2px; }
+.letter { flex: 0 1 34px; min-width: 18px; height: 34px; padding: 0 8px; border: 2px solid transparent; background: none; font: 700 20px/1 var(--lyric); text-align: center; }
+.letter:not(.rh) { color: var(--muted); font-weight: 400; }
+.letter.ahead { opacity: .45; }
+.letter.on { border-color: var(--accent); background: var(--now); }
+.scheme .hint { flex: 1 1 260px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 700px) { .letter { padding: 0 4px; } .scheme .hint { flex-basis: 100%; } }
+@media (min-width: 1001px) {
+  .player:has(#scheme:not([hidden])) ~ main .margins { top: 198px; }
+  .player:has(#scheme:not([hidden])) ~ main .cards { max-height: calc(100vh - 338px); }
+}

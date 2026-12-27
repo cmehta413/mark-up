@@ -230,11 +230,12 @@ class Handler(BaseHTTPRequestHandler):
         lines = [l["text"] for l in lyrics.to_lines(saved["synced"], saved["plain"])[1]] if saved else []
         found = rhymes.analyse(lines, settings["accent"], settings["corrections"])
         heard = rhyme_stats.with_marks(lines, found["spans"], store.markup(uri)["marks"])
-        numbers = rhyme_stats.stats(lines, rhymes.beats(lines, settings["accent"], settings["corrections"]), heard)
+        beats = rhymes.beats(lines, settings["accent"], settings["corrections"])
+        numbers, scheme = rhyme_stats.stats(lines, beats, heard), rhyme_stats.scheme(lines, beats, heard)
         for span in found["spans"]:  # the page counts characters the way browsers do
             text = lines[span["line"]]
             span["start"], span["end"] = width(text[:span["start"]]), width(text[:span["end"]])
-        return {**found, "stats": numbers, "accent": settings["accent"], "accents": rhymes.ACCENTS, "corrections": settings["listed"]}
+        return {**found, "stats": numbers, "scheme": scheme, "accent": settings["accent"], "accents": rhymes.ACCENTS, "corrections": settings["listed"]}
 
     def find_lyrics(self, uri, refresh):
         store = self.server.store

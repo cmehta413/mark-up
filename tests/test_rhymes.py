@@ -319,5 +319,37 @@ class Whole(Base):
         self.assertEqual(len(set(out)), 1)
 
 
+class LooserEndings(Base):
+    """Slant endings added after scoring against a hand-marked key."""
+
+    def ends(self, *lines):
+        r = run(*lines)
+        self.assertValid(r, lines)
+        last = {}
+        for x in r["spans"]:
+            if x["end"] == len(lines[x["line"]]):
+                last[x["line"]] = x["group"]
+        return last
+
+    def test_open_long_vowel_on_the_next_line(self):
+        last = self.ends("the wagon slowly rolled", "there was nowhere left to go")
+        self.assertEqual(last.get(0, "none"), last.get(1))
+
+    def test_open_long_vowel_not_further_away(self):
+        last = self.ends("the wagon slowly rolled", "a kettle on the shelf", "there was nowhere left to go")
+        self.assertNotIn(2, last)
+
+    def test_short_vowels_stay_strict(self):
+        self.assertEqual(self.ends("she put it on the bed", "he said it with a bell"), {})
+
+    def test_middle_consonants_may_differ(self):
+        last = self.ends("he never told us nothin", "we knew that he was frontin")
+        self.assertEqual(last.get(0, "none"), last.get(1))
+
+    def test_one_light_syllable_may_differ(self):
+        last = self.ends("the bell rang to me", "the choir sang with me")
+        self.assertEqual(last.get(0, "none"), last.get(1))
+
+
 if __name__ == "__main__":
     unittest.main()

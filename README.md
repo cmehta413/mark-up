@@ -16,13 +16,14 @@ Or double-click `start.command`. It opens http://127.0.0.1:8765. The first time,
 
 - **Write on a line:** click it.
 - **Highlight, underline or pair with a scene:** select words with the mouse, or focus a line and press `M`. **Color meanings** names each color.
-- **Note several bars:** press **Start a note** (`N`). The bar playing now is highlighted, then each new one, until you press **Finish note**. In a part with no lyrics it notes that stretch of sound. You can also drag across the timeline. Tick **Section label** for verse, chorus and so on.
+- **Note several lines:** press **Start a note** (`N`). The line playing now is highlighted, then each new one, until you press **Finish note**. In a part with no lyrics it notes that stretch of sound. You can also drag across the timeline. Tick **Section label** for verse, chorus and so on.
 - **Song note:** the box above the lyrics saves as you type.
 - **Collections:** ordered lists that pair a lyric or stretch of song with a film scene, for planning edits. Film scenes are described or linked, never played here.
 - **Pens:** each note is about meaning, rhyme, sound or a question. The pen shows on the lyric line, and **In the margins** can show one pen at a time.
 - **Share a collection:** open it and press **Share**. The code is copied for you to paste to a friend, who adds it with **Collections > Add a shared collection**. You can also save it as a file. Codes carry a version number: newer versions of Mark Up always open older codes. The code includes the quoted lyrics and your ideas, but no other notes.
 - **Show rhymes:** off until you switch it on. It is tuned for rap. If a word is said differently, correct how it sounds for the song, the artist or everywhere, or pick an accent. Select words to change or remove a rhyme color. Point at a colored word to light up everything it rhymes with.
-- **Rhyme stats:** how much of the song rhymes, how its bars end (pairs, runs, every other bar), the size of its rhymes, and where they are densest. Counted from the written lyrics, so treat the numbers as a good estimate.
+- **Rhyme scheme:** with **Show rhymes** on, the strip at the top shows the scheme around the line playing (AABB, ABAB and so on; x is an unrhymed line) and names it. Letters start again with each passage. Click one to hear that line.
+- **Rhyme stats:** rhyme density, end-rhyme patterns (couplets, monorhyme, alternate), internal and multisyllabic rhymes, and where rhymes are densest. Counted from the written lyrics, so treat the numbers as a good estimate.
 - Click any time to jump Spotify there. `Space` plays and pauses.
 - **All notes** searches every note and exports notes and markup to Markdown or JSON.
 

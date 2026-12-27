@@ -13,7 +13,7 @@ const el = (tag, cls, text) => {
 
 let now = { state: "connecting" }, nowAt = 0, epoch = 0, pending = 0; // latest reading from Spotify
 let song = null, notes = [], lyrics = null, lyricsProblem = ""; // what is on the page
-let marks = [], labels = {}, rhymes = null, rhymeProblem = "", stats, traced = null; // markup on the lyrics
+let marks = [], labels = {}, rhymes = null, rhymeProblem = "", stats, traced = null, heard = -1; // markup on the lyrics
 let wanted = null, follow = true; // wanted: uri being shown or loaded
 let shownPen = "all", cards = [];
 let draft = null, taking = null, rows = [], userScrolled = 0; // taking: a note being marked out as the song plays
@@ -110,7 +110,7 @@ async function show(uri) {
     if (wanted === uri) { wanted = null; $("message").textContent = e.message; }
     return;
   }
-  lyrics = rhymes = traced = null; stats = undefined; lyricsProblem = rhymeProblem = ""; stopTaking(); userScrolled = 0;
+  lyrics = rhymes = traced = null; stats = undefined; heard = -1; lyricsProblem = rhymeProblem = ""; stopTaking(); userScrolled = 0;
   arrive();
   hideToolbar();
   $("name").textContent = song.name;
@@ -198,7 +198,7 @@ function paintLine(text, i, lines) {
       else if (found) {
         group = found.group;
         cls.push("rh rh" + (found.group % 8 + 1) + (found.sure ? "" : " maybe"));
-        if (!found.sure) says.push("Possible rhyme in another accent");
+        if (!found.sure) says.push("May rhyme in another accent");
       }
     }
     if (!cls.length) { pieces.push(text.slice(a, b)); continue; }
@@ -337,6 +337,8 @@ function frame() {
     else r.node.classList.toggle("on", at != null && r.ms != null && r.ms <= at && at < r.end);
   }
   if (line !== current) {
+    if (line?.at != null) heard = line.at;
+    drawScheme(line?.at);
     current?.node.classList.remove("on");
     line?.node.classList.add("on");
     current = line;
@@ -511,6 +513,39 @@ $("sheet").addEventListener("pointerover", e => {
 $("sheet").addEventListener("pointerleave", () => trace(null));
 $("sheet").addEventListener("pointerdown", () => trace(null));
 
+// The end rhymes around the line being heard: A, B, C in order of appearance, x for a line that rhymes with none nearby.
+function drawScheme(at) {
+  const passages = lyrics?.timed && rhymes?.scheme || [], from = at ?? heard;
+  $("scheme").hidden = !passages.length;
+  if (!passages.length) return;
+  const passage = passages.findLast(p => p[0].line <= from) || passages[0], k = passage.findIndex(p => p.line === at), here = passage[k];
+  $("letters").replaceChildren(...passage.map((p, i) => {
+    const color = p.group == null ? "" : " rh rh" + (typeof p.group === "number" ? p.group % 8 + 1 : p.group.slice(3));
+    const b = el("button", "letter" + color + (i === k ? " on" : p.line > from ? " ahead" : ""), p.letter), text = lyrics.lines[p.line].text;
+    b.title = text;
+    b.setAttribute("aria-label", `${p.letter}, line ${lineNumber(p.line)}: ${text}`);
+    if (i === k) b.setAttribute("aria-current", "true");
+    b.onclick = () => jump(lyrics.lines[p.line].ms);
+    b.onpointerenter = () => trace(p.group);
+    b.onpointerleave = () => trace(null);
+    return b;
+  }));
+  $("scheme-says").textContent = !here ? "Lines with the same letter rhyme at the end." : here.group == null ? "x: no end rhyme found near this line."
+    : `${schemeName(passage.map(p => p.letter), k)}: ` + [here, ...passage.filter(p => p.letter === here.letter && p !== here)].map(p => p.word)
+      .filter((w, i, all) => w && all.findIndex(x => x.toLowerCase() === w.toLowerCase()) === i).slice(0, 4).map(w => `“${w}”`).join(", ");
+}
+function schemeName(letters, k) {
+  const a = letters[k], enclosed = (i, j) => letters[i] && letters[i] !== "x" && letters[i] === letters[j];
+  let from = k, to = k;
+  while (letters[from - 1] === a) from--;
+  while (letters[to + 1] === a) to++;
+  if (to - from > 1) return "Monorhyme";
+  if (to - from === 1) return enclosed(from - 1, to + 1) ? "Enclosed rhyme" : "Couplet";
+  if (letters[k + 2] === a || letters[k - 2] === a) return "Alternate rhyme";
+  if (letters[k + 3] === a && enclosed(k + 1, k + 2) || letters[k - 3] === a && enclosed(k - 2, k - 1)) return "Enclosed rhyme";
+  return "End rhyme";
+}
+
 $("open-stats").onclick = () => {
   $("stats").hidden = !$("stats").hidden;
   $("open-stats").setAttribute("aria-expanded", !$("stats").hidden);
@@ -534,6 +569,7 @@ async function loadRhymes() {
   render(); drawRhymeTools();
 }
 function drawRhymeTools() {
+  drawScheme(current?.at);
   $("rhyme-tools").hidden = !showRhymes;
   if (!rhymes) { $("rhyme-state").textContent = rhymeProblem || (lyrics ? "" : "Waiting for lyrics…"); return; }
   $("accent").replaceChildren(...Object.entries(rhymes.accents).map(([id, name]) => { const o = el("option", "", name); o.value = id; return o; }));
@@ -668,7 +704,7 @@ $("from-now").onclick = setNow("from");
 $("to-now").onclick = setNow("to");
 $("body").onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("composer").requestSubmit(); };
 
-// ---- one button for notes: start, let the bars light up as they are heard, finish ----
+// ---- one button for notes: start, let the lines light up as they are heard, finish ----
 $("is-section").onchange = () => { $("which-pen").hidden = $("is-section").checked; };
 function take() {
   if (taking) return finishTaking();
@@ -684,7 +720,7 @@ function showTaking(at) {
   if (at != null) taking.at = at;
   const covered = takenLines(), bars = covered.length;
   for (const r of rows) if (r.line) r.node.classList.toggle("taken", covered.includes(r.at));
-  const label = "Finish note" + (bars ? ` (${bars} ${bars === 1 ? "bar" : "bars"})` : "");
+  const label = "Finish note" + (bars ? ` (${bars} ${bars === 1 ? "line" : "lines"})` : "");
   for (const id of ["take", "add-note"]) if ($(id).textContent !== label) $(id).textContent = label;
   $("take").classList.add("primary");
   $("untake").hidden = false;
