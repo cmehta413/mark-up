@@ -1,0 +1,51 @@
+.lib-view { display: flex; flex-direction: column; gap: 12px; color: var(--ink); overflow-wrap: anywhere; }
+.lib-view [hidden] { display: none; }
+.lib-view p { margin: 0; }
+.lib-view a:not(.lib-button) { color: var(--accent); }
+.lib-view :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.lib-muted, .lib-field label, .lib-artist, .lib-count { color: var(--muted); font-size: 0.875rem; }
+.lib-muted:empty { display: none; }
+
+.lib-field, .lib-form { display: flex; flex-direction: column; gap: 4px; }
+.lib-form { margin-top: 8px; }
+.lib-row { display: flex; gap: 8px; }
+
+.lib-input {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 36px; padding: 6px 10px;
+  font: inherit; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--rule); border-radius: var(--radius);
+}
+
+.lib-button {
+  box-sizing: border-box; flex: none; align-self: flex-start; min-height: 36px; padding: 6px 14px;
+  font: inherit; color: var(--ink); background: var(--panel); text-decoration: none; cursor: pointer;
+  border: 1px solid var(--rule); border-radius: var(--radius);
+}
+.lib-button:hover { border-color: var(--muted); }
+.lib-primary { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+
+.lib-link {
+  align-self: flex-start; padding: 4px 0; font: inherit; color: var(--accent);
+  background: none; border: 0; text-decoration: underline; cursor: pointer;
+}
+
+.lib-steps { display: flex; flex-direction: column; gap: 12px; margin: 0; padding-left: 1.4em; }
+.lib-steps .lib-row { margin-top: 4px; }
+
+.lib-error {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
+  border: 1px solid var(--accent); border-radius: var(--radius);
+}
+
+.lib-tracks { margin: 0; padding: 0; list-style: none; }
+.lib-track {
+  box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px;
+  font: inherit; color: var(--ink); text-align: left; background: none; cursor: pointer;
+  border: 0; border-radius: var(--radius);
+}
+.lib-track:hover { background: var(--bg); }
+.lib-art { flex: none; width: 40px; height: 40px; object-fit: cover; background: var(--rule); border-radius: var(--radius); }
+.lib-words { flex: 1; min-width: 0; }
+.lib-name, .lib-artist { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-count { flex: none; }
