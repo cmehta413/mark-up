@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import lyrics
 import rhyme_stats
+import devices
 import rhymes
 import sharing
 from spotify_library import Library, LibraryError
@@ -31,6 +32,14 @@ FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascrip
          "/fonts/shantell-sans.woff2": ("fonts/shantell-sans.woff2", "font/woff2"),
          "/fonts/shantell-sans-ext.woff2": ("fonts/shantell-sans-ext.woff2", "font/woff2")}
 MISSING_RETRY = 7 * 86400
+
+
+def as_browsers_count(spans, lines):
+    """The page counts characters the way browsers do, which differs after an emoji."""
+    for span in spans:
+        text = lines[span["line"]]
+        span["start"], span["end"] = width(text[:span["start"]]), width(text[:span["end"]])
+    return spans
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -123,6 +132,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply({"ok": True})
             case ("GET", "/api/rhymes"):
                 self.reply(self.find_rhymes(query.get("uri")))
+            case ("GET", "/api/devices"):
+                self.reply(self.find_devices(query.get("uri")))
             case ("PUT", "/api/accent"):
                 if data.get("accent") not in rhymes.ACCENTS:
                     raise ValueError("Unknown accent")
@@ -224,18 +235,23 @@ class Handler(BaseHTTPRequestHandler):
             case _:
                 self.reply({"error": "Not found"}, 404)
 
+    def lines_of(self, uri):
+        saved = self.server.store.lyrics(uri)
+        return [l["text"] for l in lyrics.to_lines(saved["synced"], saved["plain"])[1]] if saved else []
+
+    def find_devices(self, uri):
+        lines = self.lines_of(uri)
+        return {"spans": as_browsers_count(devices.find(lines), lines), "kinds": devices.KINDS}
+
     def find_rhymes(self, uri):
         store = self.server.store
         settings = store.rhyme_settings(uri)
-        saved = store.lyrics(uri)
-        lines = [l["text"] for l in lyrics.to_lines(saved["synced"], saved["plain"])[1]] if saved else []
+        lines = self.lines_of(uri)
         found = rhymes.analyse(lines, settings["accent"], settings["corrections"])
         heard = rhyme_stats.with_marks(lines, found["spans"], store.markup(uri)["marks"])
         beats = rhymes.beats(lines, settings["accent"], settings["corrections"])
         numbers, scheme = rhyme_stats.stats(lines, beats, heard), rhyme_stats.scheme(lines, beats, heard)
-        for span in found["spans"]:  # the page counts characters the way browsers do
-            text = lines[span["line"]]
-            span["start"], span["end"] = width(text[:span["start"]]), width(text[:span["end"]])
+        as_browsers_count(found["spans"], lines)
         return {**found, "stats": numbers, "scheme": scheme, "accent": settings["accent"], "accents": rhymes.ACCENTS, "corrections": settings["listed"]}
 
     def find_lyrics(self, uri, refresh):

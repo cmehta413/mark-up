@@ -60,6 +60,7 @@ class Api(unittest.TestCase):
         self.assertEqual(self.call("PUT", "/api/correction", dict(uri=uri, scope="song", word="Hi", sounds_like="hay"))[0], 200)
         for bad in (dict(word="two words"), dict(sounds_like="zzxqk"), dict(scope="x")):
             self.assertEqual(self.call("PUT", "/api/correction", dict(dict(uri=uri, scope="song", word="hi", sounds_like="hay"), **bad))[0], 400, bad)
+        self.assertIn("anaphora", json.loads(self.call("GET", "/api/devices?uri=" + uri)[1])["kinds"])
         got = json.loads(self.call("GET", "/api/rhymes?uri=" + uri)[1])
         self.assertEqual((got["accent"], got["corrections"][0]["word"]), ("southern", "hi"))
         cid = json.loads(self.call("POST", "/api/collections", {"name": "../Édits: 1\n"})[1])["id"]

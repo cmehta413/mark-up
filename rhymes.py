@@ -1103,6 +1103,14 @@ def can_say(text):
     return bool(words) and all(speaker.say(w)[0] for w in words)
 
 
+def first_sound(word):
+    """The consonant sound a word starts with, or None: K for "crown" and "king", F for "phone". SP, ST and SK count as
+    sounds of their own, as they do in alliterative verse."""
+    options, _ = _Speaker().say(word)
+    onset = options and _syllables(options[0], "standard")[1]
+    return None if not onset else tuple(onset[:2]) if onset[0] == "S" and tuple(onset[1:2]) in (("P",), ("T",), ("K",)) else tuple(onset[:1])
+
+
 def beats(lines, accent="standard", corrections=None):
     """For each line, the (start, end) of every syllable, and of the one it ends on. Unknown words count as one syllable."""
     speaker, out = _Speaker(corrections), []

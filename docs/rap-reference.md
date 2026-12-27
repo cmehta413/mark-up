@@ -111,6 +111,26 @@ The middle half of the same 45 songs, counted by `rhyme_stats.py`. The app shows
 
 Rhyme density has no single definition. Here it is rhyming syllables divided by all syllables, as [RapPad](https://www.rappad.co/blueprints/faq) counts it. The [DopeLearning paper](https://arxiv.org/abs/1505.04771) uses the same words for the average length of the longest rhyme at each word, so the two cannot be compared.
 
+### Repetition and wordplay
+
+"Show repetition and wordplay" marks only what can be told from the words themselves (`devices.py`).
+
+| Sign | Term | What the app marks |
+|---|---|---|
+| R1, R2 | Repeated line | The same whole line, three words or longer, anywhere in the song. Usually the hook |
+| a… a… | Anaphora | Nearby lines that open with the same words |
+| …a …a | Epistrophe | Nearby lines that close with the same words. Rap writers often call this rhyming a word with itself, so it is not counted as a rhyme |
+| …a a… | Anadiplosis | A line that opens with the words that closed the last one |
+| a a | Epizeuxis | Words said again straight away. Strictly it means single words; the app includes short phrases |
+| /p/ | Alliteration | Three or more words in a row starting with the same consonant sound, small words aside |
+| ≈ | Simile | "like a …" and "as … as a …" |
+| ( ) | Ad-lib | Anything the lyrics put in round brackets, which can also be a backing vocal |
+
+- **Signs.** R for a refrain is standard, as in a [rondeau](https://poets.org/glossary/rondeau) (aabba aabR aabbaR), and so are slashes around a sound. The numbers after R, and the other signs, are this app's shorthand: a is the repeated words, … is the rest of the line.
+- **Alliteration is partly luck.** Over 45 songs the rule marks about twice as many as it does in the same words shuffled. Looser rules barely beat shuffling, so pairs and spread-out words are left out.
+- **Similes are missed more than invented.** "Cold as ice" and "like they say" are skipped, because the wording alone does not tell a simile from other uses.
+- **Not attempted:** metaphor, punchlines, double meanings, irony and references. They depend on meaning, so they belong in your own notes.
+
 ### Scored against a researcher's answer key
 
 [MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow), by Nathaniel Condit-Schultz, marks the rhymes in 124 charting rap songs, 1979 to 2014, syllable by syllable. 59 songs were used to choose the rules below. The other 65 were kept sealed and scored once at the end; these are their results.

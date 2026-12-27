@@ -63,11 +63,13 @@
     <p id="song-note-state" class="hint" role="status"></p>
     <div class="view">
       <label><input type="checkbox" id="rhymes-on"> Show rhymes</label>
+      <label><input type="checkbox" id="devices-on"> Show repetition and wordplay</label>
       <button id="open-stats" aria-expanded="false" aria-controls="stats">Rhyme stats</button>
       <button id="open-key" aria-expanded="false" aria-controls="key">Name your highlight colors</button>
     </div>
     <div id="stats" class="stats" role="region" aria-label="Rhyme stats" hidden></div>
     <div id="key" class="key" hidden></div>
+    <div id="devices" class="devices" role="group" aria-label="Repetition and wordplay" hidden></div>
     <div id="rhyme-tools" class="rhyme-tools" hidden>
       <label>Accent <select id="accent"></select></label>
       <label>for <select id="accent-scope"><option value="artist">this artist</option><option value="song">this song</option><option value="all">every song</option></select></label>

@@ -230,8 +230,10 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 }
 
 /* Tracing one rhyme: everything it rhymes with is lit, the other rhymes step back. */
-.sheet.tracing .rh { opacity: .4; }
-.sheet.tracing .rh.same { opacity: 1; background: var(--ink); color: var(--panel); border-color: var(--ink); }
+/* The browser picks its own selection colour from the text's, which came out black on coloured rhymes. */
+.sheet ::selection { background: color-mix(in srgb, var(--accent) 45%, var(--panel)); color: var(--ink); }
+.sheet.tracing .rh { opacity: .5; }
+.sheet.tracing .rh.same { opacity: 1; border-color: currentColor; box-shadow: 0 0 0 1.5px currentColor; }
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 26px 36px; margin-top: 10px; padding: 22px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); }
 .stats .wide, .figures { grid-column: 1 / -1; }
@@ -250,6 +252,24 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 .column:hover { background: var(--sand); }
 .strip-says { min-height: 3em; margin-top: 6px; }
 .stat-words { margin: 0; font: 17px/1.6 var(--lyric); overflow-wrap: anywhere; }
+
+/* Repetition and wordplay: plain ink under the words, so it never competes with the rhyme colours. Your own underline wins. */
+.dv:not(.ul) { text-decoration: none 2px var(--muted); text-underline-offset: 4px; text-decoration-skip-ink: none; }
+:is(.dv-anaphora, .dv-epistrophe, .dv-anadiplosis, .dv-epizeuxis):not(.ul) { text-decoration-line: underline; text-decoration-style: double; }
+.dv-simile:not(.ul) { text-decoration-line: underline; text-decoration-style: dashed; }
+.dv-alliteration:not(.ul) { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 3px; }
+.dv-adlib:not(.rh) { color: var(--muted); }
+.dv.lit { border-radius: 4px; background: color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: 0 0 0 2px var(--accent); }
+.sign { margin-right: 7px; font: 700 15px/1.2 var(--lyric); color: var(--ink); white-space: nowrap; }
+.devices .sign { flex: 0 0 58px; margin: 0; }
+.devices label .hint { flex: 1 1 200px; margin: 0; }
+.devices label .dv { flex: 0 0 116px; }
+.tags { grid-column: 3 / -1; order: 1; padding: 0 6px 4px; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.tag { min-height: 24px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: 14px; }
+.tag:hover { background: none; color: var(--ink); text-decoration: underline; }
+.devices { display: grid; gap: 4px; margin-top: 10px; }
+.devices label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.devices .dv { font: 17px/1.6 var(--lyric); }
 
 /* The rhyme scheme around the line being heard. */
 .scheme { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; }

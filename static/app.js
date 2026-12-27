@@ -13,7 +13,7 @@ const el = (tag, cls, text) => {
 
 let now = { state: "connecting" }, nowAt = 0, epoch = 0, pending = 0; // latest reading from Spotify
 let song = null, notes = [], lyrics = null, lyricsProblem = ""; // what is on the page
-let marks = [], labels = {}, rhymes = null, rhymeProblem = "", stats, traced = null, heard = -1; // markup on the lyrics
+let marks = [], labels = {}, rhymes = null, devices = null, rhymeProblem = "", stats, traced = null, heard = -1; // markup on the lyrics
 let wanted = null, follow = true; // wanted: uri being shown or loaded
 let shownPen = "all", cards = [];
 let shownAt = 0, revealing = null, autoScroll = 0; // last position shown; a note to bring into view; until when scrolling is ours
@@ -113,7 +113,7 @@ async function show(uri) {
     if (wanted === uri) { wanted = null; $("message").textContent = e.message; }
     return;
   }
-  lyrics = rhymes = traced = null; stats = undefined; heard = -1; lyricsProblem = rhymeProblem = ""; stopTaking(); userScrolled = 0;
+  lyrics = rhymes = devices = traced = null; stats = undefined; heard = -1; lyricsProblem = rhymeProblem = ""; stopTaking(); userScrolled = 0;
   shownAt = 0; $("clock").textContent = "0:00";
   arrive();
   hideToolbar();
@@ -130,7 +130,7 @@ async function show(uri) {
   $("length").textContent = clock(song.duration_ms);
   $("timeline").setAttribute("aria-valuemax", song.duration_ms);
   $("player").hidden = $("song-tools").hidden = $("margins").hidden = $("add-note").hidden = false;
-  drawKey(); drawRhymeTools(); showStats();
+  drawKey(); drawRhymeTools(); drawDevices(); showStats();
   autoScroll = performance.now() + 500;
   window.scrollTo(0, 0);
   render(); status();
@@ -144,7 +144,7 @@ async function loadLyrics(uri, refresh = "") {
   if (song?.uri !== uri) return;
   lyrics = got; lyricsProblem = problem;
   render(); status();
-  loadRhymes();
+  loadRhymes(); loadDevices();
   if (revealing != null) { showNote(revealing); revealing = null; }
 }
 
@@ -189,7 +189,8 @@ function lineNames(covered) {
 function paintLine(text, i, lines) {
   const here = marks.filter(m => findLine(m, lines) === i);
   const auto = rhymes ? rhymes.spans.filter(s => s.line === i) : [];
-  const cuts = [...new Set([0, text.length, ...[...here, ...auto].flatMap(m => [m.start, m.end])])].sort((a, b) => a - b);
+  const used = devicesOn(i);
+  const cuts = [...new Set([0, text.length, ...[...here, ...auto, ...used].flatMap(m => [m.start, m.end])])].sort((a, b) => a - b);
   const pieces = [];
   for (let k = 0; k + 1 < cuts.length; k++) {
     const [a, b] = [cuts[k], cuts[k + 1]], over = m => m.start <= a && m.end >= b, cls = [], says = [];
@@ -207,9 +208,12 @@ function paintLine(text, i, lines) {
         if (!found.sure) says.push("May rhyme in another accent");
       }
     }
+    const under = used.filter(over);
+    if (under.length) cls.push("dv", ...under.map(d => "dv-" + d.kind));
     if (!cls.length) { pieces.push(text.slice(a, b)); continue; }
     const s = el("span", cls.join(" "), text.slice(a, b));
     if (group != null) s.dataset.group = group;
+    if (under.length) s.dataset.devices = under.map(d => d.group).join(" ");
     if (edge) { s.classList.toggle("begins", edge.start === a); s.classList.toggle("ends", edge.end === b); }
     if (says.length) s.title = [...new Set(says)].join(", ");
     pieces.push(s);
@@ -301,6 +305,8 @@ function render() {
     };
     li.classList.toggle("picked", draft?.kind === "lyric" && noteLines(draft, lines).includes(i));
     li.append(timeButton(line.ms), b);
+    const tags = deviceTags(i);
+    if (tags.length) { const box = el("div", "tags"); box.append(...tags); li.append(box); }
     if (begin.length) {
       const c = el("button", "count", begin.length === 1 ? "1 note" : begin.length + " notes");
       c.title = "Show in the margins";
@@ -543,11 +549,70 @@ function trace(group) {
   for (const s of $("sheet").querySelectorAll(".rh")) s.classList.toggle("same", same.includes(s));
 }
 $("sheet").addEventListener("pointerover", e => {
-  const group = e.buttons ? null : e.target.closest(".rh")?.dataset.group ?? null; // not while selecting words
+  const group = e.buttons || picked || !getSelection().isCollapsed ? null : e.target.closest(".rh")?.dataset.group ?? null; // not while words are being selected
   if (group !== traced) trace(group);
 });
 $("sheet").addEventListener("pointerleave", () => trace(null));
 $("sheet").addEventListener("pointerdown", () => trace(null));
+
+// ---- repetition and wordplay, found in devices.py: off until switched on ----
+let showDevices = localStorage.getItem("devices") === "on";
+const hiddenKinds = new Set((localStorage.getItem("devices-hidden") || "").split(" ").filter(Boolean));
+$("devices-on").checked = showDevices;
+$("devices-on").onchange = () => {
+  showDevices = $("devices-on").checked;
+  localStorage.setItem("devices", showDevices ? "on" : "off");
+  if (!showDevices) { devices = null; render(); }
+  drawDevices(); loadDevices();
+};
+async function loadDevices() {
+  if (!showDevices || !lyrics || !song) return;
+  const uri = song.uri;
+  let got = null, problem = "";
+  try { got = await api("/api/devices?uri=" + encodeURIComponent(uri)); } catch (e) { problem = e.message; }
+  if (song.uri !== uri || !showDevices) return;
+  devices = got;
+  render(); drawDevices(problem);
+}
+const devicesOn = i => devices ? devices.spans.filter(d => d.line === i && !hiddenKinds.has(d.kind)) : [];
+// The key: every kind found in this song, how it is drawn, and a switch for it.
+function drawDevices(problem = "") {
+  $("devices").hidden = !showDevices;
+  if (!devices) return $("devices").replaceChildren(el("p", "hint", problem || lyricsProblem || "Looking…"));
+  const rows = Object.entries(devices.kinds).flatMap(([kind, [sign, name, what]]) => {
+    const n = new Set(devices.spans.filter(d => d.kind === kind).map(d => d.group)).size;
+    if (!n) return [];
+    const label = el("label"), box = el("input"), sample = el("span", "dv dv-" + kind, name);
+    box.type = "checkbox"; box.checked = !hiddenKinds.has(kind);
+    box.onchange = () => {
+      hiddenKinds[box.checked ? "delete" : "add"](kind);
+      localStorage.setItem("devices-hidden", [...hiddenKinds].join(" "));
+      render();
+    };
+    label.append(box, el("span", "sign", sign), sample, el("span", "hint", `${what} (${n})`));
+    return [label];
+  });
+  $("devices").replaceChildren(...rows.length ? [...rows, el("p", "hint", "R for a refrain line and a sound between slashes, like /p/, are standard notation. The others are this app’s shorthand: R1 and R2 are different repeated lines, a is the repeated words, … is the rest of the line.")] : [el("p", "hint", "None found in this song.")]);
+}
+// Named once, where a pattern starts. A repeated line says which time this is.
+function deviceTags(i) {
+  const seen = new Set();
+  return devicesOn(i).flatMap(d => {
+    const all = devices.spans.filter(o => o.group === d.group), again = d.kind === "refrain";
+    if (d.kind === "adlib" || seen.has(d.group) || !again && all[0].line !== i) return [];
+    seen.add(d.group);
+    const [, name, what] = devices.kinds[d.kind];
+    const t = el("button", "tag"), said = name + (again ? `, ${all.indexOf(d) + 1} of ${all.length}` : d.kind === "simile" || d.kind === "alliteration" ? "" : ` ×${d.count}`);
+    t.append(el("span", "sign", d.sign), said);
+    t.title = what[0].toUpperCase() + what.slice(1);
+    t.onpointerenter = t.onfocus = () => light(d.group);
+    t.onpointerleave = t.onblur = () => light(null);
+    return [t];
+  });
+}
+function light(group) {
+  for (const s of $("sheet").querySelectorAll(".dv")) s.classList.toggle("lit", group != null && s.dataset.devices.split(" ").includes(String(group)));
+}
 
 // The end rhymes around the line being heard: A, B, C in order of appearance, x for a line that rhymes with none nearby.
 function drawScheme(at) {
