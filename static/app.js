@@ -623,9 +623,10 @@ function light(found, near) {
     p.append(el("span", "sign", d.sign), el("strong", "", name), el("span", "", what));
     return p;
   }));
-  const at = near.getClientRects()[0], box = tip.getBoundingClientRect(), above = at.top - box.height - 8;
+  // Above or below the whole line, so it never covers the words it is explaining.
+  const at = near.getClientRects()[0], row = near.closest(".row").getBoundingClientRect(), box = tip.getBoundingClientRect(), above = row.top - box.height - 4;
   tip.style.setProperty("left", Math.max(8, Math.min(at.left, document.documentElement.clientWidth - box.width - 8)) + "px");
-  tip.style.setProperty("top", (above > $("player").getBoundingClientRect().bottom ? above : at.bottom + 8) + "px");
+  tip.style.setProperty("top", (above > $("player").getBoundingClientRect().bottom ? above : row.bottom + 4) + "px");
 }
 let pointed = null;
 $("sheet").addEventListener("pointerover", e => {
