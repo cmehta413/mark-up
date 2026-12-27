@@ -13,6 +13,13 @@
   <div class="title">
     <h1 id="name">Spot Notes</h1>
     <p id="artist"></p>
+    <div id="credit" class="credit" hidden>
+      <picture>
+        <source srcset="/spotify-white.svg" media="(prefers-color-scheme: dark)">
+        <img src="/spotify-black.svg" alt="Spotify">
+      </picture>
+      <a id="open-spotify">Open Spotify</a>
+    </div>
   </div>
   <nav>
     <button id="open-notes" aria-expanded="false" aria-controls="notes-panel">All notes</button>
@@ -32,6 +39,8 @@
   </div>
   <div class="controls">
     <button id="toggle">Play</button>
+    <button id="back15" hidden>Back 15 seconds</button>
+    <button id="ahead15" hidden>Forward 15 seconds</button>
     <span class="clock"><span id="clock">0:00</span> / <span id="length">0:00</span></span>
     <span class="spacer"></span>
     <button id="note-now" title="Shortcut: N">Note this moment</button>

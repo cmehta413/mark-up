@@ -88,6 +88,7 @@ function status() {
     $("banner-go").hidden = !!draft;
   }
   $("toggle").textContent = isLive() && now.state === "playing" ? "Pause" : "Play";
+  $("back15").disabled = $("ahead15").disabled = !isLive();
   $("note-now").disabled = $("mark").disabled = !isLive();
 }
 
@@ -106,6 +107,10 @@ async function show(uri) {
   $("mark").textContent = "Mark start";
   $("name").textContent = song.name;
   $("artist").textContent = [song.artist, song.album].filter(Boolean).join(" · ");
+  const local = uri.startsWith("spotify:local:"), podcast = uri.startsWith("spotify:episode:");
+  $("credit").hidden = local; // files from this Mac are not Spotify's content
+  $("open-spotify").href = uri;
+  $("back15").hidden = $("ahead15").hidden = !podcast;
   $("art").hidden = !song.artwork;
   if (song.artwork) $("art").src = song.artwork;
   document.title = song.name + " – Spot Notes";
@@ -365,6 +370,9 @@ function toggle() {
   status();
   control("toggle");
 }
+const skip = ms => { if (position() != null) jump(Math.min(song.duration_ms, position() + ms)); };
+$("back15").onclick = () => skip(-15000);
+$("ahead15").onclick = () => skip(15000);
 $("toggle").onclick = toggle;
 $("banner-go").onclick = () => { follow = true; if (now.track) show(now.track.uri); };
 $("retry").onclick = () => { lyrics = null; lyricsProblem = ""; status(); loadLyrics(song.uri, "&refresh=1"); };

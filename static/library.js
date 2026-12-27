@@ -211,7 +211,7 @@ export function initLibrary({ root, openSong }) {
       const art = song.artwork
         ? el("img", { className: "lib-art", alt: "", loading: "lazy", referrerPolicy: "no-referrer", src: song.artwork })
         : el("span", { className: "lib-art" });
-      const button = el("button", { type: "button", className: "lib-track", onclick: () => openSong(song) }, art,
+      const button = el("button", { type: "button", className: "lib-track", title: [song.name, song.artist].filter(Boolean).join(" – "), onclick: () => openSong(song) }, art,
         el("span", { className: "lib-words" },
           el("span", { className: "lib-name", textContent: song.name }),
           el("span", { className: "lib-artist", textContent: song.artist })));

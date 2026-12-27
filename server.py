@@ -20,7 +20,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 PORT = 8765
 FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
          "/style.css": ("style.css", "text/css"), "/library.js": ("library.js", "text/javascript"),
-         "/library.css": ("library.css", "text/css")}
+         "/library.css": ("library.css", "text/css"),
+         "/spotify-black.svg": ("spotify-black.svg", "image/svg+xml"),
+         "/spotify-white.svg": ("spotify-white.svg", "image/svg+xml")}
 MISSING_RETRY = 7 * 86400
 
 
