@@ -59,8 +59,10 @@
     <p id="song-note-state" class="hint" role="status"></p>
     <div class="view">
       <label><input type="checkbox" id="rhymes-on"> Show rhymes</label>
+      <button id="open-stats" aria-expanded="false" aria-controls="stats">Rhyme stats</button>
       <button id="open-key" aria-expanded="false" aria-controls="key">Color meanings</button>
     </div>
+    <div id="stats" class="stats" role="region" aria-label="Rhyme stats" hidden></div>
     <div id="key" class="key" hidden></div>
     <div id="rhyme-tools" class="rhyme-tools" hidden>
       <label>Accent <select id="accent"></select></label>

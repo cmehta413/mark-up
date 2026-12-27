@@ -1,5 +1,6 @@
 import { initLibrary } from "/library.js";
 import { initCollections } from "/collections.js";
+import { drawStats } from "/stats.js";
 
 const $ = id => document.getElementById(id);
 const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
@@ -12,7 +13,7 @@ const el = (tag, cls, text) => {
 
 let now = { state: "connecting" }, nowAt = 0, epoch = 0, pending = 0; // latest reading from Spotify
 let song = null, notes = [], lyrics = null, lyricsProblem = ""; // what is on the page
-let marks = [], labels = {}, rhymes = null, rhymeProblem = ""; // markup on the lyrics
+let marks = [], labels = {}, rhymes = null, rhymeProblem = "", stats, traced = null; // markup on the lyrics
 let wanted = null, follow = true; // wanted: uri being shown or loaded
 let shownPen = "all", cards = [];
 let draft = null, taking = null, rows = [], userScrolled = 0; // taking: a note being marked out as the song plays
@@ -109,7 +110,7 @@ async function show(uri) {
     if (wanted === uri) { wanted = null; $("message").textContent = e.message; }
     return;
   }
-  lyrics = rhymes = null; lyricsProblem = rhymeProblem = ""; stopTaking(); userScrolled = 0;
+  lyrics = rhymes = traced = null; stats = undefined; lyricsProblem = rhymeProblem = ""; stopTaking(); userScrolled = 0;
   arrive();
   hideToolbar();
   $("name").textContent = song.name;
@@ -125,7 +126,7 @@ async function show(uri) {
   $("length").textContent = clock(song.duration_ms);
   $("timeline").setAttribute("aria-valuemax", song.duration_ms);
   $("player").hidden = $("song-tools").hidden = $("margins").hidden = $("add-note").hidden = false;
-  drawKey(); drawRhymeTools();
+  drawKey(); drawRhymeTools(); showStats();
   window.scrollTo(0, 0);
   render(); status();
   loadLyrics(uri);
@@ -186,20 +187,23 @@ function paintLine(text, i, lines) {
   const pieces = [];
   for (let k = 0; k + 1 < cuts.length; k++) {
     const [a, b] = [cuts[k], cuts[k + 1]], over = m => m.start <= a && m.end >= b, cls = [], says = [];
+    let group = null;
     for (const m of here.filter(m => over(m) && m.style !== "rhyme")) {
       cls.push(m.style === "highlight" ? "hl" + m.color : "ul ul" + m.color);
       if (labels[m.color]) says.push(labels[m.color]);
     }
     if (rhymes) {
       const own = here.find(m => m.style === "rhyme" && over(m)), found = auto.find(over);
-      if (own) { if (own.color) cls.push("rh rh" + own.color); }
+      if (own) { if (own.color) { cls.push("rh rh" + own.color); group = "own" + own.color; } }
       else if (found) {
+        group = found.group;
         cls.push("rh rh" + (found.group % 8 + 1) + (found.sure ? "" : " maybe"));
         if (!found.sure) says.push("Possible rhyme in another accent");
       }
     }
     if (!cls.length) { pieces.push(text.slice(a, b)); continue; }
     const s = el("span", cls.join(" "), text.slice(a, b));
+    if (group != null) s.dataset.group = group;
     if (says.length) s.title = [...new Set(says)].join(", ");
     pieces.push(s);
   }
@@ -290,6 +294,7 @@ function render() {
   rows = items;
   $("paper").hidden = !items.length;
   $("sheet").replaceChildren(...items.map(it => it.node));
+  trace(traced);
 
   $("sections").replaceChildren(...notes.filter(n => n.kind === "section").map(n => {
     const b = el("button", "", n.body);
@@ -423,7 +428,7 @@ async function paint(style, color) {
   getSelection().removeAllRanges();
   try {
     const got = await api("/api/marks", "POST", { uri, style, color, ranges });
-    if (song.uri === uri) { marks = got.marks; render(); }
+    if (song.uri === uri) { marks = got.marks; render(); if (style === "rhyme") loadRhymes(); }
   } catch (e) { alert(e.message); }
 }
 document.addEventListener("pointerup", e => { if (!$("toolbar").contains(e.target)) setTimeout(offerToolbar); });
@@ -490,14 +495,41 @@ $("rhymes-on").checked = showRhymes;
 $("rhymes-on").onchange = () => {
   showRhymes = $("rhymes-on").checked;
   localStorage.setItem("rhymes", showRhymes ? "on" : "off");
-  if (showRhymes) loadRhymes(); else { rhymes = null; rhymeProblem = ""; render(); drawRhymeTools(); }
+  if (showRhymes) loadRhymes(); else { rhymes = traced = null; rhymeProblem = ""; render(); drawRhymeTools(); }
 };
+// Pointing at a rhyme lights up everything it rhymes with.
+function trace(group) {
+  traced = group;
+  const same = group == null ? [] : [...$("sheet").querySelectorAll(`.rh[data-group="${group}"]`)];
+  $("sheet").classList.toggle("tracing", same.length > 0);
+  for (const s of $("sheet").querySelectorAll(".rh")) s.classList.toggle("same", same.includes(s));
+}
+$("sheet").addEventListener("pointerover", e => {
+  const group = e.buttons ? null : e.target.closest(".rh")?.dataset.group ?? null; // not while selecting words
+  if (group !== traced) trace(group);
+});
+$("sheet").addEventListener("pointerleave", () => trace(null));
+$("sheet").addEventListener("pointerdown", () => trace(null));
+
+$("open-stats").onclick = () => {
+  $("stats").hidden = !$("stats").hidden;
+  $("open-stats").setAttribute("aria-expanded", !$("stats").hidden);
+  if (!$("stats").hidden) { showStats(); loadRhymes(); }
+};
+function showStats(problem = "") {
+  if ($("stats").hidden) return;
+  if (stats === undefined || !lyrics) $("stats").replaceChildren(el("p", "hint", problem || lyricsProblem || "Counting…"));
+  else drawStats($("stats"), stats, lyrics.lines, jump);
+}
 async function loadRhymes() {
-  if (!showRhymes || !lyrics || !song) return drawRhymeTools();
+  if (!(showRhymes || !$("stats").hidden) || !lyrics || !song) { showStats(); return drawRhymeTools(); }
   const uri = song.uri;
   let got = null, problem = "";
   try { got = await api("/api/rhymes?uri=" + encodeURIComponent(uri)); } catch (e) { problem = e.message; }
-  if (song.uri !== uri || !showRhymes) return;
+  if (song.uri !== uri) return;
+  if (got) stats = got.stats;
+  showStats(problem);
+  if (!showRhymes) return;
   rhymes = got; rhymeProblem = problem;
   render(); drawRhymeTools();
 }
@@ -510,7 +542,7 @@ function drawRhymeTools() {
   $("rhyme-state").textContent = !lyrics.lines.length ? "There are no lyrics to check." : [
     rhymes.guessed.length && `Pronunciation guessed: ${list(rhymes.guessed)}.`,
     rhymes.unknown.length && `Not checked: ${list(rhymes.unknown)}.`,
-    "Italic words may rhyme in another accent."].filter(Boolean).join(" ");
+    "Point at a colored word to see what it rhymes with. Italic words may rhyme in another accent."].filter(Boolean).join(" ");
   const who = { song: "this song", artist: "this artist", all: "every song" };
   $("corrections").replaceChildren(...rhymes.corrections.map(c => {
     const li = el("li"), b = el("button", "", "Remove");

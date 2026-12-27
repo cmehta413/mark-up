@@ -87,3 +87,13 @@ Line endings linked to a rhyme within two lines, against the same endings shuffl
 | Philadelphia, New Jersey | 3 | 32% | 25% |
 
 **Limits:** small regional groups; lyrics are typed by volunteers in mostly standard spelling; no one has checked links by ear; only rules on top of one dictionary were compared, not separate pronunciation engines.
+
+### Typical rhyme stats
+
+The middle half of the same 45 songs, counted by `rhyme_stats.py`. The app shows these as "Usually". Measure them again if the matching rules in `rhymes.py` change.
+
+| | Lower quarter | Middle | Upper quarter |
+|---|---|---|---|
+| Syllables that rhyme | 12% | 16% | 20% |
+| Bars that end on a rhyme | 46% | 56% | 69% |
+| Rhymes inside each bar | 0.19 | 0.23 | 0.35 |

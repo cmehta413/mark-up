@@ -12,6 +12,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import lyrics
+import rhyme_stats
 import rhymes
 import sharing
 from spotify_library import Library, LibraryError
@@ -22,7 +23,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 PORT = 8765
 FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
          "/style.css": ("style.css", "text/css"), "/library.js": ("library.js", "text/javascript"),
-         "/library.css": ("library.css", "text/css"),
+         "/stats.js": ("stats.js", "text/javascript"), "/library.css": ("library.css", "text/css"),
          "/collections.js": ("collections.js", "text/javascript"),
          "/collections.css": ("collections.css", "text/css"),
          "/grain.svg": ("grain.svg", "image/svg+xml"), "/spotify-black.svg": ("spotify-black.svg", "image/svg+xml"),
@@ -228,10 +229,12 @@ class Handler(BaseHTTPRequestHandler):
         saved = store.lyrics(uri)
         lines = [l["text"] for l in lyrics.to_lines(saved["synced"], saved["plain"])[1]] if saved else []
         found = rhymes.analyse(lines, settings["accent"], settings["corrections"])
+        heard = rhyme_stats.with_marks(lines, found["spans"], store.markup(uri)["marks"])
+        numbers = rhyme_stats.stats(lines, rhymes.beats(lines, settings["accent"], settings["corrections"]), heard)
         for span in found["spans"]:  # the page counts characters the way browsers do
             text = lines[span["line"]]
             span["start"], span["end"] = width(text[:span["start"]]), width(text[:span["end"]])
-        return {**found, "accent": settings["accent"], "accents": rhymes.ACCENTS, "corrections": settings["listed"]}
+        return {**found, "stats": numbers, "accent": settings["accent"], "accents": rhymes.ACCENTS, "corrections": settings["listed"]}
 
     def find_lyrics(self, uri, refresh):
         store = self.server.store

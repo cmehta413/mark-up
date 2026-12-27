@@ -1029,3 +1029,13 @@ def can_say(text):
     speaker = _Speaker()
     words = [w for w, _, _ in speaker.tokens(text or "")]
     return bool(words) and all(speaker.say(w)[0] for w in words)
+
+
+def beats(lines, accent="standard", corrections=None):
+    """For each line, the (start, end) of every syllable, and of the one it ends on. Unknown words count as one syllable."""
+    speaker, out = _Speaker(corrections), []
+    for text in lines:
+        line = _Line(text or "", speaker, accent)
+        last = line.readings[0][-1] if line.readings else None
+        out.append(([(s.start, s.end) for s in line.syllables], (last.start, last.end) if last else None))
+    return out

@@ -1,0 +1,101 @@
+"""How a song rhymes, in numbers. Works from the rhymes the engine found plus the user's own rhyme colours."""
+from store import cut
+
+# The middle half of 45 mostly 1990s and 2000s rap songs, measured with this same code (see docs/rap-reference.md).
+TYPICAL = {"density": (.12, .20), "endings": (.46, .69), "inside": (.19, .35)}
+
+
+def with_marks(lines, spans, marks):
+    """The engine's sure rhymes with the user's changes on top, as the page shows them. Offsets are Python characters."""
+    cells = [[None] * len(text) for text in lines]
+    for n, s in enumerate(spans):
+        if s["sure"]:
+            cells[s["line"]][s["start"]:s["end"]] = [(s["group"], n)] * (s["end"] - s["start"])
+    for m in marks:
+        if m["style"] != "rhyme":
+            continue
+        same = [i for i, text in enumerate(lines) if text == m["line_text"]]
+        if not same:
+            continue
+        at = min(same, key=lambda i: abs(i - m["line_index"]))
+        a, b = len(cut(lines[at], 0, m["start"])), len(cut(lines[at], 0, m["end"]))
+        cells[at][a:b] = [(f"own{m['color']}", f"own{m['id']}") if m["color"] else None] * (b - a)
+    out = []
+    for i, row in enumerate(cells):
+        for k, cell in enumerate(row):
+            if cell and k and row[k - 1] == cell:
+                out[-1]["end"] = k + 1
+            elif cell:
+                out.append({"line": i, "start": k, "end": k + 1, "group": cell[0]})
+    size = {}
+    for s in out:
+        size[s["group"]] = size.get(s["group"], 0) + 1
+    return [s for s in out if size[s["group"]] > 1]
+
+
+def _whole_words(text, start, end):
+    """"sentative" reads better as "representative"."""
+    inside = lambda k: text[k].isalnum() or text[k] in "'’"
+    while start and inside(start - 1) and inside(start):
+        start -= 1
+    while end < len(text) and inside(end - 1) and inside(end):
+        end += 1
+    return text[start:end].strip()
+
+
+def stats(lines, beats, spans):
+    """None when there are too few lines to say anything."""
+    bars = [i for i, (syllables, _) in enumerate(beats) if syllables]
+    if len(bars) < 4:
+        return None
+    rhymed, ending, inside, lengths, families = {i: set() for i in bars}, {}, 0, [0, 0, 0], {}
+    for s in spans:
+        i = s["line"]
+        hit = [k for k, (a, b) in enumerate(beats[i][0]) if a < s["end"] and b > s["start"]] if i in rhymed else []
+        if not hit:
+            continue
+        rhymed[i].update(hit)
+        lengths[min(len(hit), 3) - 1] += 1
+        last = beats[i][1]
+        if last and s["start"] < last[1] and s["end"] >= last[1]:
+            ending[i] = s["group"]
+        else:
+            inside += 1
+        families.setdefault(s["group"], []).append((len(hit), _whole_words(lines[i], s["start"], s["end"])))
+
+    # Sort each bar by the shape its ending makes with the bars around it.
+    ends, pattern = [ending.get(i) for i in bars], dict.fromkeys(("runs", "pairs", "alternating", "apart", "none"), 0)
+    k = longest_run = 0
+    while k < len(ends):
+        stop = k + 1
+        while ends[k] is not None and stop < len(ends) and ends[stop] == ends[k]:
+            stop += 1
+        size = stop - k
+        if size > 1:
+            pattern["pairs" if size == 2 else "runs"] += size
+            longest_run = max(longest_run, size)
+        elif ends[k] is None:
+            pattern["none"] += 1
+        else:
+            near = ends[k - 2] == ends[k] if k > 1 else False
+            near = near or (k + 2 < len(ends) and ends[k + 2] == ends[k])
+            pattern["alternating" if near else "apart"] += 1
+        k = stop
+
+    def words(group):
+        return list({w.lower(): w for _, w in reversed(families[group])}.values())[::-1]
+    shown = [g for g in families if len(words(g)) > 1]
+    longest = max(shown, key=lambda g: (sorted((n for n, _ in families[g]), reverse=True)[1], len(families[g])), default=None)
+    biggest = max(shown, key=lambda g: (len(words(g)), len(families[g])), default=None)
+    total = sum(len(beats[i][0]) for i in bars)
+    return {
+        "bars": len(bars), "syllables": total, "typical": TYPICAL,
+        "density": round(sum(map(len, rhymed.values())) / total, 3),
+        "endings": sum(e is not None for e in ends), "inside": round(inside / len(bars), 2),
+        "syllables_per_bar": round(total / len(bars), 1),
+        "pattern": pattern, "longest_run": longest_run, "lengths": lengths,
+        "longest": words(longest)[:4] if longest is not None else [],
+        "biggest": words(biggest)[:12] if biggest is not None else [],
+        "biggest_count": len(words(biggest)) if biggest is not None else 0,
+        "by_bar": [{"line": i, "rhymed": len(rhymed[i]), "syllables": len(beats[i][0])} for i in bars],
+    }

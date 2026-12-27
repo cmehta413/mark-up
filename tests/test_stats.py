@@ -1,0 +1,57 @@
+import unittest
+
+import rhyme_stats
+import rhymes
+
+
+def count(lines, marks=()):
+    spans = rhyme_stats.with_marks(lines, rhymes.analyse(lines)["spans"], marks)
+    return rhyme_stats.stats(lines, rhymes.beats(lines), spans)
+
+
+def mark(line, i, word, color):
+    start = line.index(word)
+    return {"id": i, "style": "rhyme", "color": color, "line_index": i, "line_text": line, "start": start, "end": start + len(word)}
+
+
+class StatsTest(unittest.TestCase):
+    PAIRS = ["I walked into the night", "holding on to the light", "nobody saw the car", "parked beside the bar"]
+
+    def test_pairs(self):
+        got = count(self.PAIRS)
+        self.assertEqual((got["bars"], got["endings"], got["pattern"]["pairs"], got["longest_run"]), (4, 4, 4, 2))
+        self.assertEqual(sum(got["pattern"].values()), got["bars"])
+        self.assertEqual(got["syllables"], sum(b["syllables"] for b in got["by_bar"]))
+        self.assertTrue(0 < got["density"] < 1)
+
+    def test_run_and_every_other_bar(self):
+        a, b, c, d = self.PAIRS
+        self.assertEqual(count([a, b, "we got into a fight", d])["pattern"]["runs"], 3)
+        self.assertEqual(count([a, c, b, d])["pattern"]["alternating"], 4)
+
+    def test_nothing_rhymes(self):
+        got = count(["purple", "window", "lamp", "silver"])
+        self.assertEqual((got["density"], got["endings"], got["longest"], got["biggest"]), (0, 0, [], []))
+
+    def test_too_short_and_empty(self):
+        for lines in ([], [""], ["one", "", "two"], ["♪"] * 9):
+            self.assertIsNone(count(lines), lines)
+
+    def test_own_colors_count(self):
+        lines = ["purple", "window", "lamp", "silver"]
+        self.assertEqual(count(lines, [mark("purple", 0, "purple", 1), mark("window", 1, "window", 1)])["endings"], 2)
+        a = self.PAIRS[0]
+        self.assertEqual(count(self.PAIRS, [mark(a, 0, "night", 0)])["endings"], 2)  # "Not a rhyme" leaves "light" alone too
+
+    def test_emoji_before_a_marked_word(self):
+        lines = ["🔥 purple", "🔥 window", "lamp", "silver"]
+        marks = [dict(mark(l, i, l[2:], 1), start=3, end=9) for i, l in enumerate(lines[:2])]  # browsers count the emoji as two
+        self.assertEqual(count(lines, marks)["longest"], ["purple", "window"])
+
+    def test_shows_whole_words(self):
+        self.assertEqual(rhyme_stats._whole_words("a representative from", 7, 21), "representative from")
+        self.assertEqual(rhyme_stats._whole_words("done, it", 0, 4), "done")
+
+
+if __name__ == "__main__":
+    unittest.main()
