@@ -21,7 +21,7 @@ textarea.col-input { resize: vertical; }
 .col-button {
   box-sizing: border-box; min-height: 36px; padding: 6px 12px;
   font: inherit; color: var(--ink); background: var(--panel); text-decoration: none; cursor: pointer;
-  border: 2px solid var(--ink); border-radius: var(--radius);
+  border: 2px solid var(--ink); border-radius: 6px;
 }
 .col-button:hover { border-color: var(--muted); }
 .col-button[aria-disabled="true"], .col-button:disabled { opacity: 0.5; cursor: default; }

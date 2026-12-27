@@ -20,7 +20,7 @@
 .lib-button {
   box-sizing: border-box; flex: none; align-self: flex-start; min-height: 36px; padding: 6px 14px;
   font: inherit; color: var(--ink); background: var(--panel); text-decoration: none; cursor: pointer;
-  border: 2px solid var(--ink); border-radius: var(--radius);
+  border: 2px solid var(--ink); border-radius: 6px;
 }
 .lib-button:hover { border-color: var(--muted); }
 .lib-primary { background: var(--sand); }
