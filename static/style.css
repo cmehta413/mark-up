@@ -4,7 +4,7 @@
    Album art and the Spotify logo stay straight, whole and uncovered, as Spotify's guidelines require. */
 :root {
   color-scheme: light dark;
-  --bg: #fafaf8; --panel: #fffef0; --even: #fff9db; --ink: #1a1a1a; --muted: #4a4a4a; --rule: #b9b3a4; --ruled: #cfdbe3; --margin: #e3a19a;
+  --bg: #fafaf8; --panel: #fffef0; --even: #fff9db; --ink: #1a1a1a; --muted: #4a4a4a; --rule: #b9b3a4; --ruled: #cfdbe3; --margin: #e3a19a; --now: #f6dfb8;
   --kraft: #c4a77d; --sand: #d4c4a8; --accent: #8b4513; --accent-ink: #1a1a1a; --mark: #d4c4a8; --danger: #a4281c;
   --radius: 8px 40px 6px 30px / 30px 6px 40px 8px;
   --rough: 255px 15px 225px 15px / 15px 225px 15px 255px; --rough2: 15px 225px 15px 255px / 255px 15px 225px 15px;
@@ -12,13 +12,13 @@
   --ul1: #b38a00; --ul2: #3f8a1d; --ul3: #1477b3; --ul4: #c22f6b; --ul5: #c65d00;
   --rh1: #b3261e; --rh2: #0b5cab; --rh3: #296e0f; --rh4: #8a2be0; --rh5: #964a00; --rh6: #00696e; --rh7: #a81579; --rh8: #5f5a00;
   /* Four jobs, four voices: headings, what you write, lyrics, and controls (plain, so small text stays easy to read). */
-  --title: "Bradley Hand", "Chalkboard SE", cursive;
+  --title: "Shantell Sans", "Chalkboard SE", sans-serif;
   --hand: "Shantell Sans", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif;
   --ui: system-ui, sans-serif;
   --lyric: "Special Elite", "American Typewriter", "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #1b1916; --panel: #272420; --even: #302b22; --ink: #f1ebdd; --muted: #bdb5a4; --rule: #5d5647; --ruled: #3d4448; --margin: #7d4a44;
+  :root { --bg: #1b1916; --panel: #272420; --even: #302b22; --ink: #f1ebdd; --muted: #bdb5a4; --rule: #5d5647; --ruled: #3d4448; --margin: #7d4a44; --now: #4a3520;
     --kraft: #6b5737; --sand: #4d4330; --accent: #e8a878; --accent-ink: #f1ebdd; --mark: #6b5737; --danger: #ff9c8f;
     --hl1: #5f5410; --hl2: #2f5320; --hl3: #1d4d69; --hl4: #692a44; --hl5: #6b3f12;
     --ul1: #f2cf3f; --ul2: #8fd96b; --ul3: #6cc4f5; --ul4: #ff8fb8; --ul5: #ffae61;
@@ -111,11 +111,15 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 56px; 
 .row, .gap { border-bottom: 1px solid var(--ruled); }
 .sheet::after { content: ""; position: absolute; inset: -40px auto -48px 89px; border-left: 2px solid var(--margin); }
 .row::before { content: ""; align-self: center; width: 26px; height: 20px; }
+/* The line being heard: a band across the page, drawn without moving anything. */
+.row.lyric.on, .gap.on { position: relative; border-color: transparent; border-radius: var(--radius); background: var(--now); box-shadow: 0 0 0 3px var(--accent); }
+.row.lyric.on::before, .gap.on::before { transform: scale(1.35); transform-origin: left center; margin-left: 4px; }
 .row.lyric.on::before { background: var(--accent); clip-path: polygon(0 45%, 62% 38%, 52% 4%, 100% 50%, 55% 98%, 63% 62%, 2% 60%); }
 .sheet .time, .sheet .count { user-select: none; -webkit-user-select: none; }
 .time { padding: 0; border: 0; border-radius: 0; background: none; font-size: 14px; text-align: right; }
 .time:hover { background: none; color: var(--accent); text-decoration: underline wavy 1px; }
-.row.lyric.on .time { color: var(--accent); }
+.row.lyric.on .time { color: var(--accent); font-weight: 700; }
+.row.lyric.on .count { padding-right: 12px; }
 .line { justify-self: start; min-height: 44px; padding: 7px 6px; cursor: text; font: 20px/1.5 var(--lyric); overflow-wrap: anywhere; }
 .line:hover, .row.picked .line { background: repeating-linear-gradient(90deg, var(--muted) 0 9px, transparent 9px 15px) 0 100% / 100% 2px no-repeat; }
 .count { color: var(--accent); font-size: 14px; white-space: nowrap; }
@@ -195,6 +199,8 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
   .art { width: 130px; height: 130px; }
   .scrap { padding: 18px; }
   .gap.on::before { width: 16px; }
+  .row.lyric.on::before { width: 16px; }
+  .row.lyric.on::before, .gap.on::before { transform: none; margin-left: 2px; }
   .row { grid-template-columns: 16px 34px minmax(0, 1fr); column-gap: 10px; }
   .sheet::after { left: 65px; }
   .count { grid-column: 3; padding-left: 6px; }
