@@ -934,6 +934,53 @@ def _link_phrases(lines, groups):
                 groups.widen(sid, first)
 
 
+def _split_phrases(lines, groups):
+    """When long phrases share only their ending with the rest of their group, what comes before is a rhyme of its own:
+    "sipping on a cold river / tipping with a gold sliver" beside "told, shiver" is "sipping / tipping" plus the rest."""
+    def inner(line, first, stop):  # without the small words around it
+        words = lines[line].syllables
+        while first < stop and words[stop - 1].word in FUNCTION_WORDS:
+            stop -= 1
+        while first < stop and words[first].word in FUNCTION_WORDS:
+            first += 1
+        return line, first, stop
+
+    def rhyme(a, b):
+        x, y = (lines[line].syllables[first:stop] for line, first, stop in (a, b))
+        n = min(len(x), len(y))
+        pairs = list(zip(x[-n:], y[-n:])) if n else []
+        return (abs(a[0] - b[0]) <= 3 and bool(pairs) and all(p.mask & q.mask for p, q in pairs)
+                and any(_anchor(p, q) for p, q in pairs) and _consonants(*pairs[-1]) >= .5)
+
+    for ids in list(groups.members.values()):
+        spans = [groups.spans[i] for i in ids]
+        sizes = [stop - first for _, first, stop, _, _ in spans]
+        parts = []
+        for span, size in zip(spans, sizes):
+            line, first, stop = span[:3]
+            short = [n for n in sizes if n <= size - 2]
+            if not short:
+                continue
+            cut = stop - max(short, key=lambda n: (short.count(n), n))
+            while cut > first and not lines[line].syllables[cut].first:
+                cut -= 1
+            part = inner(line, first, cut)
+            if part[1] < part[2]:
+                parts.append((part, span, cut))
+        while parts:
+            alike = [parts[0]] + [p for p in parts[1:] if rhyme(parts[0][0], p[0])]
+            parts = [p for p in parts if p not in alike]
+            home = next((o[3] for part, _, _ in alike for o in groups.spans
+                         if o[3] != alike[0][1][3] and abs(o[0] - part[0]) <= 1 and rhyme(part, tuple(o[:3]))), None)
+            if home is None and len(alike) < 2:
+                continue
+            home = groups.new() if home is None else home
+            for (line, first, stop), span, cut in alike:
+                groups.owner[line][span[1]:cut] = [None] * (cut - span[1])
+                span[1] = cut
+                groups.add(home, line, first, stop)
+
+
 def _carries(s):
     return s.last and s.stress == 1 and s.mask and s.word not in FUNCTION_WORDS
 
@@ -1031,6 +1078,7 @@ def analyse(lines, accent="standard", corrections=None):
     groups = _Groups(used)
     _link_ends(used, groups)
     _link_phrases(used, groups)
+    _split_phrases(used, groups)
     _link_singles(used, groups)
     _link_possible(used, [[_Line(lines[i], speaker, a) for i in real] for a in ACCENTS if a != accent], groups)
 

@@ -105,9 +105,9 @@ The middle half of the same 45 songs, counted by `rhyme_stats.py`. The app shows
 
 | | Lower quarter | Middle | Upper quarter |
 |---|---|---|---|
-| Syllables that rhyme (rhyme density) | 14% | 17% | 22% |
+| Syllables that rhyme (rhyme density) | 14% | 17% | 21% |
 | Lines with an end rhyme | 51% | 63% | 72% |
-| Internal rhymes per line | 0.21 | 0.29 | 0.42 |
+| Internal rhymes per line | 0.23 | 0.32 | 0.46 |
 
 Rhyme density has no single definition. Here it is rhyming syllables divided by all syllables, as [RapPad](https://www.rappad.co/blueprints/faq) counts it. The [DopeLearning paper](https://arxiv.org/abs/1505.04771) uses the same words for the average length of the longest rhyme at each word, so the two cannot be compared.
 

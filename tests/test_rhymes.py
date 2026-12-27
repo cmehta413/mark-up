@@ -322,6 +322,23 @@ class Whole(Base):
         self.assertEqual(len(set(out)), 1)
 
 
+class SplitPhrases(Base):
+    """One long phrase can hold two rhymes: "sipping" and "cold river"."""
+
+    def test_first_sound_joins_its_own_group(self):
+        lines = ["sipping by the cold river, tipping by the gold sliver", "bold giver, flipping, whipping, told shiver", "a stole, a rolled quiver"]
+        r = run(*lines)
+        self.assertValid(r, lines)
+        group = {lines[x["line"]][x["start"]:x["end"]]: x["group"] for x in r["spans"]}
+        self.assertEqual(len({group[w] for w in ("sipping", "tipping", "flipping", "whipping")}), 1, group)
+        self.assertEqual(len({group[w] for w in ("cold river", "gold sliver", "told shiver")}), 1, group)
+        self.assertNotEqual(group["sipping"], group["cold river"])
+
+    def test_matching_long_phrases_stay_whole(self):
+        lines = ["sipping by the cold river", "tipping by the gold sliver"]
+        self.assertEqual([x["start"] for x in run(*lines)["spans"]], [0, 0])
+
+
 class LooserEndings(Base):
     """Slant endings added after scoring against a hand-marked key."""
 

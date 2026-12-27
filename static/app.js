@@ -193,16 +193,16 @@ function paintLine(text, i, lines) {
   const pieces = [];
   for (let k = 0; k + 1 < cuts.length; k++) {
     const [a, b] = [cuts[k], cuts[k + 1]], over = m => m.start <= a && m.end >= b, cls = [], says = [];
-    let group = null;
+    let group = null, edge = null;
     for (const m of here.filter(m => over(m) && m.style !== "rhyme")) {
       cls.push(m.style === "highlight" ? "hl" + m.color : "ul ul" + m.color);
       if (labels[m.color]) says.push(labels[m.color]);
     }
     if (rhymes) {
       const own = here.find(m => m.style === "rhyme" && over(m)), found = auto.find(over);
-      if (own) { if (own.color) { cls.push("rh rh" + own.color); group = "own" + own.color; } }
+      if (own) { if (own.color) { cls.push("rh rh" + own.color); group = "own" + own.color; edge = own; } }
       else if (found) {
-        group = found.group;
+        group = found.group; edge = found;
         cls.push("rh rh" + (found.group % 8 + 1) + (found.sure ? "" : " maybe"));
         if (!found.sure) says.push("May rhyme in another accent");
       }
@@ -210,6 +210,7 @@ function paintLine(text, i, lines) {
     if (!cls.length) { pieces.push(text.slice(a, b)); continue; }
     const s = el("span", cls.join(" "), text.slice(a, b));
     if (group != null) s.dataset.group = group;
+    if (edge) { s.classList.toggle("begins", edge.start === a); s.classList.toggle("ends", edge.end === b); }
     if (says.length) s.title = [...new Set(says)].join(", ");
     pieces.push(s);
   }
@@ -556,9 +557,9 @@ function drawScheme(at) {
   const passage = passages.findLast(p => p[0].line <= from) || passages[0], k = passage.findIndex(p => p.line === at), here = passage[k];
   $("letters").replaceChildren(...passage.map((p, i) => {
     const color = p.group == null ? "" : " rh rh" + (typeof p.group === "number" ? p.group % 8 + 1 : p.group.slice(3));
-    const b = el("button", "letter" + color + (i === k ? " on" : p.line > from ? " ahead" : ""), p.letter), text = lyrics.lines[p.line].text;
+    const b = el("button", "letter" + color + (i === k ? " on" : p.line > from ? " ahead" : ""), p.letter.repeat(1 + Math.min(p.inside, 2))), text = lyrics.lines[p.line].text;
     b.title = text;
-    b.setAttribute("aria-label", `${p.letter}, line ${lineNumber(p.line)}: ${text}`);
+    b.setAttribute("aria-label", `${b.textContent}, line ${lineNumber(p.line)}: ${text}`);
     if (i === k) b.setAttribute("aria-current", "true");
     b.onclick = () => jump(lyrics.lines[p.line].ms);
     b.onpointerenter = () => trace(p.group);
@@ -614,7 +615,7 @@ function drawRhymeTools() {
     "Words in the same color rhyme. Colors repeat further down the song.",
     rhymes.guessed.length && `Pronunciation guessed: ${list(rhymes.guessed)}.`,
     rhymes.unknown.length && `Not checked: ${list(rhymes.unknown)}.`,
-    "Point at a colored word to see what it rhymes with. Italic words may rhyme in another accent."].filter(Boolean).join(" ");
+    "Each block is one rhyme. Point at a colored word to see what it rhymes with. Italic words may rhyme in another accent."].filter(Boolean).join(" ");
   const who = { song: "this song", artist: "this artist", all: "every song" };
   $("corrections").replaceChildren(...rhymes.corrections.map(c => {
     const li = el("li"), b = el("button", "", "Remove");

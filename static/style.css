@@ -170,6 +170,13 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .ul { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
 .ul1 { text-decoration-color: var(--ul1); } .ul2 { text-decoration-color: var(--ul2); } .ul3 { text-decoration-color: var(--ul3); } .ul4 { text-decoration-color: var(--ul4); } .ul5 { text-decoration-color: var(--ul5); }
 .rh { font-weight: 700; }
+/* Every rhyme sits in its own tinted block, so two in a row read as two. A highlight colour still wins. */
+.line .rh:not(.hl1, .hl2, .hl3, .hl4, .hl5) { background: color-mix(in srgb, currentColor 11%, transparent); }
+:is(.row.on, .row.taken, .row.picked) .line .rh:not(.hl1, .hl2, .hl3, .hl4, .hl5) { background: var(--panel); }
+/* A rhyme that wraps keeps its broken edge open, so it still reads as one. */
+.line .rh { padding-block: 2px; -webkit-box-decoration-break: slice; box-decoration-break: slice; }
+.line .rh.begins { border-top-left-radius: 7px; border-bottom-left-radius: 7px; box-shadow: inset 2px 0 currentColor; padding-left: 4px; }
+.line .rh.ends { border-top-right-radius: 7px; border-bottom-right-radius: 7px; padding-right: 3px; }
 .rh1 { color: var(--rh1); } .rh2 { color: var(--rh2); } .rh3 { color: var(--rh3); } .rh4 { color: var(--rh4); } .rh5 { color: var(--rh5); } .rh6 { color: var(--rh6); } .rh7 { color: var(--rh7); } .rh8 { color: var(--rh8); }
 .rh.maybe { font-weight: 400; font-style: italic; }
 .toolbar { position: absolute; z-index: 3; display: grid; gap: 8px; width: max-content; max-width: calc(100vw - 16px); padding: 14px 18px; background: var(--panel); border: 2px solid var(--ink); border-radius: var(--radius); }
@@ -246,7 +253,7 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 .scheme { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; }
 .scheme-name { font-size: 14px; color: var(--muted); }
 .letters { display: flex; flex: 0 1 auto; min-width: 0; gap: 2px; }
-.letter { flex: 0 1 34px; min-width: 18px; height: 34px; padding: 0 8px; border: 2px solid transparent; background: none; font: 700 20px/1 var(--lyric); text-align: center; }
+.letter { flex: 0 1 auto; min-width: 18px; height: 34px; padding: 0 8px; border: 2px solid transparent; background: none; font: 700 20px/1 var(--lyric); text-align: center; }
 .letter:not(.rh) { color: var(--muted); font-weight: 400; }
 .letter.ahead { opacity: .45; }
 .letter.on { border-color: var(--accent); background: var(--now); }

@@ -2,7 +2,7 @@
 from store import cut
 
 # The middle half of 45 mostly 1990s and 2000s rap songs, measured with this same code (see docs/rap-reference.md).
-TYPICAL = {"density": (.14, .22), "endings": (.51, .72), "inside": (.21, .42)}
+TYPICAL = {"density": (.14, .21), "endings": (.51, .72), "inside": (.23, .46)}
 
 
 def with_marks(lines, spans, marks):
@@ -130,9 +130,10 @@ def scheme(lines, beats, spans):
         groups, letters = [ending.get(i) for i in passage], {}
         found = []
         for i, g in zip(passage, groups):
+            again = sum(s["line"] == i and s["group"] == g for s in spans) - 1  # the same sound earlier in the line
             paired = g is not None and groups.count(g) > 1
             letter = _letter(letters.setdefault(g, len(letters))) if paired else "x"
-            found.append({"line": i, "letter": letter, "group": g if paired else None,
+            found.append({"line": i, "letter": letter, "inside": again if paired else 0, "group": g if paired else None,
                           "word": next((_whole_words(lines[i], s["start"], s["end"]) for s in spans
                                         if s["line"] == i and s["group"] == g and s["end"] >= beats[i][1][1]), "") if paired else ""})
         out.append(found)
