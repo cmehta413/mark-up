@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import lyrics
 import rhymes
+import sharing
 from spotify_library import Library, LibraryError
 from spotify_local import Player, PlayerError
 from store import Store, collection_to_markdown, to_markdown, width
@@ -82,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
     def route(self, method, path, query, data):
         s = self.server
         note = re.fullmatch(r"/api/notes/(\d+)", path)
-        coll = re.fullmatch(r"/api/collections/(\d+)(/pairings|/order|/export)?", path)
+        coll = re.fullmatch(r"/api/collections/(\d+)(/pairings|/order|/export|/share)?", path)
         pair = re.fullmatch(r"/api/pairings/(\d+)", path)
         match (method, path):
             case ("GET", _) if path in FILES:
@@ -137,6 +138,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(s.store.collections())
             case ("POST", "/api/collections"):
                 self.reply(s.store.name_collection(data.get("name")), 201)
+            case ("POST", "/api/collections/import"):
+                self.reply(s.store.import_collection(sharing.unpack(data.get("code"))), 201)
             case (_, _) if coll:
                 self.collection(method, int(coll[1]), coll[2], data)
             case ("PUT", _) if pair:
@@ -208,6 +211,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply({"ok": True})
             case ("POST", "/pairings"):
                 self.reply(store.save_pairing(data, cid=cid), 201)
+            case ("GET", "/share"):
+                self.reply({"code": sharing.pack(found)})
             case ("GET", "/export"):
                 name = re.sub(r"[^A-Za-z0-9]+", "-", found["name"]).strip("-").lower() or "collection"
                 self.reply(collection_to_markdown(found), kind="text/markdown",

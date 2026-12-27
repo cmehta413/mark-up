@@ -19,6 +19,7 @@ Or double-click `start.command`. It opens http://127.0.0.1:8765. The first time,
 - **Annotate the sound:** **Note this moment** (`N`), or **Mark start** and **Mark end** (`[` and `]`), or drag across the timeline. Tick **Section label** for verse, chorus and so on.
 - **Song note:** the box above the lyrics saves as you type.
 - **Collections:** ordered lists that pair a lyric or stretch of song with a film scene, for planning edits. Film scenes are described or linked, never played here.
+- **Share a collection:** open it and press **Share**. The code is copied for you to paste to a friend, who adds it with **Collections > Add a shared collection**. You can also save it as a file.
 - **Show rhymes:** off until you switch it on. It is tuned for rap. If a word is said differently, correct how it sounds for the song, the artist or everywhere, or pick an accent. Select words to change or remove a rhyme color.
 - Click any time to jump Spotify there. `Space` plays and pauses.
 - **All notes** searches every note and exports notes and markup to Markdown or JSON.

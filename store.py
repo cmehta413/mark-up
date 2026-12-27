@@ -274,27 +274,45 @@ class Store:
             db.executemany("UPDATE pairings SET position=? WHERE id=?", [(n, i) for n, i in enumerate(ids)])
             db.execute("UPDATE collections SET updated_at=? WHERE id=?", (time.time(), cid))
 
-    def save_pairing(self, data, cid=None, pid=None):
-        """Adds a pairing to a collection (cid) or edits the film side of one (pid)."""
+    def import_collection(self, shared):
+        """Adds a friend's collection as a new one. Changes nothing that is already here; all or nothing."""
+        with self._db() as db:
+            db.executemany("INSERT OR IGNORE INTO songs VALUES(?,?,?,?,?,?)", [[s[k] for k in SONG] for s in shared["songs"]])
+            cid = db.execute("INSERT INTO collections(name,updated_at) VALUES(?,?)", (shared["name"], time.time())).lastrowid
+            for n, p in enumerate(shared["pairings"]):
+                self._add_pairing(db, cid, n, p, self._scene(p))
+        return self.collection(cid)
+
+    @staticmethod
+    def _scene(data):
         text = {k: str(data.get(k) or "").strip() for k in SCENE}
         if not (text["film"] or text["scene"] or text["idea"]):
             raise ValueError("Add a film, a scene or an idea")
         if text["link"] and not re.match(r"https?://[^\s/]", text["link"], re.I):
             raise ValueError("Links must start with http:// or https://")
-        values = [text[k] for k in SCENE]
+        return [text[k] for k in SCENE]
+
+    @staticmethod
+    def _add_pairing(db, cid, position, data, scene):
+        start = _whole(data.get("start_ms"), "Start", optional=True)
+        end = _whole(data.get("end_ms"), "End", optional=True)
+        if end is not None and (start is None or end <= start):
+            raise ValueError("The end must come after the start")
+        return db.execute(f"""INSERT INTO pairings(collection_id,position,uri,start_ms,end_ms,line_text,{",".join(SCENE)})
+          VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                          (cid, position, data["uri"], start, end, str(data.get("line_text") or ""), *scene)).lastrowid
+
+    def save_pairing(self, data, cid=None, pid=None):
+        """Adds a pairing to a collection (cid) or edits the film side of one (pid)."""
+        values = self._scene(data)
         with self._db() as db:
             if pid is None:
                 if not db.execute("SELECT 1 FROM collections WHERE id=?", (cid,)).fetchone():
                     return None
                 if not db.execute("SELECT 1 FROM songs WHERE uri=?", (data.get("uri"),)).fetchone():
                     raise ValueError("Unknown song")
-                start = _whole(data.get("start_ms"), "Start", optional=True)
-                end = _whole(data.get("end_ms"), "End", optional=True)
-                if end is not None and (start is None or end <= start):
-                    raise ValueError("The end must come after the start")
-                pid = db.execute(f"""INSERT INTO pairings(collection_id,position,uri,start_ms,end_ms,line_text,{",".join(SCENE)})
-                  VALUES(?,(SELECT COALESCE(MAX(position),-1)+1 FROM pairings WHERE collection_id=?),?,?,?,?,?,?,?,?,?)""",
-                                 (cid, cid, data["uri"], start, end, str(data.get("line_text") or ""), *values)).lastrowid
+                last = db.execute("SELECT COALESCE(MAX(position),-1) FROM pairings WHERE collection_id=?", (cid,)).fetchone()[0]
+                pid = self._add_pairing(db, cid, last + 1, data, values)
             else:
                 db.execute(f"UPDATE pairings SET {','.join(k + '=?' for k in SCENE)} WHERE id=?", (*values, pid))
             db.execute("UPDATE collections SET updated_at=? WHERE id=(SELECT collection_id FROM pairings WHERE id=?)",
