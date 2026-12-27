@@ -264,9 +264,15 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 .devices .sign { flex: 0 0 58px; margin: 0; }
 .devices label .hint { flex: 1 1 200px; margin: 0; }
 .devices label .dv { flex: 0 0 116px; }
-.tags { grid-column: 3 / -1; order: 1; padding: 0 6px 4px; display: flex; flex-wrap: wrap; gap: 2px 14px; }
-.tag { min-height: 24px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: 14px; }
-.tag:hover { background: none; color: var(--ink); text-decoration: underline; }
+.tags { grid-column: 4; display: flex; flex-wrap: wrap; justify-content: end; gap: 2px 10px; max-width: 130px; padding-right: 8px; }
+.row:has(.tags) .count { grid-column: 3; padding: 0 0 6px 6px; }
+.tag { min-height: 24px; margin: 0; padding: 0 2px; border: 0; border-radius: 4px; background: none; color: var(--muted); }
+.tag:hover, .tag:focus-visible { background: none; color: var(--accent); }
+.tip { position: fixed; z-index: 4; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 10px 14px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); font-size: 15px; pointer-events: none; }
+.tip p { margin: 0; }
+.tip p + p { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+.tip strong { margin-right: 8px; }
+.tip p > span:last-child { display: block; color: var(--muted); }
 .devices { display: grid; gap: 4px; margin-top: 10px; }
 .devices label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .devices .dv { font: 17px/1.6 var(--lyric); }

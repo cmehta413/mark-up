@@ -329,7 +329,7 @@ function render() {
   $("paper").hidden = !items.length;
   $("how").hidden = !lines.some(l => l.text);
   $("sheet").replaceChildren(...items.map(it => it.node));
-  trace(traced);
+  trace(traced); pointed = null; light([]);
 
   $("sections").replaceChildren(...notes.filter(n => n.kind === "section").map(n => {
     const b = el("button", "", n.body);
@@ -594,25 +594,50 @@ function drawDevices(problem = "") {
   });
   $("devices").replaceChildren(...rows.length ? [...rows, el("p", "hint", "R for a refrain line and a sound between slashes, like /p/, are standard notation. The others are this app’s shorthand: R1 and R2 are different repeated lines, a is the repeated words, … is the rest of the line.")] : [el("p", "hint", "None found in this song.")]);
 }
-// Named once, where a pattern starts. A repeated line says which time this is.
+// Only the sign is shown, once, where a pattern starts (every time for a repeated line). Pointing at it, or at the words, explains it.
 function deviceTags(i) {
   const seen = new Set();
   return devicesOn(i).flatMap(d => {
-    const all = devices.spans.filter(o => o.group === d.group), again = d.kind === "refrain";
-    if (d.kind === "adlib" || seen.has(d.group) || !again && all[0].line !== i) return [];
+    if (d.kind === "adlib" || seen.has(d.group) || d.kind !== "refrain" && devices.spans.find(o => o.group === d.group).line !== i) return [];
     seen.add(d.group);
-    const [, name, what] = devices.kinds[d.kind];
-    const t = el("button", "tag"), said = name + (again ? `, ${all.indexOf(d) + 1} of ${all.length}` : d.kind === "simile" || d.kind === "alliteration" ? "" : ` ×${d.count}`);
-    t.append(el("span", "sign", d.sign), said);
-    t.title = what[0].toUpperCase() + what.slice(1);
-    t.onpointerenter = t.onfocus = () => light(d.group);
-    t.onpointerleave = t.onblur = () => light(null);
+    const t = el("button", "tag sign", d.sign);
+    t.setAttribute("aria-label", explain(d).join(": "));
+    t.onpointerenter = t.onfocus = t.onclick = () => light([d], t);
+    t.onpointerleave = t.onblur = () => light([]);
     return [t];
   });
 }
-function light(group) {
-  for (const s of $("sheet").querySelectorAll(".dv")) s.classList.toggle("lit", group != null && s.dataset.devices.split(" ").includes(String(group)));
+function explain(d) {
+  const all = devices.spans.filter(o => o.group === d.group), [, name, what] = devices.kinds[d.kind];
+  const extra = d.kind === "refrain" ? `, ${all.indexOf(d) + 1} of ${all.length}` : ["simile", "alliteration", "adlib"].includes(d.kind) ? "" : ` ×${d.count}`;
+  return [name + extra, what];
 }
+// Lights up everything in these patterns and explains them beside `near`.
+function light(found, near) {
+  const groups = found.map(d => String(d.group)), tip = $("tip");
+  for (const s of $("sheet").querySelectorAll(".dv")) s.classList.toggle("lit", s.dataset.devices.split(" ").some(g => groups.includes(g)));
+  tip.hidden = !found.length;
+  if (!found.length) return;
+  tip.replaceChildren(...found.map(d => {
+    const [name, what] = explain(d), p = el("p");
+    p.append(el("span", "sign", d.sign), el("strong", "", name), el("span", "", what));
+    return p;
+  }));
+  const at = near.getClientRects()[0], box = tip.getBoundingClientRect(), above = at.top - box.height - 8;
+  tip.style.setProperty("left", Math.max(8, Math.min(at.left, document.documentElement.clientWidth - box.width - 8)) + "px");
+  tip.style.setProperty("top", (above > $("player").getBoundingClientRect().bottom ? above : at.bottom + 8) + "px");
+}
+let pointed = null;
+$("sheet").addEventListener("pointerover", e => {
+  if (e.target.closest(".tag")) return void (pointed = null);
+  const word = e.buttons || picked || !getSelection().isCollapsed ? null : e.target.closest(".dv");
+  if (word === pointed) return;
+  pointed = word;
+  const line = +word?.closest(".line").dataset.line, ids = word?.dataset.devices.split(" ") || [];
+  light(word ? devicesOn(line).filter((d, k, all) => ids.includes(String(d.group)) && all.findIndex(o => o.group === d.group) === k) : [], word);
+});
+for (const what of ["pointerleave", "pointerdown"]) $("sheet").addEventListener(what, e => { if (!e.target.closest?.(".tag")) { pointed = null; light([]); } });
+addEventListener("scroll", () => { if (!$("tip").hidden) { pointed = null; light([]); } }, { passive: true });
 
 // The end rhymes around the line being heard: A, B, C in order of appearance, x for a line that rhymes with none nearby.
 function drawScheme(at) {
