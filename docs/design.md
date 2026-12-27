@@ -21,7 +21,7 @@
 From the Claude Design canvas: paper, pencil, kraft and tape, with four pens for notes. Departures: album art replaces the
 sketch and, like the Spotify logo, stays straight and uncovered (Spotify's rules); song titles keep their own capitals;
 the note form is docked at the bottom because real songs are long; the dark version is derived.
-Fonts, one per job: Bradley Hand for headings, Chalkboard SE for what you write, American Typewriter for lyrics (Special Elite
+Fonts, one per job: Bradley Hand for headings, Shantell Sans (bundled) for what you write, American Typewriter for lyrics (Special Elite
 if installed), and the system font for controls, times and hints. Nine fonts were compared on the note cards; Bradley Hand was the
 hardest to read small. The lyric sheet is ruled, with a red margin line.
 

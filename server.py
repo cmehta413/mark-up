@@ -26,7 +26,9 @@ FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascrip
          "/collections.js": ("collections.js", "text/javascript"),
          "/collections.css": ("collections.css", "text/css"),
          "/grain.svg": ("grain.svg", "image/svg+xml"), "/spotify-black.svg": ("spotify-black.svg", "image/svg+xml"),
-         "/spotify-white.svg": ("spotify-white.svg", "image/svg+xml")}
+         "/spotify-white.svg": ("spotify-white.svg", "image/svg+xml"),
+         "/fonts/shantell-sans.woff2": ("fonts/shantell-sans.woff2", "font/woff2"),
+         "/fonts/shantell-sans-ext.woff2": ("fonts/shantell-sans-ext.woff2", "font/woff2")}
 MISSING_RETRY = 7 * 86400
 
 
