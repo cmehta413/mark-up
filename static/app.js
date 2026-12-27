@@ -109,6 +109,7 @@ async function show(uri) {
     return;
   }
   lyrics = rhymes = null; lyricsProblem = rhymeProblem = ""; markStart = null; userScrolled = 0;
+  arrive();
   hideToolbar();
   $("mark").textContent = "Mark start";
   $("name").textContent = song.name;
@@ -296,6 +297,12 @@ function render() {
 }
 
 let current = null;
+let catchUp = true, arriving = true; // catchUp: the line being heard still has to be brought into view.
+// arriving: the page was just opened, so go straight there, even if the song is paused.
+function arrive() { catchUp = arriving = true; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !userScrolledAway()) arrive(); });
+const userScrolledAway = () => performance.now() <= userScrolled;
+history.scrollRestoration = "manual";
 function frame() {
   const at = position();
   $("head").hidden = at == null;
@@ -316,10 +323,12 @@ function frame() {
     current?.node.classList.remove("on");
     line?.node.classList.add("on");
     current = line;
-    if (line && !draft && !busyReading() && now.state === "playing" && performance.now() > userScrolled) {
-      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      line.node.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
-    }
+    catchUp = true;
+  }
+  if (catchUp && line && !document.hidden && !draft && !busyReading() && !userScrolledAway() && (arriving || now.state === "playing")) {
+    const calm = arriving || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    line.node.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+    catchUp = arriving = false;
   }
   let lit = null;
   for (const c of cards) {
@@ -336,7 +345,7 @@ function frame() {
 }
 setInterval(frame, 100);
 for (const kind of ["wheel", "touchmove"]) // leave the page alone for a while after manual scrolling
-  addEventListener(kind, () => userScrolled = performance.now() + 6000, { passive: true });
+  addEventListener(kind, () => { userScrolled = performance.now() + 6000; if (now.state !== "playing") arriving = false; }, { passive: true });
 
 // ---- marking lyrics ----
 const busyReading = () => !$("toolbar").hidden ||
@@ -670,6 +679,7 @@ function toggle() {
   if (!isLive()) return control("play_track", { uri: song.uri });
   now = { ...now, position_ms: position(), state: now.state === "playing" ? "paused" : "playing" };
   nowAt = performance.now();
+  if (now.state === "playing") { userScrolled = 0; catchUp = true; }
   status();
   control("toggle");
 }

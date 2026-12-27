@@ -119,7 +119,8 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 56px; 
 .line { justify-self: start; min-height: 44px; padding: 7px 6px; cursor: text; font: 20px/1.5 var(--lyric); overflow-wrap: anywhere; }
 .line:hover, .row.picked .line { background: repeating-linear-gradient(90deg, var(--muted) 0 9px, transparent 9px 15px) 0 100% / 100% 2px no-repeat; }
 .count { color: var(--accent); font-size: 14px; white-space: nowrap; }
-.gap { height: 32px; }
+.gap { height: 32px; padding-top: 5px; }
+.gap.on::before { content: ""; display: block; width: 26px; height: 20px; background: var(--accent); clip-path: polygon(0 45%, 62% 38%, 52% 4%, 100% 50%, 55% 98%, 63% 62%, 2% 60%); }
 .head-row { padding-top: 18px; }
 .head-row h2 { grid-column: 3 / -1; font-size: 26px; }
 .card p, .penned, .pen, #song-note, #body, .none, .hit .note { font-family: var(--hand); }
@@ -193,6 +194,7 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 @media (max-width: 700px) {
   .art { width: 130px; height: 130px; }
   .scrap { padding: 18px; }
+  .gap.on::before { width: 16px; }
   .row { grid-template-columns: 16px 34px minmax(0, 1fr); column-gap: 10px; }
   .sheet::after { left: 65px; }
   .count { grid-column: 3; padding-left: 6px; }
