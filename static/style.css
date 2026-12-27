@@ -174,9 +174,11 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .line .rh:not(.hl1, .hl2, .hl3, .hl4, .hl5) { background: color-mix(in srgb, currentColor 11%, transparent); }
 :is(.row.on, .row.taken, .row.picked) .line .rh:not(.hl1, .hl2, .hl3, .hl4, .hl5) { background: var(--panel); }
 /* A rhyme that wraps keeps its broken edge open, so it still reads as one. */
-.line .rh { padding-block: 2px; -webkit-box-decoration-break: slice; box-decoration-break: slice; }
-.line .rh.begins { border-top-left-radius: 7px; border-bottom-left-radius: 7px; box-shadow: inset 2px 0 currentColor; padding-left: 4px; }
-.line .rh.ends { border-top-right-radius: 7px; border-bottom-right-radius: 7px; padding-right: 3px; }
+.line:has(.rh) { line-height: 1.75; }
+.line .rh { padding-block: 0 1px; border: 0 solid color-mix(in srgb, currentColor 50%, transparent); border-block-width: 1.5px;
+  -webkit-box-decoration-break: slice; box-decoration-break: slice; }
+.line .rh.begins { border-left-width: 1.5px; border-top-left-radius: 10px; border-bottom-left-radius: 10px; padding-left: 5px; }
+.line .rh.ends { border-right-width: 1.5px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; padding-right: 5px; }
 .rh1 { color: var(--rh1); } .rh2 { color: var(--rh2); } .rh3 { color: var(--rh3); } .rh4 { color: var(--rh4); } .rh5 { color: var(--rh5); } .rh6 { color: var(--rh6); } .rh7 { color: var(--rh7); } .rh8 { color: var(--rh8); }
 .rh.maybe { font-weight: 400; font-style: italic; }
 .toolbar { position: absolute; z-index: 3; display: grid; gap: 8px; width: max-content; max-width: calc(100vw - 16px); padding: 14px 18px; background: var(--panel); border: 2px solid var(--ink); border-radius: var(--radius); }
@@ -229,7 +231,7 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 
 /* Tracing one rhyme: everything it rhymes with is lit, the other rhymes step back. */
 .sheet.tracing .rh { opacity: .4; }
-.sheet.tracing .rh.same { opacity: 1; background: var(--ink); color: var(--panel); border-radius: 3px; box-shadow: 0 0 0 3px var(--ink); }
+.sheet.tracing .rh.same { opacity: 1; background: var(--ink); color: var(--panel); border-color: var(--ink); }
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 26px 36px; margin-top: 10px; padding: 22px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); }
 .stats .wide, .figures { grid-column: 1 / -1; }
