@@ -10,7 +10,6 @@
 </head>
 <body>
 <header class="top">
-  <img id="art" class="art" alt="" hidden>
   <div class="title">
     <h1 id="name">Mark Up</h1>
     <p id="artist"></p>
@@ -21,7 +20,9 @@
       </picture>
       <a id="open-spotify">Open Spotify</a>
     </div>
+    <button id="add-note" class="big" hidden>Add a note</button>
   </div>
+  <div id="scrap" class="scrap" hidden><img id="art" class="art" alt=""></div>
   <nav>
     <button id="open-notes" aria-expanded="false" aria-controls="notes-panel">All notes</button>
     <button id="open-collections" aria-expanded="false" aria-controls="collections-panel">Collections</button>
@@ -51,6 +52,7 @@
 </section>
 
 <main>
+  <div class="page">
   <section id="song-tools" class="song-tools" hidden>
     <label for="song-note">Song note</label>
     <textarea id="song-note" rows="2" placeholder="Anything about the whole song"></textarea>
@@ -78,13 +80,20 @@
   </section>
   <p id="message" class="message" role="status">Connecting to Spotify…</p>
   <button id="retry" hidden>Look for lyrics again</button>
-  <ol id="sheet" class="sheet"></ol>
+  <div id="paper" class="paper" hidden><ol id="sheet" class="sheet"></ol></div>
+  </div>
+  <section id="margins" class="margins" aria-labelledby="margins-title" hidden>
+    <h2 id="margins-title">In the margins</h2>
+    <div id="pens" class="pens" role="group" aria-label="Show notes by pen"></div>
+    <div id="cards" class="cards"></div>
+  </section>
 </main>
 
 <div id="toolbar" class="toolbar" role="toolbar" aria-label="Mark the selected lyrics" hidden></div>
 
 <form id="composer" class="composer" aria-label="Write a note" hidden>
   <div class="composer-in">
+    <h2 id="scribble"></h2>
     <p id="about" class="about"></p>
     <div id="times" class="times">
       <label>From <input id="from" inputmode="numeric" autocomplete="off"></label>
@@ -94,13 +103,20 @@
       <label><input type="checkbox" id="is-section"> Section label</label>
     </div>
     <label class="sr" for="body">Note</label>
-    <textarea id="body" rows="3"></textarea>
+    <textarea id="body" rows="3" placeholder="What’s going on here?"></textarea>
+    <fieldset id="which-pen">
+      <legend>Which pen?</legend>
+      <label><input type="radio" name="pen" value="meaning"><span class="penned meaning">meaning</span></label>
+      <label><input type="radio" name="pen" value="rhyme"><span class="penned rhyme">rhyme</span></label>
+      <label><input type="radio" name="pen" value="sound"><span class="penned sound">sound</span></label>
+      <label><input type="radio" name="pen" value="question"><span class="penned question">question</span></label>
+    </fieldset>
     <p id="problem" class="problem" role="alert"></p>
     <div class="actions">
-      <button type="submit" class="primary">Save note</button>
+      <button type="submit" class="primary">Pin it</button>
       <button type="button" id="pair">Pair with a scene</button>
       <button type="button" id="cancel">Cancel</button>
-      <button type="button" id="delete" class="danger" hidden>Delete</button>
+      <button type="button" id="delete" class="danger" hidden>Tear off</button>
     </div>
   </div>
 </form>

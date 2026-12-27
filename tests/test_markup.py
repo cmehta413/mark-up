@@ -21,6 +21,22 @@ class Base(unittest.TestCase):
 
 
 class Marks(Base):
+    def test_pens(self):
+        note = self.s.add_note(dict(uri=U, kind="sound", start_ms=1, body="x"))
+        self.assertEqual(note["pen"], "sound")
+        self.assertEqual(self.s.edit_note(note["id"], "y", "question")["pen"], "question")
+        self.assertEqual(self.s.edit_note(note["id"], "z")["pen"], "question")
+        for bad in ("crayon", 5):
+            with self.assertRaises(ValueError): self.s.edit_note(note["id"], "y", bad)
+            with self.assertRaises(ValueError): self.s.add_note(dict(uri=U, kind="sound", start_ms=1, body="x", pen=bad))
+        section = self.s.add_note(dict(uri=U, kind="section", start_ms=1, end_ms=5, body="x", pen="rhyme"))
+        self.assertEqual((section["pen"], self.s.edit_note(section["id"], "x", "rhyme")["pen"]), ("", ""))
+
+    def test_notes_from_before_pens(self):
+        self.s.add_note(dict(uri=U, kind="sound", start_ms=1, body="old"))
+        with self.s._db() as db: db.execute("ALTER TABLE notes DROP COLUMN pen")
+        self.assertEqual([(n["body"], n["pen"]) for n in Store(self.s.path).notes(U)], [("old", "sound")])
+
     def test_repaint_middle_splits(self):
         self.s.paint(U, "highlight", 1, sel(0, 13)); self.s.paint(U, "highlight", 2, sel(4, 7))
         self.assertEqual(self.marks(), [(0, 4, "highlight", 1), (4, 7, "highlight", 2), (7, 13, "highlight", 1)])

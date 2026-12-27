@@ -45,9 +45,9 @@ class Notes(unittest.TestCase):
     def test_markdown(self):
         self.add(start_ms=80000, end_ms=105000, body="bass")
         md = to_markdown(self.s.search())
-        self.assertIn("## Song – Artist", md); self.assertIn("- **1:20–1:45** bass", md)
+        self.assertIn("## Song – Artist", md); self.assertIn("- **1:20–1:45** (sound) bass", md)
 
     def test_markdown_keeps_note_text_as_written(self):
         self.add(body="wait-  what"); self.add(kind="lyric", start_ms=None, line_index=0, line_text="hey", body="b")
         md = to_markdown(self.s.search())
-        self.assertIn("- **0:01** wait-  what\n", md); self.assertIn("- “hey” b\n", md)
+        self.assertIn("- **0:01** (sound) wait-  what\n", md); self.assertIn("- “hey” (meaning) b\n", md)

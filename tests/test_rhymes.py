@@ -1,0 +1,323 @@
+"""All lines here are made up for the tests."""
+import random
+import threading
+import time
+import unittest
+from unittest import mock
+
+import rhymes
+
+
+def run(*lines, **kw):
+    return rhymes.analyse(list(lines), **kw)
+
+
+def pieces(result, lines):
+    """{group: [(line, text)]}"""
+    out = {}
+    for s in result["spans"]:
+        out.setdefault(s["group"], []).append((s["line"], lines[s["line"]][s["start"]:s["end"]]))
+    return out
+
+
+class Base(unittest.TestCase):
+    def assertValid(self, result, lines):
+        order = [(s["line"], s["start"]) for s in result["spans"]]
+        self.assertEqual(order, sorted(order))
+        last, seen = {}, []
+        for s in result["spans"]:
+            self.assertEqual(set(s), {"line", "start", "end", "group", "sure"})
+            self.assertIs(type(s["sure"]), bool)
+            self.assertLess(s["start"], s["end"])
+            self.assertLessEqual(s["end"], len(lines[s["line"]]))
+            self.assertGreaterEqual(s["start"], last.get(s["line"], 0))
+            last[s["line"]] = s["end"]
+            text = lines[s["line"]][s["start"]:s["end"]]
+            self.assertEqual(text, text.strip())
+            if s["group"] not in seen:
+                seen.append(s["group"])
+        self.assertEqual(seen, list(range(len(seen))))
+        for g in seen:
+            self.assertGreater(sum(s["group"] == g for s in result["spans"]), 1)
+
+    def group_at(self, result, line, text, lines, sure=None):
+        """Group of the span touching the last occurrence of text in a line, or None."""
+        at = lines[line].rindex(text)
+        for s in result["spans"]:
+            if s["line"] == line and s["start"] < at + len(text) and s["end"] > at:
+                if sure is None or s["sure"] == sure:
+                    return s["group"]
+        return None
+
+    def assertLinked(self, a, b, sure=True, **kw):
+        lines = [a, b]
+        r = rhymes.analyse(lines, **kw)
+        self.assertValid(r, lines)
+        ga, gb = (self.group_at(r, i, l.split()[-1], lines, sure) for i, l in enumerate(lines))
+        self.assertIsNotNone(ga, (a, b, r["spans"]))
+        self.assertEqual(ga, gb, (a, b, r["spans"]))
+
+    def assertNotLinked(self, a, b, **kw):
+        r = run(a, b, **kw)
+        self.assertEqual(r["spans"], [], (a, b))
+
+
+class EndRhymes(Base):
+    def test_perfect(self):
+        self.assertLinked("I walked in the night", "she turned on the light")
+
+    def test_slant(self):
+        self.assertLinked("he parked by the gate", "they covered the lake")
+        self.assertLinked("nobody knew my name", "so I hopped on a train")
+
+    def test_plural_against_singular(self):
+        self.assertLinked("we painted the walls", "she answered the call")
+
+    def test_two_syllables(self):
+        self.assertLinked("a pocket of paper", "I called up my neighbor")
+
+    def test_same_ending_without_stress_is_not_a_rhyme(self):
+        self.assertNotLinked("we were walking", "they kept jumping")
+
+    def test_different_vowels(self):
+        self.assertNotLinked("a cup of milk", "beside the road")
+
+    def test_phrase_against_word(self):
+        lines = ["standing in the city", "come and get it with me"]
+        r = rhymes.analyse(lines)
+        self.assertEqual(self.group_at(r, 0, "city", lines), self.group_at(r, 1, "with me", lines))
+        self.assertIn("with me", [t for _, t in sum(pieces(r, lines).values(), [])])
+
+    def test_shared_last_word(self):
+        lines = ["somebody had to stop it", "keep it inside your pocket", "I saw the shelf and I shopped it"]
+        r = rhymes.analyse(lines)
+        self.assertEqual({s["line"] for s in r["spans"]}, {0, 1, 2})
+
+    def test_same_word_is_not_a_rhyme(self):
+        self.assertNotLinked("I need more money", "she wants that money")
+        self.assertNotLinked("he was runnin'", "they kept running")
+
+    def test_repeat_joins_an_existing_rhyme(self):
+        lines = ["he saw the moon", "under the moon", "gone by noon"]
+        r = rhymes.analyse(lines)
+        self.assertEqual({s["line"] for s in r["spans"]}, {0, 1, 2})
+        self.assertEqual(len({s["group"] for s in r["spans"]}), 1)
+
+    def test_distance(self):
+        filler = ["cold milk", "red car", "old dog", "big push", "wet leaf"]
+        lines = ["dusty moon"] + filler + ["silver spoon"]
+        self.assertIsNone(self.group_at(rhymes.analyse(lines), 0, "moon", lines))
+
+    def test_returning_sound_gets_a_new_group(self):
+        lines = ["dusty moon", "silver spoon", "cold milk", "red car", "old dog", "big push", "wet leaf",
+                 "early June", "whistle a tune"]
+        r = rhymes.analyse(lines)
+        first, second = self.group_at(r, 0, "moon", lines), self.group_at(r, 7, "June", lines)
+        self.assertIsNotNone(first)
+        self.assertIsNotNone(second)
+        self.assertNotEqual(first, second)
+
+    def test_couplets_have_their_own_groups(self):
+        lines = ["out in the night", "holding the light", "back in the snow", "nowhere to go"]
+        r = rhymes.analyse(lines)
+        g = [self.group_at(r, i, l.split()[-1], lines) for i, l in enumerate(lines)]
+        self.assertEqual(g, [0, 0, 1, 1])
+
+    def test_blank_lines_keep_indexes(self):
+        lines = ["out in the night", "", "holding the light"]
+        r = rhymes.analyse(lines)
+        self.assertEqual({s["line"] for s in r["spans"]}, {0, 2})
+
+    def test_ad_lib_after_the_rhyme(self):
+        lines = ["out in the night (yeah)", "holding the light (woo)"]
+        r = rhymes.analyse(lines)
+        self.assertIsNotNone(self.group_at(r, 0, "night", lines))
+        self.assertEqual(self.group_at(r, 0, "night", lines), self.group_at(r, 1, "light", lines))
+
+    def test_second_pronunciation(self):
+        self.assertLinked("tell me the route", "nobody would shoot")
+        self.assertLinked("tell me the route", "scream and shout")
+
+
+class Internal(Base):
+    def test_multi_syllable_inside_line(self):
+        lines = ["the baker met a faker by the river"]
+        self.assertEqual(pieces(rhymes.analyse(lines), lines), {0: [(0, "baker"), (0, "faker")]})
+
+    def test_mosaic(self):
+        lines = ["he hates the potato", "we ate a tomato"]
+        r = rhymes.analyse(lines)
+        self.assertValid(r, lines)
+        self.assertLinked("she bought a new jacket", "you already packed it")
+
+    def test_lone_single_match_is_left_out(self):
+        self.assertEqual(run("a cat ran past the other hat today")["spans"], [])
+
+    def test_single_joins_end_group(self):
+        lines = ["bright fields out in the night", "holding the light"]
+        r = rhymes.analyse(lines)
+        self.assertEqual(self.group_at(r, 0, "bright", lines), self.group_at(r, 0, "night", lines))
+        self.assertIsNotNone(self.group_at(r, 0, "bright", lines))
+
+    def test_three_singles(self):
+        lines = ["the cold rain on the train brought pain to everybody"]
+        self.assertEqual(pieces(rhymes.analyse(lines), lines), {0: [(0, "rain"), (0, "train"), (0, "pain")]})
+
+    def test_function_words_alone(self):
+        lines = ["me and he went where we said she might be"]
+        self.assertEqual(rhymes.analyse(lines)["spans"], [])
+
+    def test_hook(self):
+        self.assertEqual(run("wave your arms around", "wave your arms around", "wave your arms around")["spans"], [])
+        lines = ["baker met a faker"] * 2
+        r = rhymes.analyse(lines)
+        self.assertEqual({s["line"] for s in r["spans"]}, {0, 1})
+
+
+class Offsets(Base):
+    def test_syllables_only(self):
+        lines = ["a long situation", "more education"]
+        r = rhymes.analyse(lines)
+        for _, text in sum(pieces(r, lines).values(), []):
+            self.assertTrue(text.endswith("ation"), text)
+            self.assertLess(len(text), 9)
+
+    def test_curly_apostrophes_and_accents(self):
+        lines = ["\u201cWe’re at the café,” he’s sayin’", "¡Olé! everybody’s prayin’", "cafe\u0301 nights", "bright lights"]
+        r = rhymes.analyse(lines)
+        self.assertValid(r, lines)
+        self.assertEqual(self.group_at(r, 0, "sayin’", lines), self.group_at(r, 1, "prayin’", lines))
+        self.assertIsNotNone(self.group_at(r, 0, "sayin’", lines))
+        self.assertIn((3, "lights"), sum(pieces(r, lines).values(), []))
+
+    def test_initials(self):
+        lines = ["sleeping in my PJ’s", "listening to DJs"]
+        self.assertEqual(pieces(rhymes.analyse(lines), lines), {0: [(0, "PJ’s"), (1, "DJs")]})
+
+    def test_random_text_is_safe(self):
+        rnd = random.Random(3)
+        chars = "aeioubdfgkrstn  ''’-()[]éİß🎤ﬁ1290,.\u0301AEXQ"
+        for _ in range(150):
+            lines = ["".join(rnd.choice(chars) for _ in range(rnd.randrange(30))) for _ in range(6)]
+            self.assertValid(rhymes.analyse(lines), lines)
+
+
+class Pronouncing(Base):
+    def test_status(self):
+        r = run("Homie was flippin’ zorbling xzqtv home")
+        self.assertEqual(r["guessed"], ["flippin'", "zorbling"])
+        self.assertEqual(r["unknown"], ["xzqtv"])
+
+    def test_unique_in_order(self):
+        r = run("Xzqtv bcdfg xzqtv", "BCDFG")
+        self.assertEqual(r["unknown"], ["xzqtv", "bcdfg"])
+
+    def test_rules(self):
+        self.assertLinked("they never stopped grindin'", "nobody was findin'")
+        self.assertLinked("moving even fasta", "calling me the masta")
+        self.assertLinked("staring at the sky", "I am waving byeeeee")
+        self.assertLinked("standing at the moonspoon", "back here by noon")
+        self.assertLinked("yelling in the club-house", "quiet as a mouse")
+
+    def test_slang(self):
+        for w in "finna tryna imma gon' hunnid y'all skrrt playa gangsta shawty dawg thang ain't lil' 'em bruh".split():
+            r = run(w)
+            self.assertEqual((r["guessed"], r["unknown"]), ([], []), w)
+
+    def test_every_slang_entry_is_readable(self):
+        sounds = set("P T K B D G M N NG S Z SH ZH CH JH F V TH DH L R W Y HH".split())
+        for w in rhymes.SLANG:
+            self.assertTrue(rhymes._known(w), w)
+            for p in rhymes._known(w):
+                for phone in p:
+                    self.assertIn(phone.rstrip("012"), set(rhymes.VOWELS) | sounds, w)
+
+    def test_curly_correction_key(self):
+        self.assertLinked("where’s D'zzq", "covered in snow", corrections={"D’zzq": "go"})
+
+    def test_corrections(self):
+        self.assertNotLinked("I spoke to Zyqx", "covered in snow")
+        self.assertLinked("I spoke to Zyqx", "covered in snow", corrections={"zyqx": "go"})
+        self.assertEqual(run("Zyqx", corrections={"zyqx": "go"})["unknown"], [])
+        self.assertLinked("I drove to Blorvaq", "standing in the city", corrections={"blorvaq": "pit tea"})
+        self.assertNotLinked("out in the night", "holding the light", corrections={"light": "cow"})
+        self.assertLinked("where’s D’zzq", "covered in snow", corrections={"d'zzq": "go"})
+
+    def test_unusable_correction_is_ignored(self):
+        self.assertLinked("out in the night", "holding the light", corrections={"light": "xzqtv"})
+
+    def test_can_say(self):
+        self.assertTrue(rhymes.can_say("Running home, y’all"))
+        self.assertTrue(rhymes.can_say("24"))
+        for text in ("", "  ", "...", "go xzqtv", "東京"):
+            self.assertFalse(rhymes.can_say(text), text)
+
+
+class Accents(Base):
+    def test_names(self):
+        self.assertEqual(list(rhymes.ACCENTS), ["standard", "southern", "new_york", "st_louis"])
+        with self.assertRaises(ValueError):
+            run("hello", accent="martian")
+
+    def test_caught_cot(self):
+        self.assertLinked("up until the dawn", "talking to Don")
+
+    def test_each(self):
+        for accent, a, b in (("southern", "counted to ten", "a box made of tin"),
+                             ("southern", "taking a ride", "a lightning rod"),
+                             ("southern", "doing my thing", "it went with a bang"),
+                             ("new_york", "open the door", "covered in snow"),
+                             ("st_louis", "standing right there", "talking to her")):
+            with self.subTest(a=a):
+                self.assertLinked(a, b, accent=accent)
+                self.assertLinked(a, b, sure=False)
+
+    def test_sure_link_wins(self):
+        r = run("out in the night", "holding the light")
+        self.assertTrue(all(s["sure"] for s in r["spans"]))
+
+
+class Whole(Base):
+    def verse(self, n, words=12):
+        rnd = random.Random(5)
+        bank = ("money rolling through the city never sleeping keep it moving under pressure brother stay awake "
+                "midnight running paper chasing faded pages basement table heavy metal pedal river silver "
+                "corner store open door cold floor time shine mind grind street heat beat feet back stack").split()
+        return [" ".join(rnd.choice(bank) for _ in range(words)) for _ in range(n)]
+
+    def test_empty(self):
+        for lines in ([], [""], ["", "  "], ["[Chorus]"]):
+            self.assertEqual(rhymes.analyse(lines), {"spans": [], "guessed": [], "unknown": []})
+
+    def test_deterministic_and_valid(self):
+        lines = self.verse(40)
+        a = rhymes.analyse(lines)
+        self.assertValid(a, lines)
+        self.assertEqual(a, rhymes.analyse(lines))
+
+    def test_speed(self):
+        rhymes.can_say("warm")
+        t = time.perf_counter()
+        rhymes.analyse(self.verse(80, 9))
+        self.assertLess(time.perf_counter() - t, .5)
+        t = time.perf_counter()
+        rhymes.analyse(self.verse(300, 18))
+        self.assertLess(time.perf_counter() - t, 2)
+
+    def test_dictionary_loads_once_across_threads(self):
+        real, calls, out = rhymes.gzip.open, [], []
+
+        def counted(*a, **k):
+            calls.append(1)
+            return real(*a, **k)
+
+        with mock.patch.object(rhymes, "_words", None), mock.patch.object(rhymes.gzip, "open", counted):
+            ts = [threading.Thread(target=lambda: out.append(len(rhymes._dictionary()))) for _ in range(8)]
+            [t.start() for t in ts]
+            [t.join() for t in ts]
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(set(out)), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

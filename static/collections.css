@@ -14,22 +14,22 @@
 .col-input {
   box-sizing: border-box; width: 100%; min-width: 0; min-height: 36px; padding: 6px 10px;
   font: inherit; color: var(--ink); background: var(--bg);
-  border: 1px solid var(--rule); border-radius: var(--radius);
+  border: 2px solid var(--ink); border-radius: var(--radius);
 }
 textarea.col-input { resize: vertical; }
 
 .col-button {
   box-sizing: border-box; min-height: 36px; padding: 6px 12px;
   font: inherit; color: var(--ink); background: var(--panel); text-decoration: none; cursor: pointer;
-  border: 1px solid var(--rule); border-radius: var(--radius);
+  border: 2px solid var(--ink); border-radius: var(--radius);
 }
 .col-button:hover { border-color: var(--muted); }
 .col-button[aria-disabled="true"], .col-button:disabled { opacity: 0.5; cursor: default; }
-.col-primary { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.col-primary { background: var(--sand); }
 .col-danger { color: var(--danger); }
 .col-link {
   align-self: flex-start; padding: 4px 0; font: inherit; color: var(--accent);
-  background: none; border: 0; text-decoration: underline; cursor: pointer;
+  background: none; border: 0; text-decoration: underline wavy 1px; cursor: pointer;
 }
 
 .col-error {

@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS lyrics(uri TEXT PRIMARY KEY REFERENCES songs(uri), st
   synced TEXT, plain TEXT, fetched_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY AUTOINCREMENT, uri TEXT NOT NULL REFERENCES songs(uri),
   kind TEXT NOT NULL CHECK(kind IN ('lyric','sound','section')), start_ms INTEGER, end_ms INTEGER,
-  line_index INTEGER, line_text TEXT, body TEXT NOT NULL, created_at REAL NOT NULL, updated_at REAL NOT NULL);
+  line_index INTEGER, line_text TEXT, body TEXT NOT NULL, created_at REAL NOT NULL, updated_at REAL NOT NULL, pen TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS notes_uri ON notes(uri);
 CREATE TABLE IF NOT EXISTS song_notes(uri TEXT PRIMARY KEY REFERENCES songs(uri), body TEXT NOT NULL,
   updated_at REAL NOT NULL);
@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS corrections(scope TEXT NOT NULL, word TEXT NOT NULL, 
 SONG = ("uri", "name", "artist", "album", "artwork", "duration_ms")
 # A "rhyme" mark is the user's own rhyme colour; colour 0 means "not a rhyme".
 COLORS = {"highlight": range(1, 6), "underline": range(1, 6), "rhyme": range(0, 9)}
+PENS = ("meaning", "rhyme", "sound", "question")  # what a note is about; section labels have none
 SCENE = ("film", "scene", "film_time", "link", "idea")
 
 PAIRING = f"""SELECT p.id, p.uri, s.name, s.artist, s.album, s.artwork, s.duration_ms, p.start_ms, p.end_ms, p.line_text,
@@ -60,6 +61,9 @@ class Store:
         self.path = str(path)
         with self._db() as db:
             db.executescript(SCHEMA)
+            if "pen" not in [r["name"] for r in db.execute("PRAGMA table_info(notes)")]:  # notes from before pens
+                db.execute("ALTER TABLE notes ADD COLUMN pen TEXT NOT NULL DEFAULT ''")
+                db.execute("UPDATE notes SET pen=CASE kind WHEN 'lyric' THEN 'meaning' WHEN 'sound' THEN 'sound' ELSE '' END")
 
     @contextlib.contextmanager
     def _db(self):
@@ -111,6 +115,9 @@ class Store:
             raise ValueError("Unknown kind of note")
         if not body:
             raise ValueError("The note is empty")
+        pen = "" if kind == "section" else note.get("pen") or ("meaning" if kind == "lyric" else "sound")
+        if pen and pen not in PENS:
+            raise ValueError("Unknown pen")
         start = _whole(note.get("start_ms"), "Start", optional=kind == "lyric")
         end = _whole(note.get("end_ms"), "End", optional=kind != "section")
         index = _whole(note.get("line_index"), "Line", optional=kind != "lyric")
@@ -120,17 +127,21 @@ class Store:
             raise ValueError("That time is past the end of the song")
         now = time.time()
         with self._db() as db:
-            cur = db.execute("""INSERT INTO notes(uri,kind,start_ms,end_ms,line_index,line_text,body,created_at,updated_at)
-              VALUES(?,?,?,?,?,?,?,?,?)""",
-                             (song["uri"], kind, start, end, index, note.get("line_text"), body, now, now))
+            cur = db.execute("""INSERT INTO notes(uri,kind,start_ms,end_ms,line_index,line_text,body,created_at,updated_at,pen)
+              VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                             (song["uri"], kind, start, end, index, note.get("line_text"), body, now, now, pen))
             return dict(db.execute("SELECT * FROM notes WHERE id=?", (cur.lastrowid,)).fetchone())
 
-    def edit_note(self, note_id, body):
+    def edit_note(self, note_id, body, pen=None):
         body = str(body or "").strip()
         if not body:
             raise ValueError("The note is empty")
+        if pen and pen not in PENS:
+            raise ValueError("Unknown pen")
         with self._db() as db:
             db.execute("UPDATE notes SET body=?, updated_at=? WHERE id=?", (body, time.time(), note_id))
+            if pen:
+                db.execute("UPDATE notes SET pen=? WHERE id=? AND kind!='section'", (pen, note_id))
             row = db.execute("SELECT * FROM notes WHERE id=?", (note_id,)).fetchone()
         return dict(row) if row else None
 
@@ -383,7 +394,7 @@ def to_markdown(songs):
             if n["end_ms"] is not None:
                 when += "–" + clock(n["end_ms"])
             parts = [f"**{when}**" if when else "", f"“{n['line_text']}”" if n["line_text"] else "",
-                     "Section:" if n["kind"] == "section" else "", n["body"].replace("\n", "\n  ")]
+                     "Section:" if n["kind"] == "section" else f"({n['pen']})", n["body"].replace("\n", "\n  ")]
             out.append("- " + " ".join(p for p in parts if p))
         for m in song.get("marks", []):
             if m["style"] != "rhyme":

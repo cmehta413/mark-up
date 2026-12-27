@@ -25,7 +25,7 @@ FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascrip
          "/library.css": ("library.css", "text/css"),
          "/collections.js": ("collections.js", "text/javascript"),
          "/collections.css": ("collections.css", "text/css"),
-         "/spotify-black.svg": ("spotify-black.svg", "image/svg+xml"),
+         "/grain.svg": ("grain.svg", "image/svg+xml"), "/spotify-black.svg": ("spotify-black.svg", "image/svg+xml"),
          "/spotify-white.svg": ("spotify-white.svg", "image/svg+xml")}
 MISSING_RETRY = 7 * 86400
 
@@ -151,7 +151,7 @@ class Handler(BaseHTTPRequestHandler):
             case ("POST", "/api/notes"):
                 self.reply(s.store.add_note(data), 201)
             case ("PUT", _) if note:
-                saved = s.store.edit_note(int(note[1]), data.get("body"))
+                saved = s.store.edit_note(int(note[1]), data.get("body"), data.get("pen"))
                 self.reply(saved or {"error": "That note no longer exists"}, 200 if saved else 404)
             case ("DELETE", _) if note:
                 gone = s.store.delete_note(int(note[1]))

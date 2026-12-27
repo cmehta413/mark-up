@@ -17,6 +17,12 @@
 2. Spotify Web API for everything: follows any device, but needs Premium, a developer app and constant polling.
 3. Spicetify/Chrome extension: lives inside Spotify, but breaks when Spotify updates.
 
+## Look
+From the Claude Design canvas: paper, pencil, kraft and tape, with four pens for notes. Departures: album art replaces the
+sketch and, like the Spotify logo, stays straight and uncovered (Spotify's rules); song titles keep their own capitals;
+the note form is docked at the bottom because real songs are long; the dark version is derived.
+Fonts: Patrick Hand and Special Elite if installed, otherwise the Mac's own Bradley Hand and American Typewriter.
+
 ## Builder's calls
 - Python standard library only, SQLite, plain JS. Server on `127.0.0.1:8765` only.
 - Rejects foreign Host/Origin headers so other websites cannot read notes or drive Spotify.

@@ -38,6 +38,27 @@ class Sharing(unittest.TestCase):
         a, b = self.friend.import_collection(shared), self.friend.import_collection(shared)
         self.assertNotEqual(a["id"], b["id"]); self.assertEqual(self.friend.song(U)["name"], "My name")
 
+    def test_codes_from_every_version_still_open(self):
+        # Shared codes live on in people's chats. Never change a sample; add one when VERSION goes up.
+        samples = {1: 'markup1.eNplT0sKwjAUvIq8dbGpIOjbCSLudacuYpvWoCalfeKPXsILiJfwAl7IIzip7sxqZjIz770rOb03xDSxVS0dk1mhiEoNRry4UkGsIloTJ0oBwNlvgSDinVk6OXoEctCp0SGLHI2tMxXwHjjh3oCVAtuCbUTKmuP41D3HF2gW2vt-e3TSg1ATtQOTr-xL46wrqFmh1Lviu9ABP3XpxeZnlkqnW9brFEUO-uz1hD8iDTyqxNZhn10gO4CMuKfCC2P-azKT_2rm7UmwD1v3qvkA9BZWNg.'}
+        self.assertEqual(set(samples), set(range(1, sharing.VERSION + 1)), "add a sample for the new version")
+        for version, sample in samples.items():
+            with self.subTest(version):
+                got = self.friend.import_collection(sharing.unpack(sample))
+                self.assertEqual(got["name"], "First edit")
+                skip = {"id", "artwork"}
+                self.assertEqual([{k: v for k, v in p.items() if k not in skip} for p in got["pairings"]], [
+                    dict(uri="spotify:track:abc", name="Söng", artist="Artist", album="Al", duration_ms=200000, start_ms=1000, end_ms=5000,
+                         line_text="one\ntwo", film="Heat", scene="Diner", film_time="1:28:00", link="https://x.y/z", idea="💡 cut"),
+                    dict(uri="spotify:track:def", name="Two", artist="", album="", duration_ms=90000, start_ms=None, end_ms=None,
+                         line_text="", film="", scene="", film_time="", link="", idea="opening")])
+
+    def test_extra_information_from_a_newer_app_is_ignored(self):
+        data = good(theme="dark")
+        data["pairs"][0]["zz"] = {"new": 1}; data["songs"][0]["zz"] = 1
+        self.assertEqual(sharing.unpack(code(data))["pairings"][0]["film"], "Heat")
+        with self.assertRaisesRegex(ValueError, "newer Mark Up"): sharing.unpack(f"markup{sharing.VERSION + 1}.abc.")
+
     def test_bad_codes(self):
         full = sharing.pack(self.mine.collection(self.cid))
         bad = ["", "hello", None, full[:-1], full[:40] + ".", "markup1.!!!.", code([]), code(good(name="")), code(good(name=5)),

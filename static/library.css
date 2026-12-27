@@ -14,20 +14,20 @@
 .lib-input {
   box-sizing: border-box; width: 100%; min-width: 0; min-height: 36px; padding: 6px 10px;
   font: inherit; color: var(--ink); background: var(--bg);
-  border: 1px solid var(--rule); border-radius: var(--radius);
+  border: 2px solid var(--ink); border-radius: var(--radius);
 }
 
 .lib-button {
   box-sizing: border-box; flex: none; align-self: flex-start; min-height: 36px; padding: 6px 14px;
   font: inherit; color: var(--ink); background: var(--panel); text-decoration: none; cursor: pointer;
-  border: 1px solid var(--rule); border-radius: var(--radius);
+  border: 2px solid var(--ink); border-radius: var(--radius);
 }
 .lib-button:hover { border-color: var(--muted); }
-.lib-primary { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.lib-primary { background: var(--sand); }
 
 .lib-link {
   align-self: flex-start; padding: 4px 0; font: inherit; color: var(--accent);
-  background: none; border: 0; text-decoration: underline; cursor: pointer;
+  background: none; border: 0; text-decoration: underline wavy 1px; cursor: pointer;
 }
 
 .lib-steps { display: flex; flex-direction: column; gap: 12px; margin: 0; padding-left: 1.4em; }
