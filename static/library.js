@@ -22,11 +22,11 @@ async function api(path, body) {
       body: JSON.stringify(body),
     });
   } catch {
-    throw new Error("Spot Notes isn't responding. Check that it is still running.");
+    throw new Error("Mark Up isn't responding. Check that it is still running.");
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(data?.error || `Something went wrong (${response.status}).`);
-  if (!data) throw new Error("Spot Notes sent an unexpected reply.");
+  if (!data) throw new Error("Mark Up sent an unexpected reply.");
   return data;
 }
 
