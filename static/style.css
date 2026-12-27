@@ -122,6 +122,9 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 56px; 
 .row.lyric.on .count { padding-right: 12px; }
 .line { justify-self: start; min-height: 44px; padding: 7px 6px; cursor: text; font: 20px/1.5 var(--lyric); overflow-wrap: anywhere; }
 .line:hover, .row.picked .line { background: repeating-linear-gradient(90deg, var(--muted) 0 9px, transparent 9px 15px) 0 100% / 100% 2px no-repeat; }
+/* Bars being gathered into a note, like a highlighter dragged down the page. */
+.row.taken, .row.taken.on, .row.picked, .row.picked.on { background: var(--hl1); }
+.row.taken .count, .row.taken .time { color: var(--ink); }
 .count { color: var(--accent); font-size: 14px; white-space: nowrap; }
 .gap { height: 32px; padding-top: 5px; }
 .gap.on::before { content: ""; display: block; width: 26px; height: 20px; background: var(--accent); clip-path: polygon(0 45%, 62% 38%, 52% 4%, 100% 50%, 55% 98%, 63% 62%, 2% 60%); }
@@ -175,6 +178,7 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 56px; 
 .composer-in { max-width: 900px; margin: auto; padding: 16px 24px 20px; display: grid; gap: 10px; }
 .about { margin: 0; font: 18px/1.4 var(--lyric); color: var(--muted); overflow-wrap: anywhere; }
 .times, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#from-to { display: contents; }
 .times input:not([type=checkbox]) { width: 84px; }
 .composer textarea { width: 100%; resize: vertical; font-size: 18px; }
 fieldset { display: flex; flex-wrap: wrap; gap: 0 28px; min-width: 0; margin: 0; padding: 0; border: 0; font-size: 17px; }

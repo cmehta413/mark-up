@@ -20,7 +20,7 @@
       </picture>
       <a id="open-spotify">Open Spotify</a>
     </div>
-    <button id="add-note" class="big" hidden>Add a note</button>
+    <button id="add-note" class="big" hidden>Start a note</button>
   </div>
   <div id="scrap" class="scrap" hidden><img id="art" class="art" alt=""></div>
   <nav>
@@ -46,8 +46,8 @@
     <button id="ahead15" hidden>Forward 15 seconds</button>
     <span class="clock"><span id="clock">0:00</span> / <span id="length">0:00</span></span>
     <span class="spacer"></span>
-    <button id="note-now" title="Shortcut: N">Note this moment</button>
-    <button id="mark" title="Shortcuts: [ and ]">Mark start</button>
+    <button id="untake" hidden>Cancel</button>
+    <button id="take" title="Highlights each bar as it plays until you finish. Shortcut: N">Start a note</button>
   </div>
 </section>
 
@@ -96,10 +96,12 @@
     <h2 id="scribble"></h2>
     <p id="about" class="about"></p>
     <div id="times" class="times">
+      <span id="from-to">
       <label>From <input id="from" inputmode="numeric" autocomplete="off"></label>
       <button type="button" id="from-now">Now</button>
       <label>To <input id="to" inputmode="numeric" autocomplete="off" placeholder="–"></label>
       <button type="button" id="to-now">Now</button>
+      </span>
       <label><input type="checkbox" id="is-section"> Section label</label>
     </div>
     <label class="sr" for="body">Note</label>

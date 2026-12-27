@@ -15,7 +15,7 @@ let song = null, notes = [], lyrics = null, lyricsProblem = ""; // what is on th
 let marks = [], labels = {}, rhymes = null, rhymeProblem = ""; // markup on the lyrics
 let wanted = null, follow = true; // wanted: uri being shown or loaded
 let shownPen = "all", cards = [];
-let draft = null, markStart = null, rows = [], userScrolled = 0;
+let draft = null, taking = null, rows = [], userScrolled = 0; // taking: a note being marked out as the song plays
 
 async function api(path, method = "GET", body) {
   let response;
@@ -48,6 +48,7 @@ async function poll() {
     if (started === epoch && !pending) now = { state: "problem", error: e.message };
   }
   if (isLive()) follow = true; // a song opened by hand is followed again once it plays
+  if (taking && now.track && now.track.uri !== taking.uri) finishTaking(); // the song ended: keep what was marked
   if (follow && !draft && !busyReading() && now.track && now.track.uri !== wanted) await show(now.track.uri);
   status();
   setTimeout(poll, document.hidden ? 3000 : 1000);
@@ -93,7 +94,7 @@ function status() {
   }
   $("toggle").textContent = isLive() && now.state === "playing" ? "Pause" : "Play";
   $("back15").disabled = $("ahead15").disabled = !isLive();
-  $("note-now").disabled = $("mark").disabled = !isLive();
+  $("take").disabled = !isLive() && !taking;
 }
 
 // ---- showing a song ----
@@ -108,10 +109,9 @@ async function show(uri) {
     if (wanted === uri) { wanted = null; $("message").textContent = e.message; }
     return;
   }
-  lyrics = rhymes = null; lyricsProblem = rhymeProblem = ""; markStart = null; userScrolled = 0;
+  lyrics = rhymes = null; lyricsProblem = rhymeProblem = ""; stopTaking(); userScrolled = 0;
   arrive();
   hideToolbar();
-  $("mark").textContent = "Mark start";
   $("name").textContent = song.name;
   $("name").className = song.name.length > 36 ? "longer" : song.name.length > 16 ? "long" : "";
   $("artist").textContent = [song.artist, song.album].filter(Boolean).join(" · ");
@@ -165,6 +165,19 @@ function findLine(item, lines) {
     .sort((a, b) => Math.abs(a - item.line_index) - Math.abs(b - item.line_index))[0] ?? -1;
 }
 
+// Every line a note covers. A note with an end time runs over all the lines sung before then.
+function noteLines(note, lines) {
+  const first = note.kind === "lyric" ? findLine(note, lines) : -1;
+  if (first < 0) return [];
+  if (note.end_ms == null || lines[first].ms == null) return [first];
+  return [first, ...linesBetween(lines[first].ms + 1, note.end_ms - 1, lines).filter(i => i > first)];
+}
+const linesBetween = (from, to, lines) => lines.map((l, i) => i).filter(i => lines[i].text && lines[i].ms != null && lines[i].ms >= from && lines[i].ms <= to);
+function lineNames(covered) {
+  const a = lineNumber(covered[0]), b = lineNumber(covered.at(-1));
+  return a === b ? `line ${a}` : `lines ${a}–${b}`;
+}
+
 // Splits a line into pieces wherever a highlight, underline or rhyme begins or ends.
 function paintLine(text, i, lines) {
   const here = marks.filter(m => findLine(m, lines) === i);
@@ -214,12 +227,12 @@ function drawCards(shown, lineOf) {
   }));
   const order = n => n.start_ms ?? (lineOf(n) < 0 ? Infinity : 1e9 + lineOf(n));
   cards = [...shown].sort((a, b) => order(a) - order(b) || a.id - b.id).map((note, k) => {
-    const line = note.kind === "lyric" ? lineOf(note) : -1, card = el("article", "card" + (k % 2 ? " even" : "")), top = el("div", "card-top");
+    const covered = noteLines(note, lyrics?.lines || []), line = covered[0] ?? -1, card = el("article", "card" + (k % 2 ? " even" : "")), top = el("div", "card-top");
     top.append(el("span", "penned " + note.pen, note.pen), textLink("edit", () => compose({ ...note }), "Edit this note"),
       textLink("tear off", () => tearOff(note), "Tear off this note"));
     const words = (note.line_text || "").split(" ");
     const where = note.kind !== "lyric" ? clock(note.start_ms) + (note.end_ms != null ? "–" + clock(note.end_ms) : "")
-      : (line < 0 ? "" : `line ${lineNumber(line)}: `) + words.slice(0, 4).join(" ") + (words.length > 4 ? "…" : "");
+      : (line < 0 ? "" : lineNames(covered) + ": ") + words.slice(0, 4).join(" ") + (words.length > 4 ? "…" : "");
     const go = textLink(where, () => {
       if (note.kind !== "lyric") return jump(note.start_ms);
       userScrolled = performance.now() + 6000;
@@ -228,7 +241,7 @@ function drawCards(shown, lineOf) {
     go.title = note.kind === "lyric" ? "Show this line" : "Play from here";
     go.disabled = note.kind === "lyric" && line < 0;
     card.append(top, go, el("p", "", note.body));
-    return { node: card, line, ms: note.kind === "lyric" ? null : note.start_ms, end: note.end_ms ?? (note.start_ms ?? 0) + 5000 };
+    return { node: card, covered, ms: note.kind === "lyric" ? null : note.start_ms, end: note.end_ms ?? (note.start_ms ?? 0) + 5000 };
   });
   $("cards").replaceChildren(...(cards.length ? cards.map(c => c.node) : [el("p", "none", shownPen === "all"
     ? "Nothing here yet. Pick a line and start one." : "Nothing in this pen yet. Pick a line and start one.")]));
@@ -239,13 +252,12 @@ function render() {
   const lines = lyrics?.lines || [], items = [], byLine = new Map();
   const shown = notes.filter(n => n.kind !== "section" && (shownPen === "all" || n.pen === shownPen));
   for (const n of shown.filter(n => n.kind === "lyric")) {
-    const i = findLine(n, lines);
-    if (i >= 0) byLine.set(i, [...(byLine.get(i) || []), n]);
+    noteLines(n, lines).forEach((i, k) => byLine.set(i, [...(byLine.get(i) || []), { pen: n.pen, first: !k }]));
   }
   drawCards(shown, n => findLine(n, lines));
   lines.forEach((line, i) => {
     if (!line.text) return items.push({ ms: line.ms, end: line.ms, order: 2, node: el("li", "gap"), line: true });
-    const own = byLine.get(i) || [], li = el("li", "row lyric" + (own.length ? " noted" : ""));
+    const own = byLine.get(i) || [], begin = own.filter(n => n.first).length, li = el("li", "row lyric" + (own.length ? " noted" : ""));
     const b = el("div", "line");
     const penned = el("span", own.length ? "penned " + own.at(-1).pen : "");
     penned.append(...paintLine(line.text, i, lines));
@@ -260,9 +272,9 @@ function render() {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); write(); }
       if (e.key === "m" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); getSelection().selectAllChildren(b); offerToolbar(true); }
     };
-    li.classList.toggle("picked", draft?.kind === "lyric" && findLine(draft, lines) === i);
+    li.classList.toggle("picked", draft?.kind === "lyric" && noteLines(draft, lines).includes(i));
     li.append(timeButton(line.ms), b);
-    if (own.length) li.append(el("span", "count", own.length === 1 ? "1 note" : own.length + " notes"));
+    if (begin) li.append(el("span", "count", begin === 1 ? "1 note" : begin + " notes"));
     items.push({ ms: line.ms, order: 2, node: li, line: true, at: i });
   });
   for (const n of notes.filter(n => n.kind === "section")) {
@@ -330,9 +342,10 @@ function frame() {
     line.node.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
     catchUp = arriving = false;
   }
+  if (taking) showTaking(at);
   let lit = null;
   for (const c of cards) {
-    const on = c.ms != null ? at != null && c.ms <= at && at < c.end : c.line >= 0 && c.line === current?.at;
+    const on = c.ms != null ? at != null && c.ms <= at && at < c.end : c.covered.includes(current?.at);
     if (on && !c.node.classList.contains("on")) lit ??= c.node;
     c.node.classList.toggle("on", on);
   }
@@ -536,17 +549,19 @@ const unsaved = () => draft && ($("body").value.trim() !== (draft.body || "").tr
 function compose(next) {
   if (unsaved() && !confirm("Discard the note you are writing?")) return;
   hideToolbar();
+  stopTaking();
   draft = { uri: song.uri, ...next };
   const lyric = draft.kind === "lyric";
-  const at = lyric ? findLine(draft, lyrics?.lines || []) : -1;
-  $("scribble").textContent = lyric ? (at < 0 ? "Scribble on a line" : "Scribble on line " + lineNumber(at))
+  const covered = noteLines(draft, lyrics?.lines || []), several = covered.length > 1;
+  $("scribble").textContent = lyric ? "Scribble on " + (covered.length ? lineNames(covered) : "a line")
     : draft.kind === "section" ? "Name this section" : "Scribble on the sound";
-  $("about").textContent = lyric ? `“${draft.line_text}”` : draft.id
+  $("about").textContent = lyric ? `“${draft.line_text}”` + (several ? ` to “${lyrics.lines[covered.at(-1)].text}”` : "") : draft.id
     ? clock(draft.start_ms) + (draft.end_ms != null ? "–" + clock(draft.end_ms) : "") : `In ${song.name}`;
   $("which-pen").elements[0].form.elements.pen.value = draft.pen || (lyric ? "meaning" : "sound");
   $("which-pen").hidden = draft.kind === "section";
-  for (const r of rows) if (r.line) r.node.classList.toggle("picked", at >= 0 && r.at === at);
-  $("times").hidden = lyric || !!draft.id;
+  for (const r of rows) if (r.line) r.node.classList.toggle("picked", covered.includes(r.at));
+  $("times").hidden = !!draft.id || (lyric && !several);
+  $("from-to").hidden = lyric;
   $("from").value = precise(draft.start_ms);
   $("to").value = precise(draft.end_ms);
   $("is-section").checked = draft.kind === "section";
@@ -561,8 +576,6 @@ function closeComposer() {
   draft = null;
   $("composer").hidden = true;
   for (const r of rows) r.node.classList.remove("picked");
-  markStart = null;
-  $("mark").textContent = "Mark start";
   $("range").hidden = true;
   status();
 }
@@ -581,7 +594,9 @@ $("composer").onsubmit = async event => {
     if (id) await api("/api/notes/" + id, "PUT", { body, pen: draft.pen ? pen() : null });
     else {
       const note = { ...draft, body, pen: pen() };
-      if (note.kind !== "lyric") {
+      if (note.kind === "lyric") {
+        if (!$("times").hidden && $("is-section").checked) Object.assign(note, { kind: "section", line_index: null, line_text: null });
+      } else {
         note.kind = $("is-section").checked ? "section" : "sound";
         note.start_ms = parseClock($("from").value);
         note.end_ms = parseClock($("to").value);
@@ -606,7 +621,7 @@ $("pair").onclick = () => {
   let moment;
   try {
     moment = draft.kind === "lyric"
-      ? momentFrom([{ line_index: findLine(draft, lyrics?.lines || []), line_text: draft.line_text, start: 0, end: draft.line_text.length }])
+      ? momentFrom(noteLines(draft, lyrics?.lines || []).map(i => ({ line_index: i, line_text: lyrics.lines[i].text, start: 0, end: lyrics.lines[i].text.length })))
       : { start_ms: draft.id ? draft.start_ms : parseClock($("from").value), end_ms: draft.id ? draft.end_ms : parseClock($("to").value), line_text: "" };
   } catch (e) { $("problem").textContent = e.message; return; }
   if (unsaved() && !confirm("Leave this note without saving it?")) return;
@@ -621,24 +636,49 @@ $("from-now").onclick = setNow("from");
 $("to-now").onclick = setNow("to");
 $("body").onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("composer").requestSubmit(); };
 
-const noteNow = () => { if (position() != null) compose({ kind: "sound", start_ms: Math.floor(position()) }); };
-function mark(which) {
-  const at = position();
-  if (at == null) return;
-  if (which === "start" || markStart == null) {
-    markStart = Math.floor(at);
-    $("mark").textContent = `Mark end (from ${clock(markStart)})`;
-  } else if (at > markStart) compose({ kind: "sound", start_ms: markStart, end_ms: Math.floor(at) });
-}
+// ---- one button for notes: start, let the bars light up as they are heard, finish ----
 $("is-section").onchange = () => { $("which-pen").hidden = $("is-section").checked; };
-$("note-now").onclick = noteNow;
-$("add-note").onclick = () => { // the line being heard, or else a moment in the sound
-  if (!current) return position() != null ? noteNow() : compose({ kind: "sound" });
-  const line = lyrics.lines[current.at];
-  if (line?.text) compose({ kind: "lyric", start_ms: line.ms, line_index: current.at, line_text: line.text });
-  else noteNow();
-};
-$("mark").onclick = () => mark();
+function take() {
+  if (taking) return finishTaking();
+  const at = position();
+  if (at == null || draft) return;
+  const line = lyrics?.lines.filter(l => l.ms != null && l.ms <= at).at(-1); // a gap has no text
+  taking = { uri: song.uri, from: line?.text ? line.ms : Math.floor(at), at };
+  userScrolled = 0; catchUp = true;
+  showTaking(at);
+}
+const takenLines = () => linesBetween(Math.min(taking.from, taking.at), Math.max(taking.from, taking.at), lyrics?.lines || []);
+function showTaking(at) {
+  if (at != null) taking.at = at;
+  const covered = takenLines(), bars = covered.length;
+  for (const r of rows) if (r.line) r.node.classList.toggle("taken", covered.includes(r.at));
+  const label = "Finish note" + (bars ? ` (${bars} ${bars === 1 ? "bar" : "bars"})` : "");
+  for (const id of ["take", "add-note"]) if ($(id).textContent !== label) $(id).textContent = label;
+  $("take").classList.add("primary");
+  $("untake").hidden = false;
+  const [a, b] = [taking.from, taking.at].sort((x, y) => x - y);
+  $("range").hidden = false;
+  $("range").style.left = place(a); $("range").style.width = width(b - a);
+}
+function stopTaking() {
+  if (!taking) return;
+  taking = null;
+  for (const r of rows) r.node.classList.remove("taken");
+  $("take").textContent = $("add-note").textContent = "Start a note";
+  $("take").classList.remove("primary");
+  $("untake").hidden = $("range").hidden = true;
+}
+function finishTaking() {
+  const lines = lyrics?.lines || [], covered = takenLines(), [a, b] = [taking.from, Math.floor(taking.at)].sort((x, y) => x - y);
+  stopTaking();
+  if (!covered.length) return compose({ kind: "sound", start_ms: a, end_ms: b - a > 1000 ? b : null });
+  const first = lines[covered[0]], after = lines.slice(covered.at(-1) + 1).find(l => l.ms > lines[covered.at(-1)].ms);
+  compose({ kind: "lyric", line_index: covered[0], line_text: first.text, start_ms: first.ms,
+    end_ms: covered.length > 1 ? after?.ms ?? Math.max(song.duration_ms, b) : null });
+}
+$("take").onclick = take;
+$("untake").onclick = () => { stopTaking(); $("take").focus(); };
+$("add-note").onclick = () => position() == null && !taking ? compose({ kind: "sound" }) : take();
 
 // ---- timeline: click to jump, drag to select a stretch ----
 let drag = null;
@@ -760,14 +800,12 @@ $("search").oninput = () => { clearTimeout(typing); typing = setTimeout(search, 
 addEventListener("keydown", e => {
   if (e.key === "Escape") {
     if (!$("toolbar").hidden) { hideToolbar(); getSelection().removeAllRanges(); }
-    else if (draft) $("cancel").click(); else closePanels();
+    else if (draft) $("cancel").click(); else if (taking) stopTaking(); else closePanels();
     return;
   }
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select")) return;
   if (e.key === " " && !e.target.closest("button, a, summary")) { e.preventDefault(); toggle(); }
-  else if (e.key === "n") { e.preventDefault(); noteNow(); }
-  else if (e.key === "[") mark("start");
-  else if (e.key === "]") mark("end");
+  else if (e.key === "n") { e.preventDefault(); take(); }
 });
 addEventListener("beforeunload", e => { if (unsaved() || collections.hasDraft() || $("song-note").value !== (songNoteSaved ?? "")) e.preventDefault(); });
 if (location.hash.startsWith("#library")) openPanel("open-library");
