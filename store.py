@@ -48,6 +48,13 @@ def cut(text, start, end):
     return text.encode("utf-16-le", "surrogatepass")[start * 2:end * 2].decode("utf-16-le", "replace")
 
 
+def _check_times(start, end, song):
+    if end is not None and (start is None or end <= start):
+        raise ValueError("The end must come after the start")
+    if song["duration_ms"] and max(start or 0, end or 0) > song["duration_ms"] + 1000:
+        raise ValueError("That time is past the end of the song")
+
+
 def _whole(value, name, optional=False):
     if value is None and optional:
         return None
@@ -121,10 +128,7 @@ class Store:
         start = _whole(note.get("start_ms"), "Start", optional=kind == "lyric")
         end = _whole(note.get("end_ms"), "End", optional=kind != "section")
         index = _whole(note.get("line_index"), "Line", optional=kind != "lyric")
-        if end is not None and (start is None or end <= start):
-            raise ValueError("The end must come after the start")
-        if song["duration_ms"] and max(start or 0, end or 0) > song["duration_ms"] + 1000:
-            raise ValueError("That time is past the end of the song")
+        _check_times(start, end, song)
         now = time.time()
         with self._db() as db:
             cur = db.execute("""INSERT INTO notes(uri,kind,start_ms,end_ms,line_index,line_text,body,created_at,updated_at,pen)
@@ -132,13 +136,23 @@ class Store:
                              (song["uri"], kind, start, end, index, note.get("line_text"), body, now, now, pen))
             return dict(db.execute("SELECT * FROM notes WHERE id=?", (cur.lastrowid,)).fetchone())
 
-    def edit_note(self, note_id, body, pen=None):
+    def edit_note(self, note_id, body, pen=None, times=None):
+        """times: (start, end) for a sound note or a section; a lyric note keeps its lines."""
         body = str(body or "").strip()
         if not body:
             raise ValueError("The note is empty")
         if pen and pen not in PENS:
             raise ValueError("Unknown pen")
         with self._db() as db:
+            old = db.execute("SELECT * FROM notes WHERE id=?", (note_id,)).fetchone()
+        if times and old and old["kind"] != "lyric":
+            start, end = _whole(times[0], "Start"), _whole(times[1], "End", optional=old["kind"] != "section")
+            _check_times(start, end, self.song(old["uri"]))
+        else:
+            times = None
+        with self._db() as db:
+            if times:
+                db.execute("UPDATE notes SET start_ms=?, end_ms=? WHERE id=?", (start, end, note_id))
             db.execute("UPDATE notes SET body=?, updated_at=? WHERE id=?", (body, time.time(), note_id))
             if pen:
                 db.execute("UPDATE notes SET pen=? WHERE id=? AND kind!='section'", (pen, note_id))

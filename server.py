@@ -154,7 +154,8 @@ class Handler(BaseHTTPRequestHandler):
             case ("POST", "/api/notes"):
                 self.reply(s.store.add_note(data), 201)
             case ("PUT", _) if note:
-                saved = s.store.edit_note(int(note[1]), data.get("body"), data.get("pen"))
+                saved = s.store.edit_note(int(note[1]), data.get("body"), data.get("pen"),
+                                          (data["start_ms"], data.get("end_ms")) if "start_ms" in data else None)
                 self.reply(saved or {"error": "That note no longer exists"}, 200 if saved else 404)
             case ("DELETE", _) if note:
                 gone = s.store.delete_note(int(note[1]))

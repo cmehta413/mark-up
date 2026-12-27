@@ -64,7 +64,7 @@ h1.longer { font-size: clamp(32px, 4vw, 50px); }
   clip-path: polygon(0 0, 4% 25%, 0 50%, 4% 75%, 0 100%, 100% 100%, 96% 75%, 100% 50%, 96% 25%, 100% 0); }
 .scrap::after { z-index: -1; }
 .art { display: block; width: 200px; height: 200px; object-fit: contain; border-radius: 4px; }
-.banner { margin-block: 18px 0; }
+.banner { margin: 0 0 12px; padding: 0; }
 
 .player { position: sticky; top: 0; z-index: 2; padding-block: 18px 12px; }
 .player::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: url(/grain.svg) var(--bg); border-bottom: 2px solid var(--ink); }
@@ -81,8 +81,8 @@ h1.longer { font-size: clamp(32px, 4vw, 50px); }
 .clock, .time { font-variant-numeric: tabular-nums; color: var(--muted); }
 .spacer { flex: 1; }
 
-main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 56px; padding-block: 28px 45vh; }
-.page { flex: 1 1 560px; min-width: 0; }
+main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(36px, 4vw, 56px); padding-block: 28px 45vh; }
+.page { flex: 1.6 1 420px; min-width: 0; }
 .message { margin: 0 0 14px; font-size: 17px; color: var(--muted); }
 .message:empty { display: none; }
 .song-tools { display: grid; gap: 8px; margin-bottom: 40px; }
@@ -122,11 +122,13 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 56px; 
 .row.lyric.on .time { color: var(--accent); font-weight: 700; }
 .row.lyric.on .count { padding-right: 12px; }
 .line { justify-self: start; min-height: 44px; padding: 7px 6px; cursor: text; font: 20px/1.5 var(--lyric); overflow-wrap: anywhere; }
-.line:hover, .row.picked .line { background: repeating-linear-gradient(90deg, var(--muted) 0 9px, transparent 9px 15px) 0 100% / 100% 2px no-repeat; }
+.line:hover { background: color-mix(in srgb, var(--sand) 40%, transparent); border-radius: 4px; }
+.how { margin-bottom: 22px; }
 /* Bars being gathered into a note, like a highlighter dragged down the page. */
 .row.taken, .row.taken.on, .row.picked, .row.picked.on { background: var(--hl1); }
 .row.taken .count, .row.taken .time { color: var(--ink); }
-.count { color: var(--accent); font-size: 14px; white-space: nowrap; }
+.count { padding: 4px 0; border: 0; border-radius: 0; background: none; color: var(--accent); font-size: 14px; white-space: nowrap; text-align: left; }
+.count:hover { background: none; color: var(--ink); text-decoration: underline wavy 1px; text-underline-offset: 4px; }
 .gap { height: 32px; padding-top: 5px; }
 .gap.on::before { content: ""; display: block; width: 26px; height: 20px; background: var(--accent); clip-path: polygon(0 45%, 62% 38%, 52% 4%, 100% 50%, 55% 98%, 63% 62%, 2% 60%); }
 .head-row { padding-top: 18px; }
@@ -143,7 +145,7 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 56px; 
 .sound { border: 2px solid var(--ink); border-radius: var(--rough); }
 .question { border-bottom: 3px dashed var(--muted); }
 
-.margins { position: sticky; top: 150px; flex: 1 1 340px; min-width: 0; max-width: 560px; }
+.margins { position: sticky; top: 150px; flex: 1 1 290px; min-width: 0; max-width: 560px; }
 .margins > h2 { font-size: 44px; }
 .pens { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
 .pen { min-height: 40px; padding: 2px 10px; border: 2px dashed transparent; background: none; font-size: 17px; }
@@ -154,6 +156,8 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 56px; 
 .card.even { background: var(--even); transform: rotate(.5deg); }
 .card.even::after { transform: rotate(4deg); }
 .card.on { background: var(--sand); outline: 2px solid var(--ink); outline-offset: -5px; }
+.card.found { animation: found 1.6s ease-out; }
+@keyframes found { 0%, 60% { box-shadow: 0 0 0 5px var(--accent); } 100% { box-shadow: 0 0 0 5px transparent; } }
 .card.on .meaning { background: var(--panel); }
 .card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-bottom: 4px; }
 .card .textlink { min-height: 30px; font-size: 15px; }
@@ -196,7 +200,7 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 .hit .note { display: block; width: 100%; margin-top: 6px; padding-left: 10px; border-left: 2px dashed var(--muted); color: var(--ink); }
 .quote { font-family: var(--lyric); font-size: 16px; color: var(--muted); }
 .export { margin-top: 28px; }
-@media (max-width: 1000px) {
+@media (max-width: 860px) {
   .margins { position: static; max-width: none; flex-basis: 100%; }
   .cards { max-height: none; }
 }
@@ -248,7 +252,7 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 .letter.on { border-color: var(--accent); background: var(--now); }
 .scheme .hint { flex: 1 1 260px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media (max-width: 700px) { .letter { padding: 0 4px; } .scheme .hint { flex-basis: 100%; } }
-@media (min-width: 1001px) {
+@media (min-width: 861px) {
   .player:has(#scheme:not([hidden])) ~ main .margins { top: 198px; }
   .player:has(#scheme:not([hidden])) ~ main .cards { max-height: calc(100vh - 338px); }
 }

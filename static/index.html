@@ -30,11 +30,10 @@
   </nav>
 </header>
 
-<p id="banner" class="banner" role="status" hidden><span id="banner-text"></span> <button id="banner-go">Go to it</button></p>
-
 <section id="player" class="player" aria-label="Playback and timeline" hidden>
+  <p id="banner" class="banner" role="status" hidden><span id="banner-text"></span> <button id="banner-go">Go to it</button></p>
   <div id="sections" class="sections"></div>
-  <div id="timeline" class="timeline" role="slider" tabindex="0" aria-label="Song position" aria-valuemin="0">
+  <div id="timeline" class="timeline" role="slider" tabindex="0" aria-label="Song position" aria-valuemin="0" title="Click to jump. Drag across to note a stretch of sound.">
     <div class="track"></div>
     <div id="marks"></div>
     <div id="range" class="range" hidden></div>
@@ -65,7 +64,7 @@
     <div class="view">
       <label><input type="checkbox" id="rhymes-on"> Show rhymes</label>
       <button id="open-stats" aria-expanded="false" aria-controls="stats">Rhyme stats</button>
-      <button id="open-key" aria-expanded="false" aria-controls="key">Color meanings</button>
+      <button id="open-key" aria-expanded="false" aria-controls="key">Name your highlight colors</button>
     </div>
     <div id="stats" class="stats" role="region" aria-label="Rhyme stats" hidden></div>
     <div id="key" class="key" hidden></div>
@@ -88,6 +87,7 @@
   </section>
   <p id="message" class="message" role="status">Connecting to Spotify…</p>
   <button id="retry" hidden>Look for lyrics again</button>
+  <p id="how" class="hint how" hidden>Click a line to write a note. Select words to highlight, underline or pair them.</p>
   <div id="paper" class="paper" hidden><ol id="sheet" class="sheet"></ol></div>
   </div>
   <section id="margins" class="margins" aria-labelledby="margins-title" hidden>
@@ -115,7 +115,7 @@
     <label class="sr" for="body">Note</label>
     <textarea id="body" rows="3" placeholder="What’s going on here?"></textarea>
     <fieldset id="which-pen">
-      <legend>Which pen?</legend>
+      <legend>What kind of note is this?</legend>
       <label><input type="radio" name="pen" value="meaning"><span class="penned meaning">meaning</span></label>
       <label><input type="radio" name="pen" value="rhyme"><span class="penned rhyme">rhyme</span></label>
       <label><input type="radio" name="pen" value="sound"><span class="penned sound">sound</span></label>

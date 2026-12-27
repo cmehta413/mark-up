@@ -22,6 +22,20 @@ class Notes(unittest.TestCase):
         self.assertTrue(self.s.delete_note(n["id"])); self.assertFalse(self.s.delete_note(n["id"]))
         self.assertIsNone(self.s.edit_note(n["id"], "x"))
 
+    def test_correct_times(self):
+        n = self.add(end_ms=5000)
+        got = self.s.edit_note(n["id"], "x", None, (2000, 9000))
+        self.assertEqual((got["start_ms"], got["end_ms"]), (2000, 9000))
+        self.assertIsNone(self.s.edit_note(n["id"], "x", None, (2000, None))["end_ms"])
+        for bad in ((5000, 4000), (None, 4000), (999999, None)):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                self.s.edit_note(n["id"], "changed", None, bad)
+        self.assertEqual(self.s.notes(SONG["uri"])[0]["body"], "x")  # a refused edit changes nothing
+        section = self.add(kind="section", end_ms=5000)
+        with self.assertRaises(ValueError): self.s.edit_note(section["id"], "x", None, (1000, None))
+        line = self.add(kind="lyric", line_index=0, line_text="a")
+        self.assertEqual(self.s.edit_note(line["id"], "x", None, (7000, 8000))["start_ms"], 1000)
+
     def test_rejects_bad_notes(self):
         for bad in (dict(body=" "), dict(end_ms=500), dict(start_ms=None), dict(start_ms=999999),
                     dict(kind="section"), dict(kind="zzz"), dict(uri="nope"), dict(start_ms="1")):

@@ -15,8 +15,8 @@ Or double-click `start.command`. It opens http://127.0.0.1:8765. The first time,
 ## Use it
 
 - **Write on a line:** click it.
-- **Highlight, underline or pair with a scene:** select words with the mouse, or focus a line and press `M`. **Color meanings** names each color.
-- **Note several lines:** press **Start a note** (`N`). The line playing now is highlighted, then each new one, until you press **Finish note**. In a part with no lyrics it notes that stretch of sound. You can also drag across the timeline. Tick **Section label** for verse, chorus and so on.
+- **Highlight, underline or pair with a scene:** select words with the mouse, or focus a line and press `M`. **Name your highlight colors** names each color.
+- **Note several lines:** press **Start a note** (`N`). The line playing now is highlighted, then each new one, until you press **Finish note**. In a part with no lyrics it notes that stretch of sound. You can also drag across the timeline. Tick **Section label** for verse, chorus and so on. Click a line while gathering to end the note there. **Edit** lets you correct the times of a sound note or section.
 - **Song note:** the box above the lyrics saves as you type.
 - **Collections:** ordered lists that pair a lyric or stretch of song with a film scene, for planning edits. Film scenes are described or linked, never played here.
 - **Pens:** each note is about meaning, rhyme, sound or a question. The pen shows on the lyric line, and **In the margins** can show one pen at a time.
