@@ -1,4 +1,4 @@
-# Song Notes
+# Spot Notes
 
 A private page on your Mac for annotating whatever Spotify is playing: single lyric lines, moments, stretches of sound, and labelled sections.
 

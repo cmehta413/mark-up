@@ -132,7 +132,7 @@ def clock(ms):
 
 
 def to_markdown(songs):
-    out = ["# Song notes"]
+    out = ["# Spot Notes"]
     for song in songs:
         out += ["", f"## {song['name']} – {song['artist'] or 'Unknown artist'}", ""]
         for n in song["notes"]:

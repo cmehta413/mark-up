@@ -1,4 +1,4 @@
-# Song Notes: design and plan
+# Spot Notes: design and plan
 
 **Intent:** annotate lyrics and stretches of sound in whatever Spotify is playing, privately, on one Mac.
 

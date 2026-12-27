@@ -19,7 +19,7 @@ async function api(path, method = "GET", body) {
   try {
     response = await fetch(path, method === "GET" ? {} :
       { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
-  } catch { throw new Error("Song Notes has stopped. Start it again to continue."); }
+  } catch { throw new Error("Spot Notes has stopped. Start it again to continue."); }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Something went wrong.");
   return data;
@@ -108,7 +108,7 @@ async function show(uri) {
   $("artist").textContent = [song.artist, song.album].filter(Boolean).join(" · ");
   $("art").hidden = !song.artwork;
   if (song.artwork) $("art").src = song.artwork;
-  document.title = song.name + " – Song Notes";
+  document.title = song.name + " – Spot Notes";
   $("length").textContent = clock(song.duration_ms);
   $("timeline").setAttribute("aria-valuemax", song.duration_ms);
   $("player").hidden = false;

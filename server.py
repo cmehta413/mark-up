@@ -1,4 +1,4 @@
-"""Song Notes: a private page on this Mac. Run: python3 server.py"""
+"""Spot Notes: a private page on this Mac. Run: python3 server.py"""
 import json
 import os
 import pathlib
@@ -70,7 +70,7 @@ class Handler(BaseHTTPRequestHandler):
             pass
         except Exception:
             traceback.print_exc()
-            self.reply({"error": "Something went wrong in Song Notes."}, 500)
+            self.reply({"error": "Something went wrong in Spot Notes."}, 500)
 
     do_GET = do_POST = do_PUT = do_DELETE = handle_request
 
@@ -117,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(to_markdown(songs) if md else json.dumps(songs, indent=2, ensure_ascii=False),
                            kind="text/markdown" if md else "application/json",
                            headers=[("Content-Disposition",
-                                     f'attachment; filename="song-notes-{day}.{"md" if md else "json"}"')])
+                                     f'attachment; filename="spot-notes-{day}.{"md" if md else "json"}"')])
             case ("GET", "/api/library/status"):
                 self.reply(s.library.status())
             case ("POST", "/api/library/client"):
@@ -183,8 +183,8 @@ if __name__ == "__main__":
     try:
         server = make_server(HERE / "data")
     except OSError:
-        sys.exit(f"Port {PORT} is busy. Song Notes may already be open at {address}")
-    print(f"Song Notes is running at {address}\nPress Control-C to stop.")
+        sys.exit(f"Port {PORT} is busy. Spot Notes may already be open at {address}")
+    print(f"Spot Notes is running at {address}\nPress Control-C to stop.")
     if "--no-open" not in sys.argv:
         threading.Timer(0.4, webbrowser.open, [address]).start()
     try:
