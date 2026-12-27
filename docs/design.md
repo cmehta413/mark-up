@@ -21,7 +21,9 @@
 From the Claude Design canvas: paper, pencil, kraft and tape, with four pens for notes. Departures: album art replaces the
 sketch and, like the Spotify logo, stays straight and uncovered (Spotify's rules); song titles keep their own capitals;
 the note form is docked at the bottom because real songs are long; the dark version is derived.
-Fonts: Patrick Hand and Special Elite if installed, otherwise the Mac's own Bradley Hand and American Typewriter.
+Fonts, one per job: Bradley Hand for headings, Chalkboard SE for what you write, American Typewriter for lyrics (Special Elite
+if installed), and the system font for controls, times and hints. Nine fonts were compared on the note cards; Bradley Hand was the
+hardest to read small. The lyric sheet is ruled, with a red margin line.
 
 ## Builder's calls
 - Python standard library only, SQLite, plain JS. Server on `127.0.0.1:8765` only.

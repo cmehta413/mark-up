@@ -4,7 +4,7 @@
 .lib-view a:not(.lib-button) { color: var(--accent); }
 .lib-view :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.lib-muted, .lib-field label, .lib-artist, .lib-count { color: var(--muted); font-size: 0.875rem; }
+.lib-muted, .lib-field label, .lib-artist, .lib-count { color: var(--muted); font-size: 0.9375rem; }
 .lib-muted:empty { display: none; }
 
 .lib-field, .lib-form { display: flex; flex-direction: column; gap: 4px; }

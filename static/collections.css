@@ -4,7 +4,7 @@
 .col-view :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .col-view:focus { outline: none; }
 
-.col-muted, .col-count, .col-song, .col-field label, .col-film-time, .col-label { color: var(--muted); font-size: 0.875rem; }
+.col-muted, .col-count, .col-song, .col-field label, .col-film-time, .col-label { color: var(--muted); font-size: 0.9375rem; }
 .col-muted:empty, .col-problem:empty, .col-list:empty { display: none; }
 .col-title { margin: 0; font-size: 1.125rem; line-height: 1.3; }
 .col-row { display: flex; flex-wrap: wrap; gap: 8px; }
