@@ -1,4 +1,4 @@
-"""Spot Notes: a private page on this Mac. Run: python3 server.py"""
+"""Mark Up: a private page on this Mac. Run: python3 server.py"""
 import json
 import os
 import pathlib
@@ -12,15 +12,18 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import lyrics
+import rhymes
 from spotify_library import Library, LibraryError
 from spotify_local import Player, PlayerError
-from store import Store, to_markdown
+from store import Store, collection_to_markdown, to_markdown, width
 
 HERE = pathlib.Path(__file__).resolve().parent
 PORT = 8765
 FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
          "/style.css": ("style.css", "text/css"), "/library.js": ("library.js", "text/javascript"),
          "/library.css": ("library.css", "text/css"),
+         "/collections.js": ("collections.js", "text/javascript"),
+         "/collections.css": ("collections.css", "text/css"),
          "/spotify-black.svg": ("spotify-black.svg", "image/svg+xml"),
          "/spotify-white.svg": ("spotify-white.svg", "image/svg+xml")}
 MISSING_RETRY = 7 * 86400
@@ -72,13 +75,15 @@ class Handler(BaseHTTPRequestHandler):
             pass
         except Exception:
             traceback.print_exc()
-            self.reply({"error": "Something went wrong in Spot Notes."}, 500)
+            self.reply({"error": "Something went wrong in Mark Up."}, 500)
 
     do_GET = do_POST = do_PUT = do_DELETE = handle_request
 
     def route(self, method, path, query, data):
         s = self.server
         note = re.fullmatch(r"/api/notes/(\d+)", path)
+        coll = re.fullmatch(r"/api/collections/(\d+)(/pairings|/order|/export)?", path)
+        pair = re.fullmatch(r"/api/pairings/(\d+)", path)
         match (method, path):
             case ("GET", _) if path in FILES:
                 name, kind = FILES[path]
@@ -100,9 +105,46 @@ class Handler(BaseHTTPRequestHandler):
                 song = s.store.song(query.get("uri"))
                 if not song:
                     return self.reply({"error": "Unknown song"}, 404)
-                self.reply({"song": song, "notes": s.store.notes(song["uri"])})
+                self.reply({"song": song, "notes": s.store.notes(song["uri"]), **s.store.markup(song["uri"])})
             case ("GET", "/api/lyrics"):
                 self.reply(self.find_lyrics(query.get("uri"), "refresh" in query))
+            case ("PUT", "/api/song-note"):
+                s.store.save_song_note(data.get("uri"), data.get("body"))
+                self.reply({"ok": True})
+            case ("POST", "/api/marks"):
+                s.store.paint(data.get("uri"), data.get("style"), data.get("color"), data.get("ranges"))
+                self.reply(s.store.markup(data["uri"]))
+            case ("PUT", "/api/color-label"):
+                s.store.label_color(data.get("color"), data.get("label"))
+                self.reply({"ok": True})
+            case ("GET", "/api/rhymes"):
+                self.reply(self.find_rhymes(query.get("uri")))
+            case ("PUT", "/api/accent"):
+                if data.get("accent") not in rhymes.ACCENTS:
+                    raise ValueError("Unknown accent")
+                s.store.set_accent(data.get("uri"), data.get("scope"), data["accent"])
+                self.reply({"ok": True})
+            case ("PUT", "/api/correction"):
+                word = str(data.get("word") or "").strip().lower().replace("’", "'")
+                sounds = " ".join(str(data.get("sounds_like") or "").lower().replace("’", "'").split())
+                if not re.fullmatch(r"[^\W\d_](?:[^\W\d_]|['-])*", word):
+                    raise ValueError("Correct one word at a time")
+                if sounds and not rhymes.can_say(sounds):
+                    raise ValueError("Use ordinary words for how it sounds, like “more” or “ten sin”")
+                s.store.set_correction(data.get("uri"), data.get("scope"), word, sounds)
+                self.reply({"ok": True})
+            case ("GET", "/api/collections"):
+                self.reply(s.store.collections())
+            case ("POST", "/api/collections"):
+                self.reply(s.store.name_collection(data.get("name")), 201)
+            case (_, _) if coll:
+                self.collection(method, int(coll[1]), coll[2], data)
+            case ("PUT", _) if pair:
+                saved = s.store.save_pairing(data, pid=int(pair[1]))
+                self.reply(saved or {"error": "That pairing no longer exists"}, 200 if saved else 404)
+            case ("DELETE", _) if pair:
+                gone = s.store.delete_pairing(int(pair[1]))
+                self.reply({"ok": gone}, 200 if gone else 404)
             case ("POST", "/api/notes"):
                 self.reply(s.store.add_note(data), 201)
             case ("PUT", _) if note:
@@ -114,12 +156,12 @@ class Handler(BaseHTTPRequestHandler):
             case ("GET", "/api/search"):
                 self.reply(s.store.search(query.get("q", "")))
             case ("GET", "/api/export"):
-                songs, day = s.store.search(), time.strftime("%Y-%m-%d")
+                songs, day = s.store.everything(), time.strftime("%Y-%m-%d")
                 md = query.get("format") == "md"
                 self.reply(to_markdown(songs) if md else json.dumps(songs, indent=2, ensure_ascii=False),
                            kind="text/markdown" if md else "application/json",
                            headers=[("Content-Disposition",
-                                     f'attachment; filename="spot-notes-{day}.{"md" if md else "json"}"')])
+                                     f'attachment; filename="mark-up-{day}.{"md" if md else "json"}"')])
             case ("GET", "/api/library/status"):
                 self.reply(s.library.status())
             case ("POST", "/api/library/client"):
@@ -148,6 +190,41 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(page)
             case _:
                 self.reply({"error": "Not found"}, 404)
+
+    def collection(self, method, cid, part, data):
+        store = self.server.store
+        found = store.collection(cid)
+        if not found:
+            return self.reply({"error": "That collection no longer exists"}, 404)
+        match (method, part):
+            case ("GET", None):
+                self.reply(found)
+            case ("PUT", None):
+                self.reply(store.name_collection(data.get("name"), cid))
+            case ("DELETE", None):
+                self.reply({"ok": store.delete_collection(cid)})
+            case ("PUT", "/order"):
+                store.order_collection(cid, data.get("ids"))
+                self.reply({"ok": True})
+            case ("POST", "/pairings"):
+                self.reply(store.save_pairing(data, cid=cid), 201)
+            case ("GET", "/export"):
+                name = re.sub(r"[^A-Za-z0-9]+", "-", found["name"]).strip("-").lower() or "collection"
+                self.reply(collection_to_markdown(found), kind="text/markdown",
+                           headers=[("Content-Disposition", f'attachment; filename="{name}.md"')])
+            case _:
+                self.reply({"error": "Not found"}, 404)
+
+    def find_rhymes(self, uri):
+        store = self.server.store
+        settings = store.rhyme_settings(uri)
+        saved = store.lyrics(uri)
+        lines = [l["text"] for l in lyrics.to_lines(saved["synced"], saved["plain"])[1]] if saved else []
+        found = rhymes.analyse(lines, settings["accent"], settings["corrections"])
+        for span in found["spans"]:  # the page counts characters the way browsers do
+            text = lines[span["line"]]
+            span["start"], span["end"] = width(text[:span["start"]]), width(text[:span["end"]])
+        return {**found, "accent": settings["accent"], "accents": rhymes.ACCENTS, "corrections": settings["listed"]}
 
     def find_lyrics(self, uri, refresh):
         store = self.server.store
@@ -185,8 +262,8 @@ if __name__ == "__main__":
     try:
         server = make_server(HERE / "data")
     except OSError:
-        sys.exit(f"Port {PORT} is busy. Spot Notes may already be open at {address}")
-    print(f"Spot Notes is running at {address}\nPress Control-C to stop.")
+        sys.exit(f"Port {PORT} is busy. Mark Up may already be open at {address}")
+    print(f"Mark Up is running at {address}\nPress Control-C to stop.")
     if "--no-open" not in sys.argv:
         threading.Timer(0.4, webbrowser.open, [address]).start()
     try:

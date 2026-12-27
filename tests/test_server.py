@@ -46,6 +46,32 @@ class Api(unittest.TestCase):
         self.assertEqual(json.loads(self.call("GET", path)[1])["lines"], [{"ms": 1000, "text": "hi"}])
         self.call("GET", path); self.assertEqual(self.fetches, 2)
 
+    def test_markup_rhymes_and_collections(self):
+        self.down = False; uri = TRACK["uri"]; self.call("GET", "/api/now")
+        self.assertEqual(json.loads(self.call("GET", "/api/rhymes?uri=" + uri)[1])["spans"], [])  # no lyrics yet
+        self.call("GET", "/api/lyrics?uri=" + uri)
+        r = {"line_index": 0, "line_text": "hi", "start": 0, "end": 2}
+        got = json.loads(self.call("POST", "/api/marks", dict(uri=uri, style="highlight", color=2, ranges=[r]))[1])
+        self.assertEqual(got["marks"][0]["color"], 2)
+        self.assertEqual(self.call("PUT", "/api/song-note", dict(uri=uri, body="whole"))[0], 200)
+        self.assertEqual(json.loads(self.call("GET", "/api/song?uri=" + uri)[1])["song_note"], "whole")
+        self.assertEqual(self.call("PUT", "/api/accent", dict(uri=uri, scope="artist", accent="southern"))[0], 200)
+        self.assertEqual(self.call("PUT", "/api/accent", dict(uri=uri, scope="artist", accent="x"))[0], 400)
+        self.assertEqual(self.call("PUT", "/api/correction", dict(uri=uri, scope="song", word="Hi", sounds_like="hay"))[0], 200)
+        for bad in (dict(word="two words"), dict(sounds_like="zzxqk"), dict(scope="x")):
+            self.assertEqual(self.call("PUT", "/api/correction", dict(dict(uri=uri, scope="song", word="hi", sounds_like="hay"), **bad))[0], 400, bad)
+        got = json.loads(self.call("GET", "/api/rhymes?uri=" + uri)[1])
+        self.assertEqual((got["accent"], got["corrections"][0]["word"]), ("southern", "hi"))
+        cid = json.loads(self.call("POST", "/api/collections", {"name": "../Édits: 1\n"})[1])["id"]
+        status, body = self.call("POST", f"/api/collections/{cid}/pairings", dict(uri=uri, start_ms=1, end_ms=9, line_text="hi", film="Heat"))
+        self.assertEqual(status, 201); pid = json.loads(body)["id"]
+        self.assertEqual(self.call("PUT", f"/api/collections/{cid}/order", {"ids": [pid]})[0], 200)
+        self.assertIn(b"Heat", self.call("GET", f"/api/collections/{cid}/export")[1])
+        self.assertEqual(self.call("PUT", f"/api/pairings/{pid}", {"idea": "z"})[0], 200)
+        self.assertEqual(self.call("DELETE", f"/api/pairings/{pid}", {})[0], 200)
+        self.assertEqual(self.call("DELETE", f"/api/collections/{cid}", {})[0], 200)
+        self.assertEqual(self.call("GET", f"/api/collections/{cid}")[0], 404)
+
     def test_blocks_other_sites(self):
         self.assertEqual(self.call("GET", "/api/search", Host="evil.com")[0], 403)
         self.assertEqual(self.call("POST", "/api/player", {"action": "toggle"}, Origin="http://evil.com")[0], 403)

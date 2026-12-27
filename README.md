@@ -1,4 +1,4 @@
-# Spot Notes
+# Mark Up
 
 A private page on your Mac for annotating whatever Spotify is playing: single lyric lines, moments, stretches of sound, and labelled sections.
 
@@ -14,11 +14,14 @@ Or double-click `start.command`. It opens http://127.0.0.1:8765. The first time,
 
 ## Use it
 
-- Click a lyric line to write a note on it.
-- **Note this moment** (`N`) annotates the sound right now.
-- **Mark start** / **Mark end** (`[` and `]`), or dragging across the timeline, annotates a stretch. Tick **Section label** for verse, chorus and so on.
+- **Write on a line:** click it.
+- **Highlight, underline or pair with a scene:** select words with the mouse, or focus a line and press `M`. **Color meanings** names each color.
+- **Annotate the sound:** **Note this moment** (`N`), or **Mark start** and **Mark end** (`[` and `]`), or drag across the timeline. Tick **Section label** for verse, chorus and so on.
+- **Song note:** the box above the lyrics saves as you type.
+- **Collections:** ordered lists that pair a lyric or stretch of song with a film scene, for planning edits. Film scenes are described or linked, never played here.
+- **Show rhymes:** off until you switch it on. It is tuned for rap. If a word is said differently, correct how it sounds for the song, the artist or everywhere, or pick an accent. Select words to change or remove a rhyme color.
 - Click any time to jump Spotify there. `Space` plays and pauses.
-- **All notes** searches every note and exports to Markdown or JSON.
+- **All notes** searches every note and exports notes and markup to Markdown or JSON.
 
 ## Optional: your library
 
@@ -28,7 +31,9 @@ Liked songs and playlists need a free developer app in your own Spotify account,
 
 - It follows the Spotify app on this Mac, not your phone.
 - Lyrics come from [LRCLIB](https://lrclib.net), which receives each song's title, artist, album and length. Some songs won't have any.
-- Notes and sign-in details stay in `data/`, which git ignores. Back up `data/notes.db` to keep your notes safe.
+- Notes and sign-in details stay in `data/`, which git ignores. Back up `data/notes.db` to keep them safe.
+- `data/` also holds cached lyrics and your Spotify sign-in. Never share or commit it.
+- Rhymes use the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), included under its [licence](dictionary/LICENSE).
 
 ## Tests
 

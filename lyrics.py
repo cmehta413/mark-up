@@ -43,7 +43,7 @@ def to_lines(synced, plain):
 
 def _get(path, **params):
     url = BASE + path + "?" + urllib.parse.urlencode(params)
-    request = urllib.request.Request(url, headers={"User-Agent": "local-spot-notes/1.0"})
+    request = urllib.request.Request(url, headers={"User-Agent": "local-mark-up/1.0"})
     try:
         with urllib.request.urlopen(request, timeout=12) as response:
             return json.load(response)

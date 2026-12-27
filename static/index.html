@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spot Notes</title>
+<title>Mark Up</title>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/library.css">
+<link rel="stylesheet" href="/collections.css">
 </head>
 <body>
 <header class="top">
   <img id="art" class="art" alt="" hidden>
   <div class="title">
-    <h1 id="name">Spot Notes</h1>
+    <h1 id="name">Mark Up</h1>
     <p id="artist"></p>
     <div id="credit" class="credit" hidden>
       <picture>
@@ -23,6 +24,7 @@
   </div>
   <nav>
     <button id="open-notes" aria-expanded="false" aria-controls="notes-panel">All notes</button>
+    <button id="open-collections" aria-expanded="false" aria-controls="collections-panel">Collections</button>
     <button id="open-library" aria-expanded="false" aria-controls="library-panel">Library</button>
   </nav>
 </header>
@@ -49,10 +51,37 @@
 </section>
 
 <main>
+  <section id="song-tools" class="song-tools" hidden>
+    <label for="song-note">Song note</label>
+    <textarea id="song-note" rows="2" placeholder="Anything about the whole song"></textarea>
+    <p id="song-note-state" class="hint" role="status"></p>
+    <div class="view">
+      <label><input type="checkbox" id="rhymes-on"> Show rhymes</label>
+      <button id="open-key" aria-expanded="false" aria-controls="key">Color meanings</button>
+    </div>
+    <div id="key" class="key" hidden></div>
+    <div id="rhyme-tools" class="rhyme-tools" hidden>
+      <label>Accent <select id="accent"></select></label>
+      <label>for <select id="accent-scope"><option value="artist">this artist</option><option value="song">this song</option><option value="all">every song</option></select></label>
+      <p id="rhyme-state" class="hint" role="status"></p>
+      <details>
+        <summary>Correct how a word sounds</summary>
+        <form id="correction">
+          <label>Word <input id="word" autocomplete="off"></label>
+          <label>sounds like <input id="sounds" autocomplete="off" placeholder="more"></label>
+          <label>for <select id="word-scope"><option value="artist">this artist</option><option value="song">this song</option><option value="all">every song</option></select></label>
+          <button type="submit">Save</button>
+        </form>
+        <ul id="corrections" class="corrections"></ul>
+      </details>
+    </div>
+  </section>
   <p id="message" class="message" role="status">Connecting to Spotify…</p>
   <button id="retry" hidden>Look for lyrics again</button>
   <ol id="sheet" class="sheet"></ol>
 </main>
+
+<div id="toolbar" class="toolbar" role="toolbar" aria-label="Mark the selected lyrics" hidden></div>
 
 <form id="composer" class="composer" aria-label="Write a note" hidden>
   <div class="composer-in">
@@ -69,6 +98,7 @@
     <p id="problem" class="problem" role="alert"></p>
     <div class="actions">
       <button type="submit" class="primary">Save note</button>
+      <button type="button" id="pair">Pair with a scene</button>
       <button type="button" id="cancel">Cancel</button>
       <button type="button" id="delete" class="danger" hidden>Delete</button>
     </div>
@@ -81,6 +111,10 @@
   <input id="search" type="search" placeholder="Search notes, lyrics, songs, artists">
   <div id="results"></div>
   <p class="export">Export: <a href="/api/export?format=md">Markdown</a> <a href="/api/export?format=json">JSON</a></p>
+</aside>
+<aside id="collections-panel" class="side" aria-label="Collections" hidden>
+  <div class="side-head"><h2>Collections</h2><button class="close">Close</button></div>
+  <div id="collections"></div>
 </aside>
 <aside id="library-panel" class="side" aria-label="Library" hidden>
   <div class="side-head"><h2>Library</h2><button class="close">Close</button></div>

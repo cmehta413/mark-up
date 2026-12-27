@@ -1,4 +1,5 @@
 import { initLibrary } from "/library.js";
+import { initCollections } from "/collections.js";
 
 const $ = id => document.getElementById(id);
 const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
@@ -11,6 +12,7 @@ const el = (tag, cls, text) => {
 
 let now = { state: "connecting" }, nowAt = 0, epoch = 0, pending = 0; // latest reading from Spotify
 let song = null, notes = [], lyrics = null, lyricsProblem = ""; // what is on the page
+let marks = [], labels = {}, rhymes = null, rhymeProblem = ""; // markup on the lyrics
 let wanted = null, follow = true; // wanted: uri being shown or loaded
 let draft = null, markStart = null, rows = [], userScrolled = 0;
 
@@ -19,7 +21,7 @@ async function api(path, method = "GET", body) {
   try {
     response = await fetch(path, method === "GET" ? {} :
       { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
-  } catch { throw new Error("Spot Notes has stopped. Start it again to continue."); }
+  } catch { throw new Error("Mark Up has stopped. Start it again to continue."); }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Something went wrong.");
   return data;
@@ -44,7 +46,8 @@ async function poll() {
   } catch (e) {
     if (started === epoch && !pending) now = { state: "problem", error: e.message };
   }
-  if (follow && !draft && now.track && now.track.uri !== wanted) await show(now.track.uri);
+  if (isLive()) follow = true; // a song opened by hand is followed again once it plays
+  if (follow && !draft && !busyReading() && now.track && now.track.uri !== wanted) await show(now.track.uri);
   status();
   setTimeout(poll, document.hidden ? 3000 : 1000);
 }
@@ -98,12 +101,14 @@ async function show(uri) {
   try {
     const got = await api("/api/song?uri=" + encodeURIComponent(uri));
     if (wanted !== uri) return;
-    ({ song, notes } = got);
+    ({ song, notes, marks, color_labels: labels } = got);
+    fillSongNote(got.song_note);
   } catch (e) {
     if (wanted === uri) { wanted = null; $("message").textContent = e.message; }
     return;
   }
-  lyrics = null; lyricsProblem = ""; markStart = null; userScrolled = 0;
+  lyrics = rhymes = null; lyricsProblem = rhymeProblem = ""; markStart = null; userScrolled = 0;
+  hideToolbar();
   $("mark").textContent = "Mark start";
   $("name").textContent = song.name;
   $("artist").textContent = [song.artist, song.album].filter(Boolean).join(" · ");
@@ -113,10 +118,11 @@ async function show(uri) {
   $("back15").hidden = $("ahead15").hidden = !podcast;
   $("art").hidden = !song.artwork;
   if (song.artwork) $("art").src = song.artwork;
-  document.title = song.name + " – Spot Notes";
+  document.title = song.name + " – Mark Up";
   $("length").textContent = clock(song.duration_ms);
   $("timeline").setAttribute("aria-valuemax", song.duration_ms);
-  $("player").hidden = false;
+  $("player").hidden = $("song-tools").hidden = false;
+  drawKey(); drawRhymeTools();
   window.scrollTo(0, 0);
   render(); status();
   loadLyrics(uri);
@@ -129,6 +135,7 @@ async function loadLyrics(uri, refresh = "") {
   if (song?.uri !== uri) return;
   lyrics = got; lyricsProblem = problem;
   render(); status();
+  loadRhymes();
 }
 
 const place = ms => 100 * Math.min(1, ms / (song.duration_ms || 1)) + "%";
@@ -148,23 +155,63 @@ function noteButton(note, text = note.body) {
   return b;
 }
 
+// Where something was written; if the lyrics were replaced since, the nearest identical line.
+function findLine(item, lines) {
+  if (lines[item.line_index]?.text === item.line_text) return item.line_index;
+  return lines.map((l, k) => k).filter(k => lines[k].text === item.line_text)
+    .sort((a, b) => Math.abs(a - item.line_index) - Math.abs(b - item.line_index))[0] ?? -1;
+}
+
+// Splits a line into pieces wherever a highlight, underline or rhyme begins or ends.
+function paintLine(text, i, lines) {
+  const here = marks.filter(m => findLine(m, lines) === i);
+  const auto = rhymes ? rhymes.spans.filter(s => s.line === i) : [];
+  const cuts = [...new Set([0, text.length, ...[...here, ...auto].flatMap(m => [m.start, m.end])])].sort((a, b) => a - b);
+  const pieces = [];
+  for (let k = 0; k + 1 < cuts.length; k++) {
+    const [a, b] = [cuts[k], cuts[k + 1]], over = m => m.start <= a && m.end >= b, cls = [], says = [];
+    for (const m of here.filter(m => over(m) && m.style !== "rhyme")) {
+      cls.push(m.style === "highlight" ? "hl" + m.color : "ul ul" + m.color);
+      if (labels[m.color]) says.push(labels[m.color]);
+    }
+    if (rhymes) {
+      const own = here.find(m => m.style === "rhyme" && over(m)), found = auto.find(over);
+      if (own) { if (own.color) cls.push("rh rh" + own.color); }
+      else if (found) {
+        cls.push("rh rh" + (found.group % 8 + 1) + (found.sure ? "" : " maybe"));
+        if (!found.sure) says.push("Possible rhyme in another accent");
+      }
+    }
+    if (!cls.length) { pieces.push(text.slice(a, b)); continue; }
+    const s = el("span", cls.join(" "), text.slice(a, b));
+    if (says.length) s.title = [...new Set(says)].join(", ");
+    pieces.push(s);
+  }
+  return pieces;
+}
+
 function render() {
   const lines = lyrics?.lines || [], items = [], byLine = new Map(), loose = [];
   for (const n of notes.filter(n => n.kind === "lyric")) {
-    let i = lines[n.line_index]?.text === n.line_text ? n.line_index : -1;
-    if (i < 0) { // lyrics were replaced: use the nearest identical line
-      const same = lines.map((l, k) => k).filter(k => lines[k].text === n.line_text);
-      i = same.sort((a, b) => Math.abs(a - n.line_index) - Math.abs(b - n.line_index))[0] ?? -1;
-    }
+    const i = findLine(n, lines);
     if (i < 0) loose.push(n);
     else byLine.set(i, [...(byLine.get(i) || []), n]);
   }
   lines.forEach((line, i) => {
     if (!line.text) return items.push({ ms: line.ms, end: line.ms, order: 2, node: el("li", "gap"), line: true });
     const own = byLine.get(i) || [], li = el("li", "row lyric" + (own.length ? " noted" : ""));
-    const b = el("button", "line", line.text);
-    b.title = "Annotate this line";
-    b.onclick = () => compose({ kind: "lyric", start_ms: line.ms, line_index: i, line_text: line.text });
+    const b = el("div", "line");
+    b.append(...paintLine(line.text, i, lines));
+    b.dataset.line = i;
+    b.tabIndex = 0;
+    b.setAttribute("role", "button");
+    b.title = "Click to write a note, or select words to mark them";
+    const write = () => compose({ kind: "lyric", start_ms: line.ms, line_index: i, line_text: line.text });
+    b.onclick = () => { if (getSelection().isCollapsed) write(); };
+    b.onkeydown = e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); write(); }
+      if (e.key === "m" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); getSelection().selectAllChildren(b); offerToolbar(true); }
+    };
     const margin = el("div", "margin");
     margin.append(...own.map(n => noteButton(n)));
     li.append(timeButton(line.ms), b, margin);
@@ -223,7 +270,7 @@ function frame() {
     current?.node.classList.remove("on");
     line?.node.classList.add("on");
     current = line;
-    if (line && !draft && now.state === "playing" && performance.now() > userScrolled) {
+    if (line && !draft && !busyReading() && now.state === "playing" && performance.now() > userScrolled) {
       const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       line.node.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
     }
@@ -234,6 +281,180 @@ function frame() {
 setInterval(frame, 100);
 for (const kind of ["wheel", "touchmove"]) // leave the page alone for a while after manual scrolling
   addEventListener(kind, () => userScrolled = performance.now() + 6000, { passive: true });
+
+// ---- marking lyrics ----
+const busyReading = () => !$("toolbar").hidden ||
+  document.activeElement?.matches("#song-tools :is(textarea, select, input:not([type=checkbox]))");
+let picked = null; // the selected stretches of lyrics
+
+function readSelection() {
+  const s = getSelection();
+  if (!s.rangeCount || s.isCollapsed) return null;
+  const range = s.getRangeAt(0), out = [];
+  for (const node of $("sheet").querySelectorAll(".line")) {
+    if (!range.intersectsNode(node)) continue;
+    const text = node.textContent, part = document.createRange();
+    part.selectNodeContents(node);
+    const offset = (container, at) => { const r = part.cloneRange(); r.setEnd(container, at); return r.toString().length; };
+    let start = node.contains(range.startContainer) ? offset(range.startContainer, range.startOffset) : 0;
+    let end = node.contains(range.endContainer) ? offset(range.endContainer, range.endOffset) : text.length;
+    while (start < end && /\s/.test(text[start])) start++;
+    while (end > start && /\s/.test(text[end - 1])) end--;
+    if (start < end) out.push({ line_index: +node.dataset.line, line_text: text, start, end });
+  }
+  return out.length ? { ranges: out, box: range.getBoundingClientRect() } : null;
+}
+
+function hideToolbar() { $("toolbar").hidden = true; picked = null; }
+
+function offerToolbar(focus) {
+  const found = readSelection();
+  if (!found || draft) return hideToolbar();
+  picked = { uri: song.uri, ranges: found.ranges };
+  const group = (name, style, colors, cls) => {
+    const row = el("div");
+    row.append(el("span", "kind", name));
+    for (const c of colors) {
+      const b = el("button", "swatch " + cls(c), style === "rhyme" ? "a" : "");
+      b.setAttribute("aria-label", `${name} color ${c}` + (style !== "rhyme" && labels[c] ? `, ${labels[c]}` : ""));
+      b.title = style !== "rhyme" && labels[c] || `${name} color ${c}`;
+      if (style !== "highlight") b.style.setProperty("--c", `var(--${style === "rhyme" ? "rh" : "ul"}${c})`);
+      b.onclick = () => paint(style, c);
+      row.append(b);
+    }
+    const add = (text, color) => { const b = el("button", "", text); b.onclick = () => paint(style, color); row.append(b); };
+    if (style === "rhyme") { add("Not a rhyme", 0); add("Reset", null); } else add("Clear", null);
+    return row;
+  };
+  const five = [1, 2, 3, 4, 5], last = el("div"), pair = el("button", "", "Pair with a scene");
+  pair.onclick = () => { const m = momentFrom(picked.ranges); hideToolbar(); getSelection().removeAllRanges(); pairWithScene(m); };
+  last.append(pair);
+  $("toolbar").replaceChildren(group("Highlight", "highlight", five, c => "hl" + c), group("Underline", "underline", five, () => "ulsw"),
+    ...(rhymes ? [group("Rhyme", "rhyme", [1, 2, 3, 4, 5, 6, 7, 8], () => "rhsw")] : []), last);
+  $("toolbar").hidden = false;
+  const bar = $("toolbar").getBoundingClientRect(), above = found.box.top - bar.height - 8;
+  const top = above > $("player").getBoundingClientRect().bottom ? above : Math.min(found.box.bottom + 8, innerHeight - bar.height - 8);
+  $("toolbar").style.top = top + scrollY + "px";
+  $("toolbar").style.left = Math.max(8, Math.min(found.box.left, document.documentElement.clientWidth - bar.width - 8)) + "px";
+  if (focus) $("toolbar").querySelector("button").focus();
+}
+
+async function paint(style, color) {
+  const { uri, ranges } = picked;
+  hideToolbar();
+  getSelection().removeAllRanges();
+  try {
+    const got = await api("/api/marks", "POST", { uri, style, color, ranges });
+    if (song.uri === uri) { marks = got.marks; render(); }
+  } catch (e) { alert(e.message); }
+}
+document.addEventListener("pointerup", e => { if (!$("toolbar").contains(e.target)) setTimeout(offerToolbar); });
+document.addEventListener("keyup", e => { if (e.shiftKey || e.key === "Shift") offerToolbar(); });
+
+function momentFrom(ranges) {
+  const lines = lyrics.lines, first = lines[ranges[0].line_index], last = ranges.at(-1).line_index;
+  const start_ms = first.ms, next = lines.slice(last + 1).find(l => l.ms != null && l.ms > start_ms);
+  return { start_ms, end_ms: start_ms == null ? null : next ? next.ms : song.duration_ms > start_ms ? song.duration_ms : null,
+    line_text: ranges.map(r => r.line_text.slice(r.start, r.end)).join("\n") };
+}
+function pairWithScene(moment) {
+  if ($("collections-panel").hidden) openPanel("open-collections", false);
+  collections.add({ uri: song.uri, name: song.name, artist: song.artist, ...moment });
+}
+
+function drawKey() {
+  $("key").replaceChildren(...[1, 2, 3, 4, 5].map(c => {
+    const label = el("label"), sw = el("span", "swatch hl" + c), input = el("input");
+    input.value = labels[c] || "";
+    input.placeholder = "Meaning";
+    input.maxLength = 60;
+    input.setAttribute("aria-label", `Meaning of color ${c}`);
+    input.onchange = async () => {
+      try { await api("/api/color-label", "PUT", { color: c, label: input.value }); labels[c] = input.value.trim(); render(); }
+      catch (e) { alert(e.message); }
+    };
+    label.append(sw, input);
+    return label;
+  }));
+}
+$("open-key").onclick = () => {
+  $("key").hidden = !$("key").hidden;
+  $("open-key").setAttribute("aria-expanded", !$("key").hidden);
+};
+
+// ---- the note about the whole song ----
+let songNoteTimer, songNoteSaved = "", songNoteFor = null;
+function fillSongNote(text) {
+  saveSongNote(); // anything still unsaved belongs to the previous song
+  songNoteFor = song.uri; songNoteSaved = text;
+  $("song-note").value = text;
+  $("song-note-state").textContent = "";
+}
+async function saveSongNote() {
+  clearTimeout(songNoteTimer);
+  const uri = songNoteFor, body = $("song-note").value;
+  if (!uri || body === songNoteSaved) return;
+  songNoteSaved = body;
+  try {
+    await api("/api/song-note", "PUT", { uri, body });
+    if (songNoteFor === uri) $("song-note-state").textContent = "Saved";
+  } catch (e) {
+    if (songNoteFor === uri) { songNoteSaved = null; $("song-note-state").textContent = "Not saved. " + e.message; }
+    else alert("Your song note wasn't saved. " + e.message + "\n\n" + body);
+  }
+}
+$("song-note").oninput = () => { $("song-note-state").textContent = ""; clearTimeout(songNoteTimer); songNoteTimer = setTimeout(saveSongNote, 700); };
+$("song-note").onblur = saveSongNote;
+
+// ---- rhymes: off until switched on ----
+let showRhymes = localStorage.getItem("rhymes") === "on";
+$("rhymes-on").checked = showRhymes;
+$("rhymes-on").onchange = () => {
+  showRhymes = $("rhymes-on").checked;
+  localStorage.setItem("rhymes", showRhymes ? "on" : "off");
+  if (showRhymes) loadRhymes(); else { rhymes = null; rhymeProblem = ""; render(); drawRhymeTools(); }
+};
+async function loadRhymes() {
+  if (!showRhymes || !lyrics || !song) return drawRhymeTools();
+  const uri = song.uri;
+  let got = null, problem = "";
+  try { got = await api("/api/rhymes?uri=" + encodeURIComponent(uri)); } catch (e) { problem = e.message; }
+  if (song.uri !== uri || !showRhymes) return;
+  rhymes = got; rhymeProblem = problem;
+  render(); drawRhymeTools();
+}
+function drawRhymeTools() {
+  $("rhyme-tools").hidden = !showRhymes;
+  if (!rhymes) { $("rhyme-state").textContent = rhymeProblem || (lyrics ? "" : "Waiting for lyrics…"); return; }
+  $("accent").replaceChildren(...Object.entries(rhymes.accents).map(([id, name]) => { const o = el("option", "", name); o.value = id; return o; }));
+  $("accent").value = rhymes.accent;
+  const list = words => words.slice(0, 12).join(", ") + (words.length > 12 ? ` and ${words.length - 12} more` : "");
+  $("rhyme-state").textContent = !lyrics.lines.length ? "There are no lyrics to check." : [
+    rhymes.guessed.length && `Pronunciation guessed: ${list(rhymes.guessed)}.`,
+    rhymes.unknown.length && `Not checked: ${list(rhymes.unknown)}.`,
+    "Italic words may rhyme in another accent."].filter(Boolean).join(" ");
+  const who = { song: "this song", artist: "this artist", all: "every song" };
+  $("corrections").replaceChildren(...rhymes.corrections.map(c => {
+    const li = el("li"), b = el("button", "", "Remove");
+    b.onclick = () => correct(c.scope, c.word, "");
+    li.append(el("span", "", `${c.word} sounds like ${c.sounds_like}, for ${who[c.scope]}`), b);
+    return li;
+  }));
+}
+async function correct(scope, word, sounds_like) {
+  try { await api("/api/correction", "PUT", { uri: song.uri, scope, word, sounds_like }); await loadRhymes(); return true; }
+  catch (e) { $("rhyme-state").textContent = e.message; }
+}
+$("correction").onsubmit = async e => {
+  e.preventDefault();
+  if (!$("sounds").value.trim()) { $("rhyme-state").textContent = "Say what it sounds like."; return; }
+  if (await correct($("word-scope").value, $("word").value, $("sounds").value)) { $("word").value = $("sounds").value = ""; $("word").focus(); }
+};
+$("accent").onchange = async () => {
+  try { await api("/api/accent", "PUT", { uri: song.uri, scope: $("accent-scope").value, accent: $("accent").value }); }
+  catch (e) { alert(e.message); }
+  loadRhymes();
+};
 
 // ---- writing notes ----
 function parseClock(text) {
@@ -248,6 +469,7 @@ const unsaved = () => draft && $("body").value.trim() !== (draft.body || "").tri
 
 function compose(next) {
   if (unsaved() && !confirm("Discard the note you are writing?")) return;
+  hideToolbar();
   draft = { uri: song.uri, ...next };
   const lyric = draft.kind === "lyric";
   $("about").textContent = lyric ? `On “${draft.line_text}”` :
@@ -307,6 +529,17 @@ $("delete").onclick = async () => {
   const { id, uri } = draft;
   try { await api("/api/notes/" + id, "DELETE"); closeComposer(); await reloadNotes(uri); }
   catch (e) { $("problem").textContent = e.message; }
+};
+$("pair").onclick = () => {
+  let moment;
+  try {
+    moment = draft.kind === "lyric"
+      ? momentFrom([{ line_index: findLine(draft, lyrics?.lines || []), line_text: draft.line_text, start: 0, end: draft.line_text.length }])
+      : { start_ms: draft.id ? draft.start_ms : parseClock($("from").value), end_ms: draft.id ? draft.end_ms : parseClock($("to").value), line_text: "" };
+  } catch (e) { $("problem").textContent = e.message; return; }
+  if (unsaved() && !confirm("Leave this note without saving it?")) return;
+  closeComposer();
+  pairWithScene(moment);
 };
 const setNow = id => () => {
   if (position() == null || draft?.uri !== song.uri) $("problem").textContent = "Play this song to use the current time.";
@@ -388,17 +621,28 @@ async function openSong(picked) {
   await show(picked.uri);
 }
 const library = initLibrary({ root: $("library"), openSong });
-const panels = { "open-notes": "notes-panel", "open-library": "library-panel" };
+const collections = initCollections({ root: $("collections"), playAt: async p => {
+  if (p.uri !== song?.uri) {
+    if (unsaved() && !confirm("Discard the note you are writing?")) return;
+    if (draft) closeComposer();
+    follow = false;
+    await show(p.uri);
+  }
+  if (song?.uri === p.uri) jump(p.start_ms ?? 0);
+} });
+const panels = { "open-notes": "notes-panel", "open-collections": "collections-panel", "open-library": "library-panel" };
 function closePanels() {
   for (const [b, p] of Object.entries(panels)) { $(p).hidden = true; $(b).setAttribute("aria-expanded", false); }
 }
-function openPanel(button) {
+function openPanel(button, load = true) {
   const opening = $(panels[button]).hidden;
   closePanels();
   if (!opening) return;
   $(panels[button]).hidden = false;
   $(button).setAttribute("aria-expanded", true);
-  if (button === "open-notes") { $("search").focus(); search(); } else library.show();
+  if (!load) return;
+  if (button === "open-notes") { $("search").focus(); search(); }
+  else (button === "open-library" ? library : collections).show();
 }
 for (const b of Object.keys(panels)) $(b).onclick = () => openPanel(b);
 for (const c of document.querySelectorAll(".close")) c.onclick = () => {
@@ -418,7 +662,9 @@ async function search() {
   $("results").replaceChildren(...found.map(s => {
     const hit = el("section", "hit"), title = el("button", "", [s.name, s.artist].filter(Boolean).join(" – "));
     title.onclick = () => openSong(s);
-    hit.append(title, ...s.notes.map(n => {
+    if (s.song_note) { const b = el("button", "note", s.song_note); b.onclick = () => openSong(s); hit.append(b); }
+    hit.prepend(title);
+    hit.append(...s.notes.map(n => {
       const b = el("button", "note");
       if (n.start_ms != null) b.append(el("span", "time", clock(n.start_ms) + " "));
       if (n.line_text) b.append(el("span", "quote", `“${n.line_text}” `));
@@ -433,15 +679,16 @@ $("search").oninput = () => { clearTimeout(typing); typing = setTimeout(search, 
 
 addEventListener("keydown", e => {
   if (e.key === "Escape") {
-    if (draft) $("cancel").click(); else closePanels();
+    if (!$("toolbar").hidden) { hideToolbar(); getSelection().removeAllRanges(); }
+    else if (draft) $("cancel").click(); else closePanels();
     return;
   }
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select")) return;
-  if (e.key === " " && !e.target.closest("button, a")) { e.preventDefault(); toggle(); }
+  if (e.key === " " && !e.target.closest("button, a, summary")) { e.preventDefault(); toggle(); }
   else if (e.key === "n") { e.preventDefault(); noteNow(); }
   else if (e.key === "[") mark("start");
   else if (e.key === "]") mark("end");
 });
-addEventListener("beforeunload", e => { if (unsaved()) e.preventDefault(); });
+addEventListener("beforeunload", e => { if (unsaved() || collections.hasDraft() || $("song-note").value !== (songNoteSaved ?? "")) e.preventDefault(); });
 if (location.hash.startsWith("#library")) openPanel("open-library");
 poll();
