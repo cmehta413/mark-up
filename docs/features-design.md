@@ -46,3 +46,12 @@ What this decides:
 - Mark guessed pronunciations, and let the user correct words and remove or add links by hand.
 
 These numbers count links; nobody has yet judged each one by ear. The build should be checked against a few verses the user has marked up.
+
+## Accents and genre
+Trial details are in [rap-reference.md](rap-reference.md).
+- Choosing rules by region gave no gain on unseen songs, so genre does not pick the rules automatically.
+- One default for every song: standard American pronunciation, "caught" and "cot" merged, and the slang list.
+- An accent menu (Southern, New York, St. Louis) per artist or song, for when the ear disagrees.
+- Corrections are remembered per artist, so results improve with use. Accent depends more on the performer than the genre.
+- Links that only work with a different accent are offered as "possible", not coloured as certain.
+- Revisit automatic choice once there are user-corrected verses to test against.
