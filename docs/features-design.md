@@ -22,12 +22,27 @@
 
 **Non-goals:** storing or playing film clips, exporting finished video, capturing Spotify's audio.
 
-## Evidence for approach 1 (trial on four songs)
-| Song | Words in the dictionary | Line endings with a nearby same-vowel rhyme | Exact rhymes only |
-|---|---|---|---|
-| Karma Police | 99% | 52% | 0% |
-| Lose Yourself | 99% | 74% | 24% |
-| Bad and Boujee | 94% | 28% | 0% |
-| Last Last | 78% | 26% | 13% |
+## Rap comes first
+Rhyme detection is designed for and tested on rap. Trial on ten songs, each compared with the same words shuffled, to show what chance alone produces:
 
-Match on vowel sounds, not exact rhymes. Slang and other languages need corrections. These figures count matches; nobody has judged whether each one is a real rhyme.
+| Song | Words known, before and after slang rules | Line endings linked (shuffled) | All stressed syllables linked (shuffled) | Matches of 3+ syllables (shuffled) |
+|---|---|---|---|---|
+| MF DOOM, Figaro | 95% to 98% | 83% (49%) | 68% (43%) | 22 (3) |
+| Eminem, Lose Yourself | 98% to 99% | 69% (41%) | 55% (44%) | 35 (8) |
+| Nas, N.Y. State of Mind | 95% to 98% | 84% (46%) | 47% (43%) | 8 (7) |
+| Biggie, Juicy | 96% to 99% | 51% (29%) | 37% (28%) | 4 (4) |
+| Kendrick Lamar, DNA. | 95% to 99% | 52% (37%) | 47% (36%) | 20 (8) |
+| Migos, Bad and Boujee | 91% to 97% | 55% (45%) | 41% (42%) | 30 (11) |
+| Future, Mask Off | 89% to 94% | 19% (30%) | 26% (29%) | 2 (2) |
+| Westside Gunn, DON PISTOLA | 94% to 97% | 72% (39%) | 46% (41%) | 12 (7) |
+| Outkast, Rosa Parks | 96% to 98% | 74% (44%) | 46% (44%) | 12 (12) |
+| Dave, Location | 96% to 97% | 49% (25%) | 29% (26%) | 5 (2) |
+
+What this decides:
+- Colour line endings and multi-syllable matches. Lone internal matches are close to chance, so show them only when the same sound repeats nearby.
+- Match vowels first, with loosely similar consonants. Join words, so a phrase can rhyme with a phrase.
+- Ship a rap slang list and rules for dropped g's, "-er" to "-a" and joined words.
+- Repetition is not rhyme. Hooks and ad-libs (Mask Off) will show few links.
+- Mark guessed pronunciations, and let the user correct words and remove or add links by hand.
+
+These numbers count links; nobody has yet judged each one by ear. The build should be checked against a few verses the user has marked up.
