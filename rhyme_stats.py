@@ -102,8 +102,9 @@ def stats(lines, beats, spans):
 
 
 def scheme(lines, beats, spans):
-    """End rhymes in standard notation, passage by passage: A, B, C… in order of appearance, x for a line whose ending
-    rhymes with no other ending in the passage. A passage ends where no end rhyme crosses: at a gap in the lyrics, or once
+    """Rhymes in standard notation, passage by passage: A, B, C… in order of appearance. `row` spells out every rhyme in a
+    line, so "skating … town … down … relating" is ABBA, and ends in x if the ending rhymes with nothing in the passage.
+    `letter` is the line's end rhyme alone, x if no other ending in the passage shares it. A passage ends where no end rhyme crosses: at a gap in the lyrics, or once
     it is eight lines long. Sixteen lines is the limit."""
     ending = {}
     for s in spans:
@@ -128,14 +129,18 @@ def scheme(lines, beats, spans):
     out = []
     for passage in passages:
         groups, letters = [ending.get(i) for i in passage], {}
+        inside = {i: sorted((s for s in spans if s["line"] == i), key=lambda s: s["start"]) for i in passage}
+        heard = [s["group"] for i in passage for s in inside[i]]
         found = []
         for i, g in zip(passage, groups):
-            again = sum(s["line"] == i and s["group"] == g for s in spans) - 1  # the same sound earlier in the line
+            row = [{"letter": _letter(letters.setdefault(s["group"], len(letters))), "group": s["group"]}
+                   for s in inside[i] if heard.count(s["group"]) > 1]
+            if g is None or heard.count(g) < 2:
+                row.append({"letter": "x", "group": None})
             paired = g is not None and groups.count(g) > 1
-            letter = _letter(letters.setdefault(g, len(letters))) if paired else "x"
-            found.append({"line": i, "letter": letter, "inside": again if paired else 0, "group": g if paired else None,
-                          "word": next((_whole_words(lines[i], s["start"], s["end"]) for s in spans
-                                        if s["line"] == i and s["group"] == g and s["end"] >= beats[i][1][1]), "") if paired else ""})
+            found.append({"line": i, "letter": _letter(letters[g]) if paired else "x", "row": row, "group": g if paired else None,
+                          "word": next((_whole_words(lines[i], s["start"], s["end"]) for s in inside[i]
+                                        if s["group"] == g and s["end"] >= beats[i][1][1]), "") if paired else ""})
         out.append(found)
     return out
 

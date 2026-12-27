@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import lyrics
 import rhyme_stats
 import devices
+import hometown
 import rhymes
 import sharing
 from spotify_library import Library, LibraryError
@@ -32,6 +33,7 @@ FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascrip
          "/fonts/shantell-sans.woff2": ("fonts/shantell-sans.woff2", "font/woff2"),
          "/fonts/shantell-sans-ext.woff2": ("fonts/shantell-sans-ext.woff2", "font/woff2")}
 MISSING_RETRY = 7 * 86400
+HOMETOWN_RETRY = 90 * 86400
 
 
 def as_browsers_count(spans, lines):
@@ -134,6 +136,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(self.find_rhymes(query.get("uri")))
             case ("GET", "/api/devices"):
                 self.reply(self.find_devices(query.get("uri")))
+            case ("GET", "/api/accent-hint"):
+                self.reply(self.accent_hint(query.get("uri")))
             case ("PUT", "/api/accent"):
                 if data.get("accent") not in rhymes.ACCENTS:
                     raise ValueError("Unknown accent")
@@ -239,6 +243,31 @@ class Handler(BaseHTTPRequestHandler):
         saved = self.server.store.lyrics(uri)
         return [l["text"] for l in lyrics.to_lines(saved["synced"], saved["plain"])[1]] if saved else []
 
+    def accent_hint(self, uri):
+        """Where the artist is from and what that accent would change here. Nothing once an accent has been chosen."""
+        store = self.server.store
+        song = store.song(uri)
+        if not song:
+            raise ValueError("Unknown song")
+        artist = (song["artist"] or "").strip()
+        if not artist or not uri.startswith("spotify:track:") or store.accent_chosen(uri):
+            return {}
+        home = store.hometown(artist)
+        if not home or time.time() - home["fetched_at"] > HOMETOWN_RETRY:
+            try:
+                store.save_hometown(artist, self.server.find_hometown(artist))
+            except hometown.Unreachable:
+                return {}
+            home = store.hometown(artist)
+        if not home["accent"]:
+            return {}
+        lines, words = self.lines_of(uri), store.rhyme_settings(uri)["corrections"]
+        ends = []
+        for accent in ("standard", home["accent"]):
+            heard = rhyme_stats.with_marks(lines, rhymes.analyse(lines, accent, words)["spans"], store.markup(uri)["marks"])
+            ends.append((rhyme_stats.stats(lines, rhymes.beats(lines, accent, words), heard) or {"endings": 0})["endings"])
+        return {"artist": artist, "place": home["place"], "accent": home["accent"], "name": rhymes.ACCENTS[home["accent"]], "more": ends[1] - ends[0]}
+
     def find_devices(self, uri):
         lines = self.lines_of(uri)
         return {"spans": as_browsers_count(devices.find(lines), lines), "kinds": devices.KINDS}
@@ -271,7 +300,7 @@ class Handler(BaseHTTPRequestHandler):
         return {"status": saved["status"], "timed": timed, "lines": lines}
 
 
-def make_server(data_dir, port=PORT, player=None, fetch_lyrics=lyrics.fetch):
+def make_server(data_dir, port=PORT, player=None, fetch_lyrics=lyrics.fetch, find_hometown=hometown.find):
     data_dir = pathlib.Path(data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
     os.chmod(data_dir, 0o700)
@@ -281,6 +310,7 @@ def make_server(data_dir, port=PORT, player=None, fetch_lyrics=lyrics.fetch):
     server.library = Library(data_dir / "spotify.json", f"http://127.0.0.1:{PORT}/callback")
     server.player = player or Player()
     server.fetch_lyrics = fetch_lyrics
+    server.find_hometown = find_hometown
     server.last_track = None
     return server
 

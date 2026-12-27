@@ -273,6 +273,9 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 .tip p + p { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
 .tip strong { margin-right: 8px; }
 .tip p > span:last-child { display: block; color: var(--muted); }
+.accent-hint { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border: 2px dashed var(--rule); border-radius: 6px; font-size: 15px; }
+.accent-hint p { flex-basis: 100%; margin: 0; }
+.accent-hint button { font-size: 15px; }
 .devices { display: grid; gap: 4px; margin-top: 10px; }
 .devices label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .devices .dv { font: 17px/1.6 var(--lyric); }
@@ -280,12 +283,12 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 /* The rhyme scheme around the line being heard. */
 .scheme { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; }
 .scheme-name { font-size: 14px; color: var(--muted); }
-.letters { display: flex; flex: 0 1 auto; min-width: 0; gap: 2px; }
-.letter { flex: 0 1 auto; min-width: 18px; height: 34px; padding: 0 8px; border: 2px solid transparent; background: none; font: 700 20px/1 var(--lyric); text-align: center; }
-.letter:not(.rh) { color: var(--muted); font-weight: 400; }
+.letters { display: flex; flex: 0 1 auto; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.letter { flex: none; min-width: 18px; height: 34px; padding: 0 8px; border: 2px solid transparent; background: none; font: 700 19px/1 var(--lyric); letter-spacing: 1px; text-align: center; white-space: nowrap; }
+.letter span:not(.rh) { color: var(--muted); font-weight: 400; }
 .letter.ahead { opacity: .45; }
 .letter.on { border-color: var(--accent); background: var(--now); }
-.scheme .hint { flex: 1 1 260px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.scheme .hint { flex: 1 1 280px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media (max-width: 700px) { .letter { padding: 0 4px; } .scheme .hint { flex-basis: 100%; } }
 @media (min-width: 861px) {
   .player:has(#scheme:not([hidden])) ~ main .margins { top: 198px; }

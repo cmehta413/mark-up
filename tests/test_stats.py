@@ -64,10 +64,10 @@ class SchemeTest(unittest.TestCase):
         self.assertEqual(self.letters([a, c, b, d]), ["ABAB"])
         self.assertEqual(self.letters([a, c, d, b]), ["ABBA"])
 
-    def test_same_sound_twice_in_a_line(self):
-        lines = ["he was sleeping, she was creeping", "we were leaping"]
+    def test_every_rhyme_in_a_line_is_spelled_out(self):
+        lines = ["shaking by the crown, looking down, waking", "we were baking", "a purple lamp"]
         spans = rhyme_stats.with_marks(lines, rhymes.analyse(lines)["spans"], ())
-        self.assertEqual([x["inside"] for x in rhyme_stats.scheme(lines, rhymes.beats(lines), spans)[0]], [1, 0])
+        self.assertEqual(["".join(r["letter"] for r in x["row"]) for x in rhyme_stats.scheme(lines, rhymes.beats(lines), spans)[0]], ["ABBA", "A", "x"])
 
     def test_unrhymed_lines_and_gaps(self):
         a, b, c, d = StatsTest.PAIRS

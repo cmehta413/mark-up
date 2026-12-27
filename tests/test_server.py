@@ -17,7 +17,7 @@ class Api(unittest.TestCase):
             self.fetches += 1
             if self.down: raise lyrics.LyricsError("down")
             return {"status": "found", "synced": "[00:01.00]hi", "plain": None}
-        self.srv = make_server(d.name, 0, FakePlayer(), fetch)
+        self.srv = make_server(d.name, 0, FakePlayer(), fetch, lambda artist: {"place": "Houston, Texas", "accent": "southern"})
         threading.Thread(target=self.srv.serve_forever, kwargs={"poll_interval": .01}, daemon=True).start()
         self.addCleanup(self.srv.server_close); self.addCleanup(self.srv.shutdown)
 
@@ -27,6 +27,16 @@ class Api(unittest.TestCase):
         c.request(method, path, None if data is None else json.dumps(data), {**h, **headers})
         r = c.getresponse(); body = r.read(); c.close()
         return r.status, body
+
+    def test_accent_is_suggested_until_one_is_chosen(self):
+        uri = json.loads(self.call("GET", "/api/now")[1])["track"]["uri"]
+        ask = lambda: json.loads(self.call("GET", "/api/accent-hint?uri=" + uri)[1])
+        got = ask()
+        self.assertEqual((got["place"], got["accent"]), ("Houston, Texas", "southern"))
+        self.srv.find_hometown = None  # asked once, then remembered
+        self.assertEqual(ask(), got)
+        self.assertEqual(self.call("PUT", "/api/accent", {"uri": uri, "scope": "artist", "accent": "standard"})[0], 200)
+        self.assertEqual(ask(), {})
 
     def test_note_flow(self):
         self.call("GET", "/api/now")

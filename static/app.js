@@ -113,6 +113,7 @@ async function show(uri) {
     if (wanted === uri) { wanted = null; $("message").textContent = e.message; }
     return;
   }
+  $("accent-hint").hidden = true; hinted = null;
   lyrics = rhymes = devices = traced = null; stats = undefined; heard = -1; lyricsProblem = rhymeProblem = ""; stopTaking(); userScrolled = 0;
   shownAt = 0; $("clock").textContent = "0:00";
   arrive();
@@ -640,24 +641,31 @@ $("sheet").addEventListener("pointerover", e => {
 for (const what of ["pointerleave", "pointerdown"]) $("sheet").addEventListener(what, e => { if (!e.target.closest?.(".tag")) { pointed = null; light([]); } });
 addEventListener("scroll", () => { if (!$("tip").hidden) { pointed = null; light([]); } }, { passive: true });
 
-// The end rhymes around the line being heard: A, B, C in order of appearance, x for a line that rhymes with none nearby.
+// The rhymes around the line being heard, one cell a line: A, B, C in order of appearance, x for an ending that rhymes with nothing near.
 function drawScheme(at) {
   const passages = lyrics?.timed && rhymes?.scheme || [], from = at ?? heard;
   $("scheme").hidden = !passages.length;
   if (!passages.length) return;
   const passage = passages.findLast(p => p[0].line <= from) || passages[0], k = passage.findIndex(p => p.line === at), here = passage[k];
   $("letters").replaceChildren(...passage.map((p, i) => {
-    const color = p.group == null ? "" : " rh rh" + (typeof p.group === "number" ? p.group % 8 + 1 : p.group.slice(3));
-    const b = el("button", "letter" + color + (i === k ? " on" : p.line > from ? " ahead" : ""), p.letter.repeat(1 + Math.min(p.inside, 2))), text = lyrics.lines[p.line].text;
+    const b = el("button", "letter" + (i === k ? " on" : p.line > from ? " ahead" : "")), text = lyrics.lines[p.line].text;
+    b.append(...p.row.map(r => {
+      const s = el("span", r.group == null ? "" : "rh rh" + (typeof r.group === "number" ? r.group % 8 + 1 : r.group.slice(3)), r.letter);
+      s.onpointerenter = () => trace(r.group);
+      return s;
+    }));
     b.title = text;
     b.setAttribute("aria-label", `${b.textContent}, line ${lineNumber(p.line)}: ${text}`);
     if (i === k) b.setAttribute("aria-current", "true");
     b.onclick = () => jump(lyrics.lines[p.line].ms);
-    b.onpointerenter = () => trace(p.group);
     b.onpointerleave = () => trace(null);
     return b;
   }));
-  $("scheme-says").textContent = !here ? "Lines with the same letter rhyme at the end." : here.group == null ? "x: no end rhyme found near this line."
+  const on = $("letters").children[Math.max(k, 0)]; // a busy passage is wider than the strip: keep this line in the middle
+  $("letters").scrollLeft = on.offsetLeft - $("letters").offsetLeft - ($("letters").clientWidth - on.offsetWidth) / 2;
+  const row = here?.row.map(r => r.letter).join("");
+  $("scheme-says").textContent = !here ? "Each box is one line. The same letter means the same rhyme." : here.group == null
+    ? row === "x" ? "x: no rhyme found near this line." : row.endsWith("x") ? "x: this line’s ending has no rhyme nearby." : "The ending rhymes inside the lines, not with another ending."
     : `${schemeName(passage.map(p => p.letter), k)}: ` + [here, ...passage.filter(p => p.letter === here.letter && p !== here)].map(p => p.word)
       .filter((w, i, all) => w && all.findIndex(x => x.toLowerCase() === w.toLowerCase()) === i).slice(0, 4).map(w => `“${w}”`).join(", ");
 }
@@ -694,6 +702,32 @@ async function loadRhymes() {
   if (!showRhymes) return;
   rhymes = got; rhymeProblem = problem;
   render(); drawRhymeTools();
+  suggestAccent(uri);
+}
+// Where the artist was born is a hint, never applied by itself. The lookup can be slow, so nothing waits for it.
+let hinted = null;
+async function suggestAccent(uri) {
+  if (hinted === uri || !rhymes) return;
+  hinted = uri;
+  $("accent-hint").hidden = true;
+  let hint = {};
+  try { hint = await api("/api/accent-hint?uri=" + encodeURIComponent(uri)); } catch { hinted = null; }
+  if (song?.uri !== uri || !hint.accent) return;
+  const name = hint.name.replace(/ \(.*/, ""), pick = async accent => {
+    try { await api("/api/accent", "PUT", { uri, scope: "artist", accent }); } catch (e) { return alert(e.message); }
+    $("accent-hint").hidden = true;
+    if (song.uri === uri) loadRhymes();
+  };
+  const said = el("p", "", `${hint.artist} ${hint.place}, says MusicBrainz. ` + (hint.more > 0
+    ? `The ${name} accent finds ${hint.more} more end rhyme${hint.more === 1 ? "" : "s"} in this song.`
+    : `The ${name} accent finds no more end rhymes in this song, so there is no need to switch.`));
+  $("accent-hint").replaceChildren(said);
+  if (hint.more > 0) {
+    const yes = el("button", "", `Use ${name} for this artist`), no = el("button", "", "Keep General American");
+    yes.onclick = () => pick(hint.accent); no.onclick = () => pick("standard");
+    $("accent-hint").append(yes, no);
+  }
+  $("accent-hint").hidden = false;
 }
 function drawRhymeTools() {
   drawScheme(current?.at);
@@ -729,6 +763,7 @@ $("correction").onsubmit = async e => {
   }
 };
 $("accent").onchange = $("accent-scope").onchange = async () => {
+  $("accent-hint").hidden = true;
   let saved = "";
   try { await api("/api/accent", "PUT", { uri: song.uri, scope: $("accent-scope").value, accent: $("accent").value }); saved = `Accent saved for ${$("accent-scope").selectedOptions[0].text}.`; }
   catch (e) { alert(e.message); }

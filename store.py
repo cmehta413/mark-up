@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS pairings(id INTEGER PRIMARY KEY AUTOINCREMENT,
   collection_id INTEGER NOT NULL REFERENCES collections(id) ON DELETE CASCADE, position INTEGER NOT NULL,
   uri TEXT NOT NULL REFERENCES songs(uri), start_ms INTEGER, end_ms INTEGER, line_text TEXT NOT NULL,
   film TEXT NOT NULL, scene TEXT NOT NULL, film_time TEXT NOT NULL, link TEXT NOT NULL, idea TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS hometowns(artist TEXT PRIMARY KEY, place TEXT, accent TEXT, fetched_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS accents(scope TEXT PRIMARY KEY, accent TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS corrections(scope TEXT NOT NULL, word TEXT NOT NULL, sounds_like TEXT NOT NULL,
   PRIMARY KEY(scope, word));
@@ -246,6 +247,20 @@ class Store:
                     words[c["word"]] = c["sounds_like"]
                     listed.append({"scope": name, **dict(c)})
         return {"accent": accent, "corrections": words, "listed": listed}
+
+    def accent_chosen(self, uri):
+        with self._db() as db:
+            return any(db.execute("SELECT 1 FROM accents WHERE scope=?", (key,)).fetchone() for key in self._scopes(uri).values())
+
+    def hometown(self, artist):
+        with self._db() as db:
+            row = db.execute("SELECT * FROM hometowns WHERE artist=?", (artist.strip().lower(),)).fetchone()
+        return dict(row) if row else None
+
+    def save_hometown(self, artist, found):
+        found = found or {"place": None, "accent": None}
+        with self._db() as db:
+            db.execute("INSERT OR REPLACE INTO hometowns VALUES(?,?,?,?)", (artist.strip().lower(), found["place"], found["accent"], time.time()))
 
     def set_accent(self, uri, scope, accent):
         key, narrower = self._scope(uri, scope), self._scopes(uri)

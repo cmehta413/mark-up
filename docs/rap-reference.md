@@ -131,6 +131,10 @@ Rhyme density has no single definition. Here it is rhyming syllables divided by 
 - **Similes are missed more than invented.** "Cold as ice" and "like they say" are skipped, because the wording alone does not tell a simile from other uses.
 - **Not attempted:** metaphor, punchlines, double meanings, irony and references. They depend on meaning, so they belong in your own notes.
 
+### Suggested accents
+
+The app can say where an artist was born (or a group formed) ([MusicBrainz](https://musicbrainz.org)) and which accent setting that points to: New York City, St. Louis and Memphis, or the rest of the South. Birthplace is a weak clue. MF DOOM was born in London and raised in New York. People move, features come from elsewhere, and rappers bend words on purpose. Finding more rhymes is not evidence of an accent either: over 45 songs the Southern setting added more end rhymes to West Coast songs (3.1 each) than to Southern ones (0.9). So the app shows both facts and leaves the choice to you.
+
 ### Scored against a researcher's answer key
 
 [MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow), by Nathaniel Condit-Schultz, marks the rhymes in 124 charting rap songs, 1979 to 2014, syllable by syllable. 59 songs were used to choose the rules below. The other 65 were kept sealed and scored once at the end; these are their results.
