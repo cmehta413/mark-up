@@ -150,8 +150,11 @@ class Internal(Base):
         self.assertValid(r, lines)
         self.assertLinked("she bought a new jacket", "you already packed it")
 
-    def test_lone_single_match_is_left_out(self):
-        self.assertEqual(run("a cat ran past the other hat today")["spans"], [])
+    def test_clear_pair_in_one_line(self):
+        self.assertEqual([x["start"] for x in run("a cat ran past the other hat today")["spans"]], [2, 25])
+
+    def test_open_vowels_need_more_than_a_pair(self):
+        self.assertEqual(run("a tree fell down behind the sea today")["spans"], [])
 
     def test_single_joins_end_group(self):
         lines = ["bright fields out in the night", "holding the light"]
@@ -340,7 +343,7 @@ class LooserEndings(Base):
         self.assertNotIn(2, last)
 
     def test_short_vowels_stay_strict(self):
-        self.assertEqual(self.ends("she put it on the bed", "he said it with a bell"), {})
+        self.assertEqual(self.ends("she put it on the bed", "we heard it from the bell"), {})
 
     def test_middle_consonants_may_differ(self):
         last = self.ends("he never told us nothin", "we knew that he was frontin")

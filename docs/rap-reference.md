@@ -105,20 +105,30 @@ The middle half of the same 45 songs, counted by `rhyme_stats.py`. The app shows
 
 | | Lower quarter | Middle | Upper quarter |
 |---|---|---|---|
-| Syllables that rhyme (rhyme density) | 12% | 17% | 21% |
-| Lines with an end rhyme | 49% | 62% | 70% |
-| Internal rhymes per line | 0.19 | 0.23 | 0.34 |
+| Syllables that rhyme (rhyme density) | 14% | 17% | 22% |
+| Lines with an end rhyme | 51% | 63% | 72% |
+| Internal rhymes per line | 0.21 | 0.29 | 0.42 |
 
 Rhyme density has no single definition. Here it is rhyming syllables divided by all syllables, as [RapPad](https://www.rappad.co/blueprints/faq) counts it. The [DopeLearning paper](https://arxiv.org/abs/1505.04771) uses the same words for the average length of the longest rhyme at each word, so the two cannot be compared.
 
-### Scored against a marked-up answer key
+### Scored against a researcher's answer key
 
-18 verses from 1979 to now, marked by an AI from the text before it saw the engine's output. It is one reading, not an expert's, and nothing was checked by ear. These figures predate the New York corrections, which do not affect them: the test used General American.
+[MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow), by Nathaniel Condit-Schultz, marks the rhymes in 124 charting rap songs, 1979 to 2014, syllable by syllable. 59 songs were used to choose the rules below. The other 65 were kept sealed and scored once at the end; these are their results.
 
-| | Colored words that really rhyme | Clear rhymes found |
+| 65 sealed songs | Colored rhymes that are right | Rhymes found |
 |---|---|---|
-| All | 89% (327 of 366) | 73% (335 of 458) |
-| Line endings | 98% (261 of 265) | 82% (256 of 311) |
-| Inside lines | 65% (66 of 101) | 54% (79 of 147) |
+| All | 88% (3,229 of 3,657) | 61% (3,265 of 5,314) |
+| Line endings | 96% | 75% |
+| Inside lines | 74% | 43% |
+| Multisyllabic | | 67% |
+| 1979 to 1986 (6 songs) | 84% | 74% |
+| 1987 to 1992 (11) | 94% | 74% |
+| 1993 to 1996 (11) | 85% | 59% |
+| 1997 to 2003 (18) | 90% | 57% |
+| 2004 to 2014 (19) | 88% | 54% |
 
-Most misses are a pair of single words inside one line, such as "walk" and "talk".
+- **How it was counted.** A colored rhyme is right if it shares MCFlow's rhyme letter with one of its partners within three lines. A rhyme is found if the engine links it to any of its partners that close. Rhymes MCFlow marks as doubtful are skipped. MCFlow has bars, not lyric lines, so lines were cut at the pause nearest each bar line.
+- **What improved.** Slant endings and pairs inside lines raised rhymes found from 55% to 61%, while rhymes that are right went from 89% to 88%.
+- **The pair rule.** Two single words are linked on their own only if both end in a consonant ("walk", "talk"). Such pairs were right far more often than pairs ending in an open vowel ("me", "be"), which meet by chance.
+- **Rhyme density.** The app counts 17% of syllables where MCFlow marks 24%, but the two agree well on which songs are dense (correlation 0.81).
+- **Limits.** One researcher's reading of hit songs, nothing after 2014, and only the General American setting was tested. The corpus has no stated licence, so it was used for private testing only: none of it is in this repository.

@@ -938,8 +938,19 @@ def _carries(s):
     return s.last and s.stress == 1 and s.mask and s.word not in FUNCTION_WORDS
 
 
+def _clear_pair(lines, a, b):
+    """Two lone syllables that rhyme on their own: "walk" and "talk" in one line, or across two lines if one is at a line's
+    end. Both must close on a consonant, since open vowels ("me", "be") meet by chance too often. From MCFlow."""
+    (i, k), (j, m) = a, b
+    ending = k >= len(lines[i].syllables) - 2 or m >= len(lines[j].syllables) - 2
+    if not all(c for s in (lines[i].syllables[k], lines[j].syllables[m]) for _, c in s.options):
+        return False
+    gap = m - k if i == j else len(lines[i].syllables) - k + m
+    return gap <= 14 and (ending or i == j and gap >= 3)
+
+
 def _link_singles(lines, groups):
-    """Lone syllables that join a nearby group, or a sound heard three times close together."""
+    """Lone syllables that join a nearby group, a sound heard three times close together, or a clear pair."""
     tails = [[] for _ in lines]
     for sid, (line, _, stop, group, _) in enumerate(groups.spans):
         s = lines[line].syllables[stop - 1]
@@ -970,7 +981,7 @@ def _link_singles(lines, groups):
             if groups.owner[j][m] is None and all(_anchor(t, lines[p].syllables[q]) for p, q in same) and _consonants(s, t) >= .8:
                 same.append((j, m))
                 words.append(t.word)
-        if len(same) >= 3:
+        if len(same) >= 3 or len(same) == 2 and _clear_pair(lines, *same):
             group = groups.new()
             for j, m in same:
                 groups.add(group, j, m, m + 1)

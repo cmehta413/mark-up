@@ -69,5 +69,5 @@ export function drawStats(box, stats, lines, jump) {
       stats.longest_run > 2 ? `Lines in each pattern. The longest monorhyme is ${stats.longest_run} lines.` : "Lines in each pattern."),
     bars("Rhyme length", [["1 syllable", stats.lengths[0]], ["2 syllables", stats.lengths[1]], ["3 or more", stats.lengths[2]]], "Two syllables or more is a multisyllabic rhyme, or “multi”."),
     throughSong(stats, lines, jump), ...words,
-    el("p", "hint wide", "Counted from the written lyrics, so rhymes made by delivery can be missed. Slant rhymes are included. A line is often one bar (four beats) but not always, so these count lines. Rhyme colors you add or remove count too. “Usually” is the middle half of 45 rap songs, mostly from the 1990s and 2000s."));
+    el("p", "hint wide", "Counted from the written lyrics, so some rhymes are missed, mostly inside lines, and the true numbers are usually a little higher. Slant rhymes are included. A line is often one bar (four beats) but not always, so these count lines. Rhyme colors you add or remove count too. “Usually” is the middle half of 45 rap songs, mostly from the 1990s and 2000s."));
 }
