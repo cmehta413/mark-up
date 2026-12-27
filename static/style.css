@@ -75,7 +75,7 @@ main { padding-block: 20px 45vh; }
 .side-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 #search { width: 100%; }
 .hit { margin: 20px 0 0; }
-.hit > button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 2px 0; font-weight: 600; }
+.hit > button:not(.note) { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 2px 0; font-weight: 600; }
 .hit .note { display: block; width: 100%; margin-top: 6px; }
 .quote { font-family: var(--lyric); color: var(--muted); }
 .export { margin-top: 28px; }
