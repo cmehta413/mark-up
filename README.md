@@ -169,7 +169,7 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 | 27 Dec 2026: more rhymes inside lines | 88.3% | 61.4% |
 | 27 Dec 2026: dense verses | 88.1% | 62.6% |
 | 28 Dec 2026: fixes to words and endings | 88.0% | 62.4% |
-| **1.0.0, 28 Dec 2026: weighs several clues (current)** | **88.2%** | **66.5%** |
+| **1.0.0, 28 Dec 2026: weighs several clues** | **88.2%** | **66.5%** |
 
 **Where it is strong and weak**
 
@@ -221,7 +221,7 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 
 **Why it misses rhymes.** A [study of its mistakes](docs/rhyme-weak-points.md) points mostly to things lyrics do not show: which syllables were stressed and how words were pronounced. More songs to learn from would probably not help much, and experts disagree on many of the same rhymes.
 
-**Since 1.0.0.** Tracing each miss showed kinds of rhyme the app never compared, such as "house / out" at line ends and "matrix / naked". It now weighs them. On artists those weights had not learned from, rhymes found rose from 66% to 68%, with 85% right before and after. The tables above are for 1.0.0. [Details](docs/rhyme-weak-points.md#learning-from-each-miss)
+**New in 1.1.0, 28 Dec 2026.** Tracing each miss showed kinds of rhyme the app never compared, such as "house / out" at line ends and "matrix / naked". It now weighs them. On artists those weights had not learned from, rhymes found rose from 66% to 68%, with 85% right before and after. The tables above are for 1.0.0. [Details](docs/rhyme-weak-points.md#learning-from-each-miss)
 
 **Poetic devices.** Repetition, alliteration and similes were checked against lines that scholars print as examples. The app now finds nearly all of their repetition, but only 9 of 38 alliterations, because looser rules mostly mark luck. [Scores and sources](docs/rap-reference.md#checked-against-scholars-examples)
 
