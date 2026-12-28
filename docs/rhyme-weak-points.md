@@ -173,7 +173,7 @@ Version 1.2.0 missed 3,466 of the 7,209 rhymes experts marked inside lines. Why:
 | The dictionary gives different vowels | 13% |
 | Everything else | 11% |
 
-**Experts do not agree on these either.** On the eight verses both researchers marked, Ohriner has 69% of Condit-Schultz's rhymes inside lines, and 75% of his own match. The app found 40% there, with 82% right.
+**Experts do not agree on these either.** On the eight verses both researchers marked, Ohriner's marks include 69% of Condit-Schultz's rhymes inside lines, and 75% of Ohriner's match. The app found 40% there, with 82% right.
 
 **What was added.** Most misses were a matter of judgment, so the app got more to judge by:
 
