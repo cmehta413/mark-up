@@ -447,6 +447,25 @@ class DenseVerses(Base):
         self.assertEqual(self.groups("my pen was on the table by the door", "a pin was in the garden with a cat"), {})
         self.assertEqual(self.groups("so I picked up a bed", "wore my heart like a pin"), {})  # the closing sounds differ too
 
+    def test_line_ends_rhyme_on_the_vowel_alone(self):
+        got = self.groups("we left it at the house", "before the lights went out")
+        self.assertEqual(got["house"], got["out"])
+        self.assertEqual(self.groups("we left it at the house", "he sat beside the lake"), {})
+
+    def test_syllables_inside_longer_words(self):
+        got = self.groups("stuck inside the matrix", "caught him almost naked")
+        self.assertEqual(got["matrix"], got["naked"])
+        self.assertEqual(self.groups("I bought a wagon", "the city slept in fog"), {})
+
+    def test_wide_weights_match_their_clues(self):
+        s = rhymes._Speaker()
+        lines = [rhymes._Line(t, s, "standard") for t in ("stuck inside the matrix", "caught him almost naked")]
+        groups = rhymes._Groups(lines)
+        got = list(rhymes._wide_pairs(lines, groups))
+        self.assertTrue(got)
+        for a, b, *rest in got:
+            self.assertEqual(len(rhymes._wide_clues(lines, groups, a, b, *rest)), len(rhymes.WIDE))
+
     def test_close_calls_are_shown_as_possible(self):
         found = run("cold noon in a small room with a window")["spans"]
         self.assertEqual([(x["start"], x["sure"], x["why"]) for x in found], [(5, False, "close"), (21, False, "close")])

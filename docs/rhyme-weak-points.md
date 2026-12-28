@@ -80,6 +80,33 @@ Hirjee and Brown's method was rebuilt from the tables and description in their p
 
 **A reader rather than a formula.** In an earlier check on six verses, Claude read the lyrics and marked the rhymes itself. It scored 94% right and 86% found, against 91% and 71% for the app at that time on the same verses. It is the most promising alternative seen so far. It would mean sending lyrics to an outside service, it may already know some songs, and six verses is a small sample.
 
+## Learning from each miss
+
+Every missed rhyme in the 657 marked verses was traced to the step that lost it. The biggest groups:
+
+| Why it was missed | Line ends | Inside lines |
+|---|---|---|
+| Never compared: the vowels match, but the rhyme sits inside a longer word or closes on other sounds ("house / out", "matrix / naked") | 27% | 19% |
+| Compared, but judged too unlikely | 16% | 41% |
+| The dictionary gives different vowels | 24% | 14% |
+| Treated as an unstressed syllable | 18% | 15% |
+| Everything else | 15% | 11% |
+
+The first and fourth groups were blind spots: those pairs were never weighed at all. Some are usually real. When two neighboring lines end on whole words with the same vowel but different closing sounds, experts marked 84% of the pairs the app had skipped. Inside a line, two syllables within longer words that close on the same sounds were real half the time.
+
+**The fix.** A new step weighs these pairs by about 45 clues and links only those with odds of at least 60%. For this test it was scored on artists its weights had not learned from:
+
+| 657 verses | Right: before | Right: now | Found: before | Found: now |
+|---|---|---|---|---|
+| All | 84.9% | 84.7% | 65.9% | **68.4%** |
+| At the ends of lines | 93.7% | 93.4% | 78.4% | **82.1%** |
+| Inside lines | 70.8% | 70.5% | 49.1% | 50.0% |
+
+- **On 25 verses no weights learned from,** found rose from 62.1% to 64.8% and right moved from 82.0% to 81.8%. Resampling gives a gain in found of 1 to 4 points. The verses had been scored once before, and some may be songs the other researcher marked, so this is not a fully fresh test.
+- **On the 27 AI-marked songs,** found rose from 72.5% to 74.3% and right fell from 85.0% to 83.9%.
+- **The cost.** Shuffled lyrics, where rhymes are luck, get 6.5% of words colored, up from 6.2%.
+- **What is left.** Most of the gain is at line ends. The largest remaining group is inside lines, where the app did compare the pair and the clues pointed the wrong way.
+
 ## Signs of how well a song will go
 
 | What the app can see | Lowest third of verses | Middle | Highest third |
