@@ -1,47 +1,165 @@
-# Mark Up
+<h1 align="center">Mark Up</h1>
 
-A private page on your Mac for annotating whatever Spotify is playing: single lyric lines, moments, stretches of sound, and labelled sections.
+<p align="center">
+  <b>A notebook for the song you're listening to.</b><br>
+  Mark Up follows Spotify on your Mac, shows the lyrics as they play, and lets you write all over them.<br>
+  Made for rap, private to your Mac.
+</p>
 
-## Run it
+<p align="center">
+  <a href="#set-it-up">Set it up</a> ·
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#everyday-use">Everyday use</a> ·
+  <a href="#if-something-goes-wrong">If something goes wrong</a> ·
+  <a href="#your-privacy">Your privacy</a>
+</p>
 
-Needs macOS, the Spotify desktop app and Python 3.10 or newer. There is nothing to install.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.jpg">
+  <img alt="Mark Up following a song. The line being heard is outlined, rhyming words share a colored bubble, a strip at the top spells out the rhyme scheme, and notes are taped in the margin." src="docs/images/hero.jpg">
+</picture>
+
+<p align="center"><sub>The song, lyrics and cover in these pictures were made up for this page.</sub></p>
+
+## Set it up
+
+You need a Mac, the [Spotify desktop app](https://www.spotify.com/download/mac/) and Python 3.10 or newer. There is nothing else to install.
+
+**1. Check Python.** Open **Terminal** and run:
 
 ```bash
-python3 server.py
+python3 --version
 ```
 
-Or double-click `start.command`. It opens http://127.0.0.1:8765. The first time, macOS may ask to let it control Spotify; allow it.
+If it says 3.10 or higher, carry on. If it is older or missing, install the latest from [python.org](https://www.python.org/downloads/).
 
-## Use it
+**2. Get Mark Up.** This makes a `mark-up` folder wherever Terminal is:
 
-- **Write on a line:** click it.
-- **Highlight, underline or pair with a scene:** select words with the mouse, or focus a line and press `M`. **Name your highlight colors** names each color.
-- **Note several lines:** press **Start a note** (`N`). The line playing now is highlighted, then each new one, until you press **Finish note**. In a part with no lyrics it notes that stretch of sound. You can also drag across the timeline. Tick **Section label** for verse, chorus and so on. Click a line while gathering to end the note there. **Edit** lets you correct the times of a sound note or section.
-- **Song note:** the box above the lyrics saves as you type.
-- **Collections:** ordered lists that pair a lyric or stretch of song with a film scene, for planning edits. Film scenes are described or linked, never played here.
-- **Pens:** each note is about meaning, rhyme, sound or a question. The pen shows on the lyric line, and **In the margins** can show one pen at a time.
-- **Share a collection:** open it and press **Share**. The code is copied for you to paste to a friend, who adds it with **Collections > Add a shared collection**. You can also save it as a file. Codes carry a version number: newer versions of Mark Up always open older codes. The code includes the quoted lyrics and your ideas, but no other notes.
-- **Show rhymes:** off until you switch it on. It is tuned for rap. If a word is said differently, correct how it sounds for the song, the artist or everywhere, or pick an accent. Select words to change or remove a rhyme color. Point at a colored word to light up everything it rhymes with.
-- **Show repetition and wordplay:** marks repeated lines, anaphora, epistrophe and other repetition, alliteration, similes and ad-libs, with a key you can switch on and off by kind. Each gets a small sign beside the line; point at the sign or the words to see what it is. Metaphor and double meanings depend on meaning, so those are for your notes.
-- **Rhyme scheme:** with **Show rhymes** on, the strip at the top shows the scheme around the line playing, one box a line, with a letter for every rhyme in the line (ABBA; x is an ending that rhymes with nothing), and names the end-rhyme pattern. Letters start again with each passage. Click one to hear that line.
-- **Rhyme stats:** rhyme density, end-rhyme patterns (couplets, monorhyme, alternate), internal and multisyllabic rhymes, and where rhymes are densest. Counted from the written lyrics, so treat the numbers as a good estimate.
-- Click any time to jump Spotify there. `Space` plays and pauses.
-- **All notes** searches every note and exports notes and markup to Markdown or JSON.
+```bash
+git clone https://github.com/cmehta413/mark-up.git
+```
 
-## Optional: your library
+This repository is private, so GitHub will only let you in with an account that has access.
 
-Liked songs and playlists need a free developer app in your own Spotify account, and that account needs Premium. Open **Library** and follow the steps. No client secret is needed.
+**3. Start it.**
 
-## Good to know
+```bash
+cd mark-up
+./start.command
+```
 
-- It follows the Spotify app on this Mac, not your phone.
-- Lyrics come from [LRCLIB](https://lrclib.net), which receives each song's title, artist, album and length. Some songs won't have any.
-- With **Show rhymes** on, [MusicBrainz](https://musicbrainz.org) receives the artist's name, to suggest an accent from where they were born. It is never applied by itself. Each answer is kept for 90 days before asking again.
-- Notes and sign-in details stay in `data/`, which git ignores. Back up `data/notes.db` to keep them safe.
-- `data/` also holds cached lyrics and your Spotify sign-in. Never share or commit it.
-- Rhymes use the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), included under its [licence](dictionary/LICENSE).
+Your browser opens **http://127.0.0.1:8765**. Leave the Terminal window open while you use it, and press `Control-C` there to stop.
 
-## Tests
+**4. Let it see Spotify.** Play a song. The first time, macOS asks whether Terminal may control Spotify. Choose **Allow**. The song and its lyrics appear within a few seconds.
+
+Next time, just double-click `start.command` in the `mark-up` folder.
+
+<details>
+<summary><b>Optional: browse your Spotify library too</b></summary>
+<br>
+
+Mark Up works without this. To open liked songs and playlists from inside it, you need Spotify Premium and a free developer app in your own Spotify account. Open **Library** in Mark Up and follow the steps there. No client secret is needed.
+
+</details>
+
+<details>
+<summary><b>Update to the latest version</b></summary>
+<br>
+
+Stop Mark Up, then run this in the `mark-up` folder and start it again. Your notes stay as they are.
+
+```bash
+git pull
+```
+
+</details>
+
+## What it does
+
+### Write on the lyrics
+
+Click any line to scribble on it, and say whether the note is about meaning, rhyme, sound or a question. Highlight and underline words in colors you name yourself. Notes sit in the margin beside the song.
+
+<img alt="Writing a note on a lyric line, with a choice of four pens: meaning, rhyme, sound and question." src="docs/images/notes.jpg">
+
+### See how it rhymes
+
+Turn on **Show rhymes** and words that rhyme share a color, including slant, internal and multisyllabic rhymes. The strip at the top spells out the scheme line by line as the song plays. **Rhyme stats** shows how dense the rhymes are and where they peak.
+
+<img alt="Rhyme stats: rhyme density, end rhymes, internal rhymes per line, rhyme patterns and lengths, and a chart through the song." src="docs/images/stats.jpg">
+
+It is a good guide, not the last word. Checked against a researcher's markings of 65 songs, 88% of the rhymes it colors are right, and it finds 62% of them. You can correct any word or color, and pick an accent. [How it was measured](docs/rap-reference.md#scored-against-a-researchers-answer-key)
+
+### Spot repetition and wordplay
+
+Refrains, anaphora, alliteration, similes, ad-libs and more get a small sign beside the line. Point at one to see what it is.
+
+<img alt="A small sign beside a lyric line, explained in a tooltip as a simile." src="docs/images/wordplay.jpg">
+
+### Pair songs with film scenes
+
+**Collections** put a lyric or a stretch of song next to a scene, for planning edits. Copy one as a code and send it to a friend, who can open it in their own Mark Up.
+
+<img alt="A collection called Night drive edit, pairing two lyrics with film scenes and ideas." src="docs/images/collections.jpg">
+
+## Everyday use
+
+| To do this | Do this |
+|---|---|
+| Write on a line | Click it |
+| Highlight, underline, change a rhyme color or pair with a scene | Select the words |
+| Note several lines as they play | **Start a note**, then **Finish note** |
+| Note a sound or a stretch of music | Drag across the timeline |
+| Label a verse or chorus | Do the same, then tick **Section label** |
+| Jump to a moment | Click any time, or the timeline |
+| Write about the whole song | Use the **Song note** box; it saves as you type |
+| Fix a word that is said differently | **Show rhymes**, then **Correct how a word sounds** |
+| Share a collection | Open it, then **Share**. Friends add it with **Collections > Add a shared collection** |
+| Find or export your notes | **All notes**, then search, or export to Markdown or JSON |
+
+| Key | What it does |
+|---|---|
+| `Space` | Play or pause |
+| `N` | Start or finish a note |
+| `M` | Mark the line the keyboard is on |
+| `Command-Return` | Save the note you are writing |
+| `Esc` | Close what is open |
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| "Mark Up needs Python 3.10 or newer" | Install it from [python.org](https://www.python.org/downloads/), then start Mark Up again. |
+| "macOS blocked access" | Open **System Settings > Privacy & Security > Automation** and turn on **Spotify** under **Terminal**. |
+| "Port 8765 is busy" | Mark Up is probably already running. Open http://127.0.0.1:8765. |
+| "Mark Up has stopped" | The Terminal window was closed. Start it again. Notes you had saved are safe. |
+| The page is waiting for a song | Play one in the Spotify app on this Mac. It can't follow your phone. |
+| "No lyrics found" | Not every song has them. You can still annotate the sound, or press **Look for lyrics again**. |
+
+## Your privacy
+
+Your notes never leave your Mac unless you share a collection or export them. Everything is in the `data` folder, which git ignores.
+
+- **Back up `data/notes.db`.** It is the only copy of your notes.
+- **Never share the `data` folder.** It also holds saved lyrics and, if you connect your library, your Spotify sign-in.
+- A shared collection includes its quoted lyrics and your ideas, but none of your other notes.
+
+Two outside services are asked for information:
+
+| Service | What it receives | What for |
+|---|---|---|
+| [LRCLIB](https://lrclib.net) | The song's title, artist, album and length | Lyrics |
+| [MusicBrainz](https://musicbrainz.org) | The artist's name, only with **Show rhymes** on | Suggesting an accent from where they were born. It is never applied by itself, and each answer is kept for 90 days. |
+
+Covers load from Spotify, as they do in the app. The optional library talks to Spotify directly.
+
+## More
+
+- [Rhyme and rap reference](docs/rap-reference.md): the terms, accents and measurements behind the rhyme features
+- [Design notes](docs/design.md) and [credits](docs/credits.md)
+- Rhymes use the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), included under its [licence](dictionary/LICENSE)
+
+To run the tests:
 
 ```bash
 PYTHONPATH=. python3 -m unittest discover -s tests
