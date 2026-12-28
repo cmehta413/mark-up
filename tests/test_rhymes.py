@@ -283,7 +283,7 @@ class Accents(Base):
                              ("st_louis", "standing right there", "talking to her")):
             with self.subTest(a=a):
                 self.assertLinked(a, b, accent=accent)
-                self.assertLinked(a, b, sure=b.endswith("tin"))  # near vowels rhyme at line ends in any accent
+                self.assertLinked(a, b, sure=b.endswith(("tin", "bang")))  # near vowels, and "thing" as "thang", rhyme in any accent
 
     def test_sure_link_wins(self):
         r = run("out in the night", "holding the light")
@@ -467,7 +467,7 @@ class DenseVerses(Base):
             self.assertEqual(len(rhymes._wide_clues(lines, groups, a, b, *rest)), len(rhymes.WIDE))
 
     def test_close_calls_are_shown_as_possible(self):
-        found = run("cold noon in a small room with a window")["spans"]
+        found = run("cold moon in a small tomb with a window")["spans"]
         self.assertEqual([(x["start"], x["sure"], x["why"]) for x in found], [(5, False, "close"), (21, False, "close")])
         self.assertEqual(found[0]["group"], found[1]["group"])
 
@@ -527,6 +527,64 @@ class DenseVerses(Base):
         self.assertEqual(say("5th"), rhymes._known("fifth")[0])
         self.assertEqual(say("22nd"), rhymes._known("twenty")[0] + rhymes._known("second")[0])
         self.assertEqual(say("20th"), rhymes._known("twentieth")[0])
+
+    def vowels(self, word, accent="standard", **fix):
+        """{vowel: how likely} for the stressed syllable of a word, as a line would read it."""
+        line = rhymes._Line(word, rhymes._Speaker(fix), accent)
+        return max(line.syllables, key=lambda s: s.stress).odds
+
+    def test_pronunciations_have_odds(self):
+        for word, usual, other in (("ten", "EH", "IH"), ("forget", "EH", "IH"), ("feeling", "IY", "IH"), ("room", "UH", "UW")):
+            odds = self.vowels(word)
+            self.assertAlmostEqual(sum(odds.values()), 1, msg=word)
+            self.assertGreater(odds[usual], odds[other], word)
+            self.assertGreaterEqual(odds[other], rhymes.HEARD_LEAST, word)
+        self.assertNotIn(("tent", 1, 0), rhymes._spoken())  # never heard, so its sound decides
+        self.assertAlmostEqual(self.vowels("tent")["IH"], rhymes.SHIFTS["EH", "N"]["IH"])
+        self.assertEqual(self.vowels("cat"), {"AE": 1})
+
+    def test_small_words_do_not_set_the_odds_of_others(self):
+        self.assertEqual(set(self.vowels("candy")), {"AE"})  # "and" is often "in"
+
+    def test_the_learned_file_reads(self):
+        heard = rhymes._spoken()
+        self.assertGreater(len(heard), 500)
+        for (word, n, k), counts in heard.items():
+            self.assertTrue(0 <= k < n and counts and min(counts.values()) > 0, word)
+            self.assertLessEqual(set(counts), set(rhymes.VOWELS), word)
+
+    def test_a_rarer_pronunciation_makes_a_rhyme_less_likely(self):
+        line = rhymes._Line("ten pen tin", rhymes._Speaker(), "standard")
+        ten, pen, tin = line.syllables
+        self.assertGreater(rhymes._shared(ten, pen), .9)
+        self.assertLess(rhymes._shared(ten, tin), .5)
+        self.assertGreater(rhymes._shared(ten, tin), 0)
+        fit = lambda k, m: rhymes._fit([line], (0, k, 1), (0, m, 1))
+        self.assertLess(fit(0, 2), fit(0, 1))
+
+    def test_hidden_pronunciations_rhyme_and_the_usual_ones_still_do(self):
+        for end, usual, hidden in (("forget", "bet", "quit"), ("ten", "men", "grin")):
+            for other in (usual, hidden):
+                got = run(f"they told me to {end}" if end == "forget" else f"they counted up to {end}", f"and that was all the {other}")
+                self.assertEqual(len({s["group"] for s in got["spans"] if s["sure"]}), 1, (end, other))
+
+    def test_a_song_correction_replaces_the_odds(self):
+        self.assertEqual(rhymes._Speaker({"ten": "tan"}).say("ten")[0], rhymes._known("tan"))
+        self.assertIsNone(self.vowels("ten", ten="tan"))
+
+    def test_an_accent_that_changes_a_vowel_overrides_the_odds(self):
+        self.assertIsNone(self.vowels("ten", "southern"))  # already "tin"
+        self.assertEqual(self.vowels("forget", "southern"), self.vowels("forget"))
+
+    def test_words_that_sound_alike_rhyme_the_same_however_spelled(self):
+        for a, b in (("soul", "sole"), ("sun", "son"), ("write", "right"), ("prophet", "profit"), ("knight", "night"),
+                     ("flow", "floe"), ("reign", "rain"), ("weigh", "way")):
+            other = {"soul": "goal", "sun": "gun", "write": "kite", "prophet": "off it", "knight": "kite",
+                     "flow": "snow", "reign": "train", "weigh": "clay"}[a]
+            marks = [[(s["line"], s["group"]) for s in run(f"they looked upon the {w}", f"we came across the {other}")["spans"]]
+                     for w in (a, b)]
+            self.assertTrue(marks[0], a)
+            self.assertEqual(marks[0], marks[1], (a, b))
 
     def test_blanked_out_words_are_not_guessed(self):
         for word in ("f**k", "f----n'", "b****"):

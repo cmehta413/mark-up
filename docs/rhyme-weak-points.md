@@ -107,6 +107,58 @@ The first and fourth groups were blind spots: those pairs were never weighed at 
 - **The cost.** Shuffled lyrics, where rhymes are luck, get 6.5% of words colored, up from 6.2%.
 - **What is left.** Most of the gain is at line ends. The largest remaining group is inside lines, where the app did compare the pair and the clues pointed the wrong way.
 
+## Does spelling cause misses?
+
+*Measured 28 Dec 2026, released in 1.2.0.*
+
+**Unusual spellings cause few misses.** The table covers rhymes at line ends in both researchers' songs.
+
+| How the word is spelled | Share of rhymes | Found |
+|---|---|---|
+| As in a dictionary | 92% | 85% |
+| A rap spelling the app has listed ("wit", "thang") | 5% | 75% |
+| Unlisted, so guessed from its letters | 2% | 48% |
+
+Having the app say up to 7,000 words another way ("-ing" as "-in'", "-er" as "-a") moved rhymes found by less than half a point.
+
+**Words that sound alike are treated alike.** The app compares sounds, so "soul" and "sole" rhyme with the same words. A double meaning written either way does not change that.
+
+**The lyrics source matters little.** The app reads LRCLIB's text, not the researchers'. For 49 of Condit-Schultz's songs, both texts were scored on the words they share: 83% right and 69% found with the researcher's, 84% and 70% with LRCLIB's. The difference is within chance. The other 75 songs had no match or could not be looked up.
+
+**Ordinary spellings can hide how a word was said.** Condit-Schultz also wrote down how each word sounded. Of 504 missed rhymes on ordinary words whose dictionary vowels never matched, 143 did match in those notes, such as "forget" with "hit". The next section covers what the app does about it.
+
+## How likely each pronunciation is
+
+*Added 28 Dec 2026, released in 1.2.0.*
+
+Text cannot say how a word was rapped, so the app now weighs the possibilities:
+
+- **How often each version was heard.** "Forget" was heard as "fuh-get" 9 times and "fuh-git" 5. The counts for 535 word sounds are in [spoken.txt](../dictionary/spoken.txt).
+- **How often its sound changes, for words with little or no record.** An "e" before "n", as in "ten", was said as "i" 11% of the time, so "tent" gets those odds too. Small words are left out of this step, since "and" is often "in".
+- **What that does to a rhyme.** Two words that usually share a vowel count fully. Two that share one only in a rarer pronunciation need more support. This applies to rhymes inside lines and to those the clues decide. Clear matches at line ends are not weighed down.
+- **What overrides it:** a correction made for the song, or an accent that changes the vowel.
+
+It replaces a first version that listed 22 words and treated both ways of saying them as equal.
+
+| Test | 1.1.0 | 22 words (never released) | 1.2.0 |
+|---|---|---|---|
+| Ohriner's 265 verses, right | 81.1% | 81.0% | 81.1% |
+| Ohriner's 265 verses, found | 66.6% | 66.9% | **67.7%** |
+| Condit-Schultz's 124 songs, right | 87.9% | 87.8% | 88.1% |
+| Condit-Schultz's 124 songs, found | 70.0% | 70.3% | **70.8%** |
+| 27 newer songs marked by an AI, right | 83.9% | 83.9% | 83.8% |
+| 27 newer songs marked by an AI, found | 74.3% | 75.4% | 75.6% |
+
+- **None of the pronunciations came from Ohriner's data.** For Condit-Schultz's songs, the odds were learned from half the artists and scored on the other half. The 22 words had seen all of them, so that comparison favors the older version.
+- **Against the 22 words,** 48 of Ohriner's verses improved and 11 got worse. With 95% confidence, rhymes found rose by 0.5 to 1.1 points there and 0.3 to 0.9 on Condit-Schultz's songs. Right did not fall on either: the change is within chance on Ohriner's verses and 0.0 to 0.6 points up on Condit-Schultz's songs.
+- **At line ends, right slipped** from 91.3% to 91.0% on Ohriner's verses while found rose from 81.2% to 82.0%.
+- **Ohriner's verses were scored three times:** an early version let "and" set the odds for "candy", and another misread "im", written for "him", as "I'm". Both were found by a test or by reading the learned list, not from Ohriner's scores, which moved by 0.1 points or less.
+- **In shuffled words,** where any color is chance, 6.4% were colored, up from 6.3%.
+
+**Tried and dropped: letting each song adjust the odds.** If a rapper rhymed "pen" with "win", "ten" became more likely to be "tin" in the same song. It did not help, with one verse or the whole song as evidence. Rhymes alone say too little: "pen / win" fits either word changing.
+
+**Limits.** The counts are one researcher's hearing of 124 chart songs, and only stressed syllables are covered.
+
 ## The search for more marked rap
 
 Searched on 28 December 2026. Most published expert markings are already used here.
