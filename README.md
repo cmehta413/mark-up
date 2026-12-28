@@ -161,21 +161,21 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 
 **In short:** on verses it had never been tested on, about 81% of the rhymes it colors match a researcher's marks, and it finds about 64% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
-**How the releases compare.** All three were run again on 28 Dec 2026 on the same material. Each cell shows right / found.
+**How the releases compare.** All four were run on 28 Dec 2026 on the same material. Each cell shows right / found.
 
-| Test | 1.0.0 | 1.1.0 | 1.2.0 |
-|---|---|---|---|
-| Ohriner's 265 verses | 81.3% / 63.6% | 81.1% / 66.6% | 81.1% / **67.7%** |
-| Condit-Schultz's 124 songs | 87.8% / 67.2% | 87.9% / 70.0% | 88.1% / **71.1%** |
-| Both, at the ends of lines | 93.7% / 77.9% | 93.4% / 82.2% | 93.4% / **83.4%** |
-| Both, inside lines | 70.8% / 49.1% | 70.6% / 50.1% | 70.8% / **51.1%** |
-| 27 songs marked by an AI | 85.0% / 72.5% | 83.9% / 74.3% | 83.8% / **75.6%** |
-| Shuffled words colored (lower is better) | 6.1% | 6.3% | 6.4% |
-| Scholars' examples of poetic devices found | 51 of 113 | 75 of 113 | 75 of 113 |
+| Test | 1.0.0 | 1.1.0 | 1.2.0 | 1.3.0 | 1.3.0, unseen artists |
+|---|---|---|---|---|---|
+| Ohriner's 265 verses | 81.3% / 63.6% | 81.1% / 66.6% | 81.1% / 67.7% | 82.9% / 69.3% | **81.8% / 68.2%** |
+| Condit-Schultz's 124 songs | 87.8% / 67.2% | 87.9% / 70.0% | 88.1% / 71.1% | 89.5% / 72.6% | **88.6% / 71.2%** |
+| Both, at the ends of lines | 93.7% / 77.9% | 93.4% / 82.2% | 93.4% / 83.4% | 93.5% / 84.5% | **93.4% / 83.8%** |
+| Both, inside lines | 70.8% / 49.1% | 70.6% / 50.1% | 70.8% / 51.1% | 74.6% / 53.2% | **72.1% / 51.1%** |
+| 27 songs marked by an AI | 85.0% / 72.5% | 83.9% / 74.3% | 83.7% / 75.6% | 83.2% / 78.2% | the same: never learned from |
+| Shuffled words colored (lower is better) | 6.1% | 6.3% | 6.4% | 6.3% | |
+| Scholars' examples of poetic devices found | 51 of 113 | 75 of 113 | 75 of 113 | 75 of 113 | |
 
-- **It finds more with each release, and right has held steady** on both researchers' marks. Most of the gain is at line ends.
-- **These are not fresh tests.** The versions learned from many of these verses. On artists left out of the learning, the gains were nearly the same ([1.1.0](docs/rhyme-weak-points.md#learning-from-each-miss), [1.2.0](docs/rhyme-weak-points.md#how-likely-each-pronunciation-is)).
-- **No version learned from the 27 songs.** There the rise in found since 1.0.0 is more than chance, and the 1.2-point fall in right could be chance.
+- **Go by the last column for 1.3.0.** Every release learned from many of these verses, which flatters its scores, and 1.3.0 learned the most from them. The last column scores each artist with odds learned only from the others. For 1.1.0 and 1.2.0 the difference was under a point.
+- **It finds more with each release.** Right held steady up to 1.2.0 and rose in 1.3.0, mostly inside lines.
+- **On the 27 songs,** found is up 5.7 points since 1.0.0 and right is down 1.8. Inside lines both rose, from 73.3% / 64.2% to 75.6% / 70.5%. At line ends right fell from 92.2% to 87.8%, the result to watch. The cutoffs of 1.3.0 were chosen after seeing these songs.
 
 **The test used up to 1.0.0.** Music researcher Nathaniel Condit-Schultz marked the rhymes in 124 charting rap songs from 1979 to 2014 ([MCFlow](#sources)). Mark Up's rules were chosen on 59 of them and scored on the other 65.
 
@@ -241,7 +241,7 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 
 **New in 1.2.0, 28 Dec 2026.** The app weighs how likely each way of saying a word is, such as "ten" as "tin", from the pronunciations Condit-Schultz wrote down. On Ohriner's verses, whose pronunciations it did not learn from, rhymes found rose from 66.6% to 67.7%, with 81% right before and after. [Details](docs/rhyme-weak-points.md#how-likely-each-pronunciation-is)
 
-**Coming in the next version.** Rhymes inside lines are judged with more to go on, such as how often a word is rhymed at all and whether nearby line endings share its sound. On artists it had not learned from, right inside lines rose from 70.5% to 72.1% and found from 50.3% to 51.1%. Counting possible rhymes, it now finds 60%. [Details](docs/rhyme-weak-points.md#rhymes-inside-lines)
+**New in 1.3.0, 28 Dec 2026.** Rhymes inside lines are judged with more to go on, such as how often a word is rhymed at all and whether nearby line endings share its sound. On artists it had not learned from, right inside lines rose from 70.5% to 72.1% and found from 50.3% to 51.1%. Counting possible rhymes, it now finds 60%. [Details](docs/rhyme-weak-points.md#rhymes-inside-lines)
 
 **Poetic devices.** Repetition, alliteration and similes were checked against lines that scholars print as examples. The app now finds nearly all of their repetition, but only 9 of 38 alliterations, because looser rules mostly mark luck. [Scores and sources](docs/rap-reference.md#checked-against-scholars-examples)
 

@@ -161,7 +161,7 @@ It replaces a first version that listed 22 words and treated both ways of saying
 
 ## Rhymes inside lines
 
-*Added 28 Dec 2026, after 1.2.0.*
+*Added 28 Dec 2026, released in 1.3.0.*
 
 Version 1.2.0 missed 3,466 of the 7,209 rhymes experts marked inside lines. Why:
 
@@ -186,14 +186,14 @@ The clues are now weighed by small decision trees, 100 for each of three steps, 
 
 **Result, on artists it had not learned from.** Version 1.2.0 was relearned the same way for a fair comparison. Each cell shows right / found.
 
-| 657 verses | 1.2.0, relearned | New |
+| 657 verses | 1.2.0, relearned | 1.3.0 |
 |---|---|---|
 | Inside lines | 70.5% / 50.3% | **72.1% / 51.1%** |
 | At the ends of lines | 93.3% / 82.8% | 93.4% / 83.8% |
 | All | 84.8% / 68.9% | 85.5% / 69.9% |
 | Inside lines, found with possible rhymes counted | not measured | 60.3% |
 
-| 27 newer songs marked by an AI | 1.2.0 | New |
+| 27 newer songs marked by an AI | 1.2.0 | 1.3.0 |
 |---|---|---|
 | Inside lines | 73.5% / 65.8% | **75.6% / 70.5%** |
 | At the ends of lines | 89.7% / 81.9% | 87.8% / 83.2% |
