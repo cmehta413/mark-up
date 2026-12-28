@@ -1,0 +1,538 @@
+# How often each word's stressed vowel was heard, counted from the pronunciations in MCFlow
+# (Condit-Schultz, N., 2017, Empirical Musicology Review 11(2), https://doi.org/10.18061/emr.v11i2.4961).
+# word, syllables, which one (from 0), then vowel and times heard. Only words that vary, or that could.
+adore 2 1 AO 3
+affair 2 1 EH 2
+again 2 1 EH 22 EY 4 IH 3
+against 2 1 EH 5 IH 2
+ah 1 0 AA 6 AY 1
+aint 1 0 EY 8 EH 1
+air 1 0 EH 12
+al 1 0 AE 1 AA 1
+albums 2 0 AE 2
+ali 2 0 AA 3 AE 1
+alize 3 0 AE 3
+alright 2 0 AA 4
+aluminum 4 1 UW 2
+always 2 1 EY 27
+america 4 1 EH 2
+american 4 1 EH 3
+anymore 3 0 EH 2
+anymore 3 2 AO 2
+anyone 3 0 EH 2
+anything 3 0 EH 9
+anything 3 2 IH 9
+anytime 3 0 EH 3
+anywhere 3 0 EH 3
+anywhere 3 2 EH 3
+area 3 0 EH 2
+atmosphere 3 2 IH 2
+attention 3 1 EH 9 IH 1
+ba 1 0 AA 2 EY 1
+baby 2 0 EY 79 EH 2
+bail 1 0 EY 3
+bang 1 0 AE 32
+banging 2 0 AE 3
+bank 1 0 AE 11
+banks 1 0 AE 2
+barely 2 0 EH 5 EY 1
+barry 2 0 EH 3
+bass 1 0 EY 9 AE 2
+bath 1 0 AA 2
+bathroom 2 1 UW 3 UH 2
+because 2 1 AA 22 AH 13
+before 2 0 IH 38 IY 4
+before 2 1 AO 44
+begin 2 1 IH 5 EH 1
+bentley 2 0 EH 2
+benz 1 0 EH 8 IH 4
+benzs 2 0 EH 2
+beside 2 0 IH 2
+besides 2 0 IH 2
+beware 2 1 EH 2
+beyond 2 0 IH 1 IY 1
+beyond 2 1 AA 2
+bi 1 0 AY 1 IH 1 IY 1
+bill 1 0 IH 9 IY 1
+blonde 1 0 AA 2
+blow 1 0 OW 15 UW 2
+blueberry 3 1 EH 2
+boogie 2 0 UW 24 UH 3
+boom 1 0 UW 24
+border 2 0 AO 2
+boring 2 0 AO 2
+born 1 0 AO 2
+bow 1 0 AW 5
+bows 1 0 AW 1 OW 1
+boyfriend 2 1 EH 5
+boyfriend's 2 1 EH 2
+bras 1 0 AA 4
+breaking 2 0 EY 1 EH 1
+bring 1 0 IH 23
+bringing 2 0 IH 5
+brings 1 0 IH 3
+bump 1 0 OW 6 AH 4
+bury 2 0 EH 2
+bust 1 0 AH 21 AA 1
+buy 1 0 AY 14
+buying 2 0 AY 2
+bye 1 0 AY 4
+bygones 2 1 AA 2
+cali 2 0 AE 7 AA 1
+california 4 0 AE 2
+california 4 2 AO 2
+cannot 2 0 AE 2
+care 1 0 EH 17 IH 1
+cares 1 0 EH 2
+carry 2 0 EH 3
+catch 1 0 AE 11 EH 5
+ceiling 2 0 IY 2 IH 1
+cemetery 4 2 EH 2
+center 2 0 IH 3 EH 2
+cents 1 0 IH 2 EH 1
+cha 1 0 AA 3 IH 1
+chair 1 0 EH 3
+cheat 1 0 IY 1 IH 1
+cheating 2 0 IH 1 IY 1
+cheer 1 0 IH 2
+cherry 2 0 EH 3
+chi 1 0 AY 2 IY 1
+chicks 1 0 IH 6 EY 1
+chronic 2 0 AA 3
+clear 1 0 IH 6
+clearly 2 0 IH 2
+clientele 3 0 AY 3
+clique 1 0 IH 2 IY 1
+color 2 0 AH 4
+compare 2 1 EH 2
+comprehend 3 2 EH 2
+conscience 2 0 AA 2
+contemplate 3 0 AA 2
+contrary 3 0 AA 1 AH 1
+contrary 3 1 EH 2
+cool 1 0 UW 23 OW 1
+cooling 2 0 UW 2
+corner 2 0 AO 9
+course 1 0 AO 6
+court 1 0 AO 4
+courts 1 0 AO 2
+cry 1 0 AY 4
+crying 2 0 AY 5
+cure 1 0 UW 2
+dancefloor 2 1 AO 2
+dare 1 0 EH 3 EY 1
+daughter 2 0 AA 8 OW 1
+dawn 1 0 AA 9 OW 1
+de 1 0 IY 3
+deal 1 0 IY 11
+dealing 2 0 IY 4
+deny 2 1 AY 2
+derriere 3 0 EY 2 EH 1
+desire 3 1 AY 3
+dick 1 0 IH 17 UH 1
+dictionary 4 2 EH 2
+die 1 0 AY 21
+dolja 2 0 OW 2
+don 1 0 AA 5
+door 1 0 AO 15
+doors 1 0 AO 4
+dove 1 0 OW 1 AH 1
+drink 1 0 IH 12
+drinking 2 0 IH 4 AE 1
+drinks 1 0 IH 4
+dry 1 0 AY 3
+dum 1 0 EY 3 AH 2
+dying 2 0 AY 5
+ear 1 0 IH 6
+ears 1 0 IH 2
+eat 1 0 IY 13 IH 1
+eebi 2 0 IH 2
+effect 2 0 IH 2 AH 1
+eh 1 0 AE 1 EY 1 EH 1
+either 2 0 IY 9
+end 1 0 EH 15 IH 3
+ends 1 0 EH 5 IH 3
+enemies 3 0 EH 5
+enter 2 0 IH 1 EH 1
+envy 2 0 EH 4
+era 2 0 EH 2
+erica 3 0 EH 2
+eve 1 0 IY 3 EH 1
+everything 3 0 EH 11 IH 1
+everything 3 2 IH 12
+everything's 3 2 IH 2
+everywhere 3 2 EH 6
+expensive 3 1 EH 2
+experience 4 1 IH 3
+eye 1 0 AY 9
+fail 1 0 EY 2
+fair 1 0 EH 4
+fairy 2 0 EH 2
+fangs 1 0 AE 2
+far 1 0 AA 11 EH 1
+fast 1 0 AE 8 AY 1
+fear 1 0 IH 6
+fears 1 0 IH 2
+feel 1 0 IY 59 IH 1
+feeling 2 0 IY 15 IH 9
+feelings 2 0 IH 2 IY 2
+feels 1 0 IY 8
+fi 1 0 IY 1 IH 1
+find 1 0 AY 33 OW 1
+finger 2 0 IH 7
+fingers 2 0 IH 8
+fire 2 0 AY 10
+fired 2 0 AY 2
+fish 1 0 IH 3 IY 1
+flaunt 1 0 AA 4
+floor 1 0 AO 28
+fly 1 0 AY 28
+flying 2 0 AY 5
+fonda 2 0 AA 2
+fool 1 0 UW 17
+foolish 2 0 UW 3
+fools 1 0 UW 3
+forced 1 0 AO 3
+fore 1 0 AO 2
+foreign 2 0 AO 2
+forget 2 1 EH 9 IH 5
+forth 1 0 AO 7
+fortune 2 0 AO 2
+forty 2 0 AO 5
+four 1 0 AO 24
+frank 1 0 AE 2
+french 1 0 EH 2
+friday 2 1 EY 3
+fried 1 0 AY 2
+friend 1 0 EH 22
+friendly 2 0 EH 2
+friends 1 0 EH 33 IH 3
+frisco 2 0 IY 2 IH 1
+gang 1 0 AE 9
+gangs 1 0 AE 3
+gangsta 2 0 AE 8
+gangstas 2 0 AE 3
+gangster 2 0 AE 3
+gave 1 0 EY 15 IH 1
+gear 1 0 IH 5
+george 1 0 AO 5
+georgia 2 0 AO 2
+gets 1 0 EH 6 IH 5
+getting 2 0 EH 30 IH 28
+girlfriend 2 1 EH 7
+gone 1 0 AA 21
+gonna 2 0 AH 48 OW 1
+grill 1 0 IH 6 IY 1
+guaranteed 3 0 EH 3
+guy 1 0 AY 17
+hair 1 0 EH 18
+hang 1 0 AE 6
+hanging 2 0 AE 11 EY 1
+hank 1 0 AE 7
+hardcore 2 1 AO 4
+harry 2 0 EH 2
+hating 2 0 EY 4 AE 2
+head 1 0 EH 32 IH 1
+hear 1 0 IH 32
+hearing 2 0 IH 2
+here 1 0 IH 73 EH 3
+here's 1 0 IH 11
+hi 1 0 AY 3
+high 1 0 AY 35
+higher 2 0 AY 2
+honda 2 0 AA 2
+honies 2 0 AH 3
+hoodies 2 0 UW 2
+hooligans 3 0 UW 2
+horny 2 0 AO 3
+horse 1 0 AO 5
+human 2 0 UW 2
+hyundai 2 0 AH 1 AA 1
+important 3 1 AO 3
+ing 1 0 IH 7
+intentions 3 1 EH 2
+interior 4 1 IH 2
+ironic 3 1 AA 3
+jail 1 0 EY 5
+jalil 2 0 AA 2
+jerry 2 0 EH 3
+jewels 1 0 UW 2
+job 1 0 AA 8
+jordan 2 0 AO 2
+juan 1 0 AA 2
+kangol 2 0 AE 3
+karats 2 0 EH 3
+kemosabi 4 2 AA 2
+kept 1 0 EH 3
+king 1 0 IH 28
+kings 1 0 IH 2
+know 1 0 OW 235 UW 2 AW 1
+kris 1 0 IY 2
+larry 2 0 EH 2
+lawn 1 0 AA 2
+lawyers 2 0 OY 2
+legit 2 0 AH 6
+less 1 0 EH 8 IH 2
+let 1 0 EH 103 AW 1
+lets 1 0 EH 5 IH 1
+liar 2 0 AY 2
+lie 1 0 AY 10
+live 1 0 IH 21 AY 5
+lives 1 0 IH 2 AY 1
+looking 2 0 UH 47 UW 1
+lord 1 0 AO 4 AA 2
+lying 2 0 AY 4
+lyrical 3 0 IH 4
+lyrically 3 0 IH 2
+lyrics 2 0 IH 4
+making 2 0 EY 34 AE 1
+male 1 0 EY 2
+man 1 0 AE 102 EY 1
+many 2 0 EH 22
+mar 1 0 EH 3
+married 2 0 EH 4
+marry 2 0 EH 2
+mary 2 0 EH 12
+mcdonald's 3 1 AA 2
+meant 1 0 EH 3
+men 1 0 EH 19
+migida 3 1 IH 2
+mill 1 0 IH 3 AE 1
+millionaire 3 2 EH 2 EY 1
+mink 1 0 IH 2
+minute 2 0 IH 5
+minute 2 1 IH 4 IY 1
+mirror 2 0 IH 3
+moet 2 1 EH 3 EY 1
+monster 2 0 AA 3
+more 1 0 AO 58
+morning 2 0 AO 7
+ms 1 0 IH 2 EH 1
+nah 1 0 AA 10 AE 1
+nails 1 0 EY 2
+near 1 0 IH 6
+neither 2 0 IY 2
+nice 1 0 AY 17
+nightmare 2 1 EH 2
+nintendo 3 1 EH 1 IH 1
+nobody 3 1 AA 6 AH 6
+nobody's 3 1 AA 5
+normal 2 0 AO 2
+north 1 0 AO 3
+nothing 2 0 AH 36 AA 3 UW 1
+now 1 0 AW 228 AY 1 AA 1
+nuthing 2 1 IH 3
+ny 2 0 EH 2
+ny 2 1 AY 2
+offend 2 1 IH 1 EH 1
+ollie 2 0 AA 2
+one 1 0 AH 136 AA 2
+op 1 0 OW 2
+order 2 0 AO 4
+ordered 2 0 AO 2
+pac 1 0 AA 1 AE 1
+pair 1 0 EH 3
+paralyzed 3 0 EH 2
+parents 2 0 EH 7
+paris 2 0 EH 4
+peel 1 0 IY 2
+pen 1 0 EH 5 IH 2
+perfect 2 1 IH 1 EH 1
+perform 2 1 AO 5
+pink 1 0 IH 2
+playa 2 0 EY 3 AY 2
+plead 1 0 UH 1 IY 1
+plenty 2 0 EH 2
+pool 1 0 UW 2
+poom 1 0 UW 2
+poor 1 0 AO 4
+popcorn 2 1 AO 2 AA 1
+porno 2 0 AO 2
+porsche 1 0 AO 3
+pour 1 0 AO 3
+pouring 2 0 AO 2
+prenup 2 0 IY 2
+president 3 2 EH 2 IH 2
+pretend 2 1 EH 2
+produce 2 0 AA 1 AH 1
+project 2 0 AH 1 AA 1
+proportion 3 1 AO 2
+puss 1 0 UH 2
+putting 2 0 AH 2 UH 1
+quiet 2 0 AY 2
+rare 1 0 EH 2
+rather 2 0 AE 13
+read 1 0 IY 5 EH 2
+real 1 0 IY 46 IH 2
+reality 4 1 AE 3
+really 2 0 IH 33 EH 1
+record 2 0 EH 11 IH 1
+record 2 1 ER 8 IH 3 AO 1
+records 2 0 EH 8
+records 2 1 ER 6 IH 2
+reeling 2 0 IY 2
+refund 2 0 IY 2
+rent 1 0 EH 1 IH 1
+rental 2 0 EH 2
+reply 2 1 AY 3
+reporter 3 1 AO 2
+represent 3 2 EH 2
+responsibilities 6 1 AA 2
+ring 1 0 IH 3
+ringing 2 0 IH 3
+rings 1 0 IH 7
+roof 1 0 UW 9
+room 1 0 UH 10 UW 4
+route 1 0 AW 2
+row 1 0 OW 5 AW 1
+roxanne 2 1 AE 6
+ruin 2 0 UH 2
+rule 1 0 UW 7
+ruler 2 0 UW 4
+rules 1 0 UW 5
+run 1 0 AH 37 EH 1
+ry 1 0 IY 2
+said 1 0 EH 139 EY 3
+sales 1 0 EY 2
+salon 2 1 AA 2
+sang 1 0 AE 3
+satisfy 3 2 AY 2
+saturday 3 1 ER 2
+saturday 3 2 EY 2
+says 1 0 EH 18
+scared 1 0 EH 3 EY 1 AA 1
+scary 2 0 EH 3
+school 1 0 UW 29
+score 1 0 AO 2
+scored 1 0 AO 2
+send 1 0 EH 5
+sense 1 0 EH 1 IH 1
+sent 1 0 EH 9
+serious 3 0 IH 3
+share 1 0 EH 3
+shawty 2 0 AA 5 OW 1
+she'll 1 0 IH 3 IY 1
+sheer 1 0 IH 3
+shit 1 0 IH 101 IY 6
+short 1 0 AO 8 AA 1
+shorties 2 0 IH 1 AO 1
+shorty 2 0 AO 6 AA 1
+shy 1 0 AY 5
+si 1 0 IY 1 IH 1
+sing 1 0 IH 10
+singing 2 0 IH 10
+single 2 0 IH 6
+sky 1 0 AY 6
+slang 1 0 EY 1 AE 1
+somebody 3 1 AA 8 AH 3
+somewhere 2 1 EH 2
+spank 1 0 AE 3 AY 1
+spend 1 0 EH 13 IH 2
+spent 1 0 EH 6
+sport 1 0 AO 3
+square 1 0 EH 3
+stare 1 0 EH 3
+staring 2 0 EY 1 EH 1
+starsky 2 1 IY 2
+stealing 2 0 IY 2
+steel 1 0 IY 6
+stereo 3 0 EH 2
+sting 1 0 IH 2
+stingers 2 0 IH 2
+store 1 0 AO 5
+stores 1 0 AA 1 AO 1
+stories 2 0 AO 2
+story 2 0 AO 8
+suicide 3 0 UW 2 UH 2
+suicides 3 0 UH 2
+superman 3 2 AE 2
+support 2 1 AO 2
+sure 1 0 AO 8 UW 2
+swass 1 0 AA 2
+swear 1 0 EH 6
+swing 1 0 IH 6
+take 1 0 EY 99 IH 1
+tan 1 0 AY 1 OW 1 AE 1
+tang 1 0 AY 4 AE 2
+tanqueray 3 0 AE 3
+taya 2 0 AY 2
+tear 1 0 EH 5 IH 2
+tearing 2 0 EH 4
+tears 1 0 IH 6
+tell 1 0 EH 86 IH 1
+ten 1 0 EH 14 IH 3
+thang 1 0 AE 9 EY 4 IH 1
+thank 1 0 AE 6
+thankful 2 0 AE 2
+thanks 1 0 AE 2 AY 1
+they'll 1 0 EH 4
+thigh 1 0 AY 3
+thing 1 0 IH 41 AE 7
+things 1 0 IH 29
+think 1 0 IH 69
+thinking 2 0 IH 14 AE 1
+thinks 1 0 IH 7
+thou 1 0 OW 1 AW 1
+throwing 2 0 OW 5 UW 1
+tie 1 0 AY 4
+tips 1 0 IH 2 IY 1
+tired 2 0 AY 4
+tires 2 0 AY 2
+ton 1 0 AA 1 AH 1
+tools 1 0 UW 2
+tour 1 0 UW 2 AO 1
+toward 1 0 AO 2
+toyo 2 0 OY 2
+tri 1 0 AY 3
+try 1 0 AY 41
+trying 2 0 AY 18
+tunechi 2 1 IY 2
+tupac 2 1 AA 1 AE 1
+twenty 2 0 EH 3
+ty 1 0 AY 2 IY 1
+ugh 1 0 UH 5
+upon 2 1 AA 4
+valley 2 0 AE 2
+venom 2 0 IH 1 EH 1
+versatile 3 2 AY 2
+very 2 0 EH 15
+violate 3 0 AY 4
+vuitton 2 1 AA 4
+waist 1 0 EY 4 IH 1
+wan 1 0 AA 3 AY 1
+wanna 2 0 AA 118
+want 1 0 AA 70 OW 4
+wanted 2 0 AA 14
+wanting 2 0 AA 6
+wants 1 0 AA 4
+war 1 0 AO 6
+warn 1 0 AO 2
+warren 2 0 AA 3
+we'll 1 0 IY 6 IH 4
+wear 1 0 EH 15
+wearing 2 0 EH 8
+weary 2 0 IH 3 EH 1
+weekend 2 1 EH 2
+weird 1 0 IH 1 EH 1
+went 1 0 EH 37 IH 1
+wheeling 2 0 IY 1 IH 1
+wheels 1 0 IY 2
+whereever 3 0 EH 4 EY 1
+whoomp 1 0 UW 4
+wiggida 3 1 IH 3
+wind 1 0 IH 2
+women 2 0 IH 23 UH 2
+won 1 0 AH 3 AA 1
+wore 1 0 AO 3
+yankee 2 0 AE 3
+ye 1 0 EY 4
+yea 1 0 EY 2
+year 1 0 IH 3
+years 1 0 IH 23
+yesterday 3 2 EY 5
+york 1 0 AO 7 AA 1
+you'd 1 0 UW 9
+you'll 1 0 UH 23
+yours 1 0 AO 6
+yourself 2 0 ER 8
+yup 1 0 AH 2 EH 2

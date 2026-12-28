@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 DICTIONARY = Path(__file__).with_name("dictionary") / "cmudict.gz"
+SPOKEN = DICTIONARY.with_name("spoken.txt")
 # Pronunciation only, so "accent" and not "dialect". Named for a place, but these sounds are part of rap in general, whoever
 # is rapping. Many come from African American English, some are shared with Southern or New York speech; sources are in docs/rap-reference.md.
 ACCENTS = {"standard": "General American", "southern": "Southern (“ride” like “rahd”)",
@@ -139,17 +140,6 @@ souljas=S OW1 L JH AH0 Z; souljah=S OW1 L JH AH0; soldja=S OW1 L JH AH0; soldier
 etc=EH0 T S EH1 T ER0 AH0; mr=mister; mrs=missus; ms=miss; dr=doctor; st=street; vs=versus; ok=OW2 K EY1; okay=OW2 K EY1; cafe=K AH0 F EY1
 """
 SLANG = dict(e.strip().split("=", 1) for e in re.split(r"[;\n]", _SLANG) if "=" in e)
-
-# How rappers also say some ordinary words, whatever the lyrics spell: "forget" as "fuh-git", "ten" as "tin".
-# Learned from the pronunciations Condit-Schultz (MCFlow) wrote down: at least two songs and 15% of a word's uses.
-# These are added to the dictionary's pronunciation, never put in its place.
-_SPOKEN = """
-against=AH0 G IH1 N S T; bathroom=B AE1 TH R UH2 M; benz=B IH1 N Z; catch=K EH1 CH; center=S IH1 N T ER0; cents=S IH1 N T S
-end=IH1 N D; ends=IH1 N D Z; feeling=F IH1 L IH0 NG; feelings=F IH1 L IH0 NG Z; forget=F ER0 G IH1 T; less=L IH1 S; minute=M IH1 N IH0 T
-pen=P IH1 N; president=P R EH1 Z AH0 D IH0 N T; record=R EH1 K IH0 D; records=R EH1 K IH0 D Z; room=R UH1 M; she'll=SH IH1 L
-ten=T IH1 N; they'll=DH EH1 L; you'll=Y UH1 L
-"""
-SPOKEN = {w: tuple(p.split()) for w, p in (e.strip().split("=") for e in re.split(r"[;\n]", _SPOKEN) if "=" in e)}
 
 
 # ---- pronunciation -------------------------------------------------------------------------------
@@ -345,8 +335,7 @@ def _pronounce(word):
     """(pronunciations, guessed) for a cleaned lower-case word."""
     found = _known(word)
     if found:
-        also = SPOKEN.get(word)
-        return found + ((also,) if also and also not in found else ()), False
+        return found, False
     if any(c.isdigit() for c in word):
         return _by_number(word), True
     if "-" in word:
@@ -539,6 +528,78 @@ def _split(word, vowels):
 
 # ---- sounds --------------------------------------------------------------------------------------
 
+# How often rappers say a vowel another way, by what follows it: "ten" as "tin", "feeling" as "filling".
+# Counted, like dictionary/spoken.txt, from the pronunciations Condit-Schultz wrote down in MCFlow (stressed syllables,
+# at least three songs, no shift above half). Small words are left out: "and" is often "in", but "candy" is not "cindy".
+SHIFTS = {
+    ("AA", "N"): {"OW": .02},
+    ("AE", "L"): {"AA": .06},
+    ("AE", "NG"): {"EY": .04},
+    ("AO", "R"): {"AA": .04, "UW": .02},
+    ("AY", "-"): {"IY": .03},
+    ("EH", "N"): {"IH": .11},
+    ("EH", "R"): {"EY": .04},
+    ("EY", "L"): {"EH": .10},
+    ("IH", "NG"): {"AE": .02},
+    ("IH", "R"): {"EH": .02},
+    ("IY", "L"): {"IH": .13},
+    ("UW", "L"): {"UH": .17},
+    ("UW", "M"): {"UH": .19},
+    ("UW", "R"): {"AO": .50},
+}
+HEARD_WEIGHT = 4  # a word's own record counts for more than its sound's once it was heard this often
+HEARD_LEAST = .05  # a pronunciation less likely than this is left out
+SAID = .5  # how much an unlikely pronunciation counts against a rhyme
+_heard = None
+
+
+def _spoken():
+    """{(word, syllables, which one): {vowel: times heard}}, loaded on first use."""
+    global _heard
+    if _heard is None:
+        found = {}
+        with open(SPOKEN, encoding="utf-8") as f:
+            for line in f:
+                if line[0] != "#":
+                    word, n, k, *counts = line.split()
+                    found[word, int(n), int(k)] = {v: int(c) for v, c in zip(counts[::2], counts[1::2])}
+        _heard = found
+    return _heard
+
+
+def _follows(coda):
+    return "-" if not coda else coda[0] if coda[0] in ("N", "M", "NG", "L", "R") else "C"
+
+
+@lru_cache(20000)
+def _likely_vowels(word, n, k, options):
+    """{vowel: how likely} for the k-th of a word's n syllables, given its dictionary (vowel, consonants after) options."""
+    if word in FUNCTION_WORDS:
+        return {v: 1 / len({v for v, _ in options}) for v, _ in options}
+    odds = dict.fromkeys((v for v, _ in options), 0)
+    for v, coda in options:
+        shifts = SHIFTS.get((v, _follows(coda)), {})
+        for u, p in shifts.items():
+            odds[u] = odds.get(u, 0) + p / len(options)
+        odds[v] += (1 - sum(shifts.values())) / len(options)
+    heard = _spoken().get((word, n, k), {})
+    total = sum(heard.values()) + HEARD_WEIGHT
+    return {v: (heard.get(v, 0) + HEARD_WEIGHT * odds.get(v, 0)) / total for v in {**odds, **heard}}
+
+
+def _shared(a, b):
+    """How likely two syllables are to have the same vowel, 0 to 1. Speakers are consistent, so "ten" and "pen" score 1."""
+    p, q = (s.odds or {v: 1 for v, _ in s.options} for s in (a, b))
+    return min(1, sum(min(x, q[v]) for v, x in p.items() if v in q))
+
+
+def _fit(lines, a, b):
+    """What unlikely pronunciations take off the odds of a rhyme between two stretches (line, first syllable, count)."""
+    (i, k, n), (j, m, _) = a, b
+    pairs = zip(lines[i].syllables[k:k + n], lines[j].syllables[m:m + n])
+    return SAID * sum(math.log(max(.02, _shared(x, y))) for x, y in pairs if x.stress and y.stress and x.mask & y.mask)
+
+
 def _accented(phones, accent):
     """[(sound, stress)] after an accent's rules."""
     p = [(x[:-1], x[-1]) if _is_vowel(x) else (x, "") for x in phones]
@@ -609,12 +670,13 @@ def _coda(a, b):
 
 
 class _Syllable:
-    __slots__ = ("mask", "weak", "stress", "options", "mid", "word", "first", "last", "start", "end", "alone", "pause")
+    __slots__ = ("mask", "weak", "stress", "options", "mid", "word", "first", "last", "start", "end", "alone", "pause", "odds")
 
-    def __init__(self, options, stress, word, first, last, start, end, alone):
+    def __init__(self, options, stress, word, first, last, start, end, alone, odds=None):
         self.options, self.stress, self.word = options, stress, word
         self.first, self.last, self.start, self.end, self.alone = first, last, start, end, alone
         self.mid = options[0][1]
+        self.odds = odds  # {vowel: how likely}, where known
         self.pause = False  # punctuation follows
         self.mask = 0
         for v, _ in options:
@@ -636,9 +698,10 @@ def _syllables(phones, accent):
     return tuple((v, s, tuple(c)) for v, s, c in out), tuple(onset)
 
 
-def _word_syllables(word, start, end, positions, options, accent):
-    """Syllables of one word, for options that all have the same number of them."""
+def _word_syllables(word, start, end, positions, options, accent, fixed=False):
+    """Syllables of one word, for options that all have the same number of them. A word the user fixed is said only that way."""
     said = [_syllables(p, accent)[0] for p in options]
+    plain = said if accent == "standard" else [_syllables(p, "standard")[0] for p in options]
     n = len(said[0])
     cuts = _split(word, tuple(v for v, _, _ in said[0]))
     out = []
@@ -653,8 +716,11 @@ def _word_syllables(word, start, end, positions, options, accent):
         a, b = cuts[k]
         s = positions[min(a, len(positions) - 1)] if k else start
         e = positions[b] if k < n - 1 and b < len(positions) else end
-        out.append(_Syllable(tuple(dict.fromkeys((x[k][0], x[k][2]) for x in said)), stress, word, k == 0, k == n - 1,
-                             s, max(e, s), n == 1))
+        ways, odds = tuple(dict.fromkeys((x[k][0], x[k][2]) for x in said)), None
+        if stress and not fixed and all(x[k] == y[k] for x, y in zip(said, plain)):  # else the accent has already changed it
+            odds = _likely_vowels(word, n, k, ways)
+            ways += tuple((v, ways[0][1]) for v, p in odds.items() if p >= HEARD_LEAST and all(v != w for w, _ in ways))
+        out.append(_Syllable(ways, stress, word, k == 0, k == n - 1, s, max(e, s), n == 1, odds))
     return out
 
 
@@ -771,7 +837,8 @@ class _Line:
                     self.guessed.append(word)
                 counts = [len(_syllables(p, accent)[0]) for p in options]
                 positions = [start + i for i in _clean(text[start:end])[1]]
-                by_count = [_word_syllables(word, start, end, positions, [p for p, c in zip(options, counts) if c == n], accent)
+                by_count = [_word_syllables(word, start, end, positions, [p for p, c in zip(options, counts) if c == n], accent,
+                                            bool(speaker._corrected(word)))
                             for n in dict.fromkeys(counts)]
                 alternates = {len(self.syllables) + len(by_count[0]): (len(self.syllables), by_count[1:])}
                 self.syllables += by_count[0]
@@ -1221,8 +1288,8 @@ DOUBT = (-1.56, -.47, -.27, .99, 1.13, -.10, 1.04, -1.07, -.92, .15, -.23, -.44,
 SURE, KEEP, BLEND, CLOSE = .45, .52, .5, .3  # link from these odds, keep a link from these, how well a third member must fit, and show as possible
 
 
-def _odds(weights, clues):
-    return 1 / (1 + math.exp(-sum(w * c for w, c in zip(weights, clues))))
+def _odds(weights, clues, fit=0):
+    return 1 / (1 + math.exp(-sum(w * c for w, c in zip(weights, clues)) - fit))
 
 
 def _clues(lines, a, b, owned, crowd, thick=0):
@@ -1303,7 +1370,7 @@ def _drop_doubtful(lines, groups):
     """Undo links inside lines that the clues speak against. Matches of four or more syllables are too rarely chance to doubt."""
     best = {}
     for s, t, a, b in _held(lines, groups):
-        p = 1 if a[2] > 3 else _odds(DOUBT, _far_clues(lines, a, b, len(groups.members[groups.spans[s][3]])))
+        p = 1 if a[2] > 3 else _odds(DOUBT, _far_clues(lines, a, b, len(groups.members[groups.spans[s][3]])), _fit(lines, a, b))
         for sid in (s, t):
             best[sid] = max(best.get(sid, 0), p)
     for sid, p in best.items():
@@ -1349,7 +1416,7 @@ def _link_likely(lines, groups, least=None, sure=True):
         owned = (one != {None}) + (two != {None})
         if owned == 2 or len(one) > 1 or len(two) > 1:
             continue
-        p = odds[a[:2], b[:2]] = _odds(LIKELY, _clues(lines, a, b, owned, crowd, thick))
+        p = odds[a[:2], b[:2]] = _odds(LIKELY, _clues(lines, a, b, owned, crowd, thick), _fit(lines, a, b))
         if p >= least:
             pairs.append((-p, a, b))
     for _, a, b in sorted(pairs):
@@ -1441,7 +1508,7 @@ def _link_wide(lines, groups):
     """Rhymes between syllables the stricter steps never look at, kept only when the clues make a real one likely."""
     odds, pairs = {}, []
     for a, b, one, two, crowd, thick in list(_wide_pairs(lines, groups)):
-        p = odds[a[:2], b[:2]] = _odds(WIDE, _wide_clues(lines, groups, a, b, one, two, crowd, thick))
+        p = odds[a[:2], b[:2]] = _odds(WIDE, _wide_clues(lines, groups, a, b, one, two, crowd, thick), _fit(lines, a, b))
         if p >= WIDER:
             pairs.append((-p, a, b))
     for _, a, b in sorted(pairs):
