@@ -1,6 +1,6 @@
 # Where the rhyme colors fall short, and why
 
-Checked on 28 December 2026 with version 1.0.0. This is every expert-marked English rap verse found so far: 124 songs marked by Nathaniel Condit-Schultz ([MCFlow](https://doi.org/10.18061/emr.v11i2.4961)) and 290 verses marked by Mitchell Ohriner (for [*Flow*](https://doi.org/10.1093/oso/9780190670412.001.0001)). About half helped the app learn, so this is a study of its mistakes, not a fresh test. The [README](../README.md#how-far-to-trust-the-rhymes) has the fair scores.
+Checked on 28 December 2026 with version 1.0.0. This is every expert-marked English rap verse found so far: 124 songs marked by Nathaniel Condit-Schultz ([MCFlow](https://doi.org/10.18061/emr.v11i2.4961)) and 290 verses marked by Mitchell Ohriner (for [*Flow*](https://doi.org/10.1093/oso/9780190670412.001.0001)). The breakdowns use 265 of Ohriner's verses. The other 25, from songs looked at during earlier checks, were scored on their own: 82% right and 62% found. About half of the rest helped the app learn, so this is a study of its mistakes, not a fresh test. The [README](../README.md#how-far-to-trust-the-rhymes) has the fair scores.
 
 ## The weak point
 
