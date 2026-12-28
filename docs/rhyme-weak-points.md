@@ -298,6 +298,27 @@ Tested on the 124 MCFlow songs, which come with a year, a tempo and the beat eac
 - **Why the first test misled.** With both researchers' verses to learn from, the same step scores 0.619 on MCFlow without the year and 0.627 with it. The year mostly says that older songs rhyme less inside lines. It does not help tell a real pair from a chance one within an era.
 - **Where the years came from.** MCFlow gives its own. For the second researcher's 265 verses, 84 came from the data and 181 were filled in from memory by an AI, so some may be off by a year or two.
 
+### Should newer and older songs be treated differently?
+
+*Also 28 Dec 2026. Tested because the newer songs above seemed to gain from the year. Nothing was adopted.*
+
+All scores are on artists the trees had not learned from, shown as right / found.
+
+| Era (songs) | 1.3.0 | With the year | 1.3.0, stricter | 1.3.0, looser |
+|---|---|---|---|---|
+| 1979–92 (46) | 87.4% / 80.8% | 88.8% / 78.9% | 89.3% / 79.9% | 85.5% / 81.6% |
+| 1993–96 (44) | 89.4% / 68.2% | 87.5% / 69.6% | 90.2% / 66.3% | 87.7% / 71.0% |
+| 1997–2003 (107) | 86.1% / 67.9% | 84.6% / 68.9% | 87.7% / 65.6% | 84.3% / 69.8% |
+| 2004–09 (90) | 83.8% / 70.2% | 84.0% / 69.7% | 85.3% / 68.2% | 82.1% / 71.9% |
+| 2010–18 (102) | 81.7% / 63.1% | 83.2% / 62.4% | 83.6% / 61.3% | 80.2% / 65.6% |
+| All | 85.5% / 69.9% | 85.5% / 69.7% | 87.1% / 68.0% | 83.8% / 71.8% |
+
+- **The year mostly works as a strictness dial.** It makes the app stricter on the oldest and newest songs and looser on those from 1993 to 2003.
+- **The gain on nine recent songs was small in number:** seven fewer wrong links, in three songs. Simply being stricter gives the same 86% right there, but finds a little less (74.5% against 77.8%).
+- **Using the year's trees only in the eras where they help** made no reliable difference. Whether it came out slightly ahead or behind depended on how much being right counts against finding more.
+- **Separate trees for songs before and since 1997** did no better: 85.0% / 69.9%. Each set has fewer songs to learn from.
+- **A strictness for each era,** chosen on some artists and scored on others, beat one strictness for all by 0.1 to 0.2 points of balance between right and found. That is too little to depend on looking up every song's year, which reissues can get wrong.
+
 ## Signs of how well a song will go
 
 | What the app can see | Lowest third of verses | Middle | Highest third |
