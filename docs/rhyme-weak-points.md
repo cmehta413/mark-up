@@ -49,6 +49,6 @@ So the voice matters much more than the beat. The app, which also uses groups of
 
 ## What to try next
 
-1. **Show likely rhymes as "possible".** Many misses are pairs the app has already weighed and found too close to call.
+1. **Show likely rhymes as "possible". Done after 1.0.0.** Pairs with odds of 30% to 45% now get a dashed outline. Across all these verses that adds 1,649 possible rhymes, 1.5 for every ten lines, and 39% of them are right. Shuffled lyrics produce about as many (1.7), so a possible rhyme is a reason to listen, not evidence of one. A lower cutoff added more but was right less often.
 2. **Allow rapped vowels word by word,** such as short "e" with short "i" when the consonants match, instead of one accent for a whole song.
 3. **Find newer marked verses.** Ben Duinker's [2020 dissertation](https://doi.org/10.82308/5425) covers 472 verses from 160 songs, rhyme included. No download of the marks was found, so they would have to be requested.

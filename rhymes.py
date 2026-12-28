@@ -812,6 +812,7 @@ class _Groups:
         self.owner = [[None] * len(l.syllables) for l in lines]
         self.spans = []   # [line, first, stop, group, sure]
         self.members = {}  # group: [span ids]
+        self.close = set()  # span ids that are close calls
 
     def add(self, group, line, first, stop, sure=True):
         slots = self.owner[line]
@@ -1205,7 +1206,7 @@ LIKELY = (-2.38, -.32, .61, .36, .88, .12, 1.65, -.63, -.47, .34, -.33, -.38, .1
 DOUBT = (-1.56, -.47, -.27, .99, 1.13, -.10, 1.04, -1.07, -.92, .15, -.23, -.44, 0, .07, 1.32, 1.18, .35, .35, -.02,
     -.13, -.56, -.29, -.12, 0, -.10, .45, -.21, .05, 0, .44, 0, .60, .58, .23, .07, .62, .73, .07, .79, .49, .08, .42,
     .92, .64, -.22, .93, -.42, -.63)
-SURE, KEEP, BLEND = .45, .52, .5  # link from these odds, keep a link from these, and how well a third member must fit
+SURE, KEEP, BLEND, CLOSE = .45, .52, .5, .3  # link from these odds, keep a link from these, how well a third member must fit, and show as possible
 
 
 def _odds(weights, clues):
@@ -1297,15 +1298,16 @@ def _near_pairs(lines, groups):
                 yield (i, k, n), (j, m, n), one, two, len(found) - 1, (thick[i] + thick[j]) / 2
 
 
-def _link_likely(lines, groups):
-    """Nearby rhymes the stricter rules leave out, where the clues together make a real one likely."""
-    odds, pairs = {}, []
+def _link_likely(lines, groups, least=None, sure=True):
+    """Nearby rhymes the stricter rules leave out, where the clues together make a real one likely.
+    With sure=False, the close calls: shown faintly, and never changing what the sure rhymes look like."""
+    odds, pairs, least = {}, [], least or SURE
     for a, b, one, two, crowd, thick in list(_near_pairs(lines, groups)):
         owned = (one != {None}) + (two != {None})
         if owned == 2 or len(one) > 1 or len(two) > 1:
             continue
         p = odds[a[:2], b[:2]] = _odds(LIKELY, _clues(lines, a, b, owned, crowd, thick))
-        if p >= SURE:
+        if p >= least:
             pairs.append((-p, a, b))
     for _, a, b in sorted(pairs):
         ids = [{groups.owner[i][c] for c in range(k, k + n)} for i, k, n in (a, b)]
@@ -1317,14 +1319,20 @@ def _link_likely(lines, groups):
         if one is None and two is None:
             group = groups.new()
         else:
+            home = groups.members[groups.spans[two if one is None else one][3]]
+            if not sure and len(home) < 2:  # its partners were undone, so it is a close call too
+                groups.spans[home[0]][4] = False
+                groups.close.add(home[0])
             group, at = groups.spans[two if one is None else one][3], (a if one is None else b)[:2]
             fits = [max(odds.get(tuple(sorted((at, (line, k)))), 0) for k in range(first, stop))
                     for line, first, stop, *_ in (groups.spans[s] for s in groups.members[group]) if abs(line - at[0]) <= 1]
-            if fits and sum(fits) / len(fits) < SURE * BLEND:
+            if fits and sum(fits) / len(fits) < least * BLEND:
                 continue
         for sid, (i, k, n) in ((one, a), (two, b)):
             if sid is None:
-                groups.add(group, i, k, k + n)
+                sid = groups.add(group, i, k, k + n, sure)
+                if not sure:
+                    groups.close.add(sid)
 
 
 def _link_possible(lines, others, groups):
@@ -1379,16 +1387,18 @@ def analyse(lines, accent="standard", corrections=None):
     _drop_doubtful(used, groups)
     _link_likely(used, groups)
     _link_possible(used, [[_Line(lines[i], speaker, a) for i in real] for a in ACCENTS if a != accent], groups)
+    _link_likely(used, groups, CLOSE, sure=False)
 
     kept = {g for g, ids in groups.members.items() if len(ids) > 1}
     spans = []
     for sid, (line, first, stop, group, sure) in enumerate(groups.spans):
         s = used[line].syllables
         if group in kept and sid in groups.members[group] and s[stop - 1].end > s[first].start:
-            spans.append({"line": real[line], "start": s[first].start, "end": s[stop - 1].end, "group": group, "sure": sure})
+            spans.append({"line": real[line], "start": s[first].start, "end": s[stop - 1].end, "group": group, "sure": sure,
+                          "why": "" if sure else "close" if sid in groups.close else "accent"})
     spans.sort(key=lambda s: (s["line"], s["start"]))
     order = {}
-    for s in spans:
+    for s in sorted(spans, key=lambda s: not s["sure"]):  # possible rhymes come last, so they never shift the colors of sure ones
         s["group"] = order.setdefault(s["group"], len(order))
     return {"spans": spans, "guessed": list(dict.fromkeys(w for l in parsed for w in l.guessed)),
             "unknown": list(dict.fromkeys(w for l in parsed for w in l.unknown))}

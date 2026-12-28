@@ -13,7 +13,7 @@ Design: `features-design.md`. Standard library Python 3.10+, plain JS, no depend
 - `lines`: list of str, one per lyric line; blank lines stay so indexes match.
 - `accent`: `standard`, `southern`, `new_york`, `st_louis`. Unknown value: ValueError.
 - `corrections`: `{word: sounds_like}`, lower-case; `sounds_like` is one or more ordinary words.
-- span: `{"line": int, "start": int, "end": int, "group": int, "sure": bool}`, character offsets into the original line, not overlapping within a line, sorted. `group` starts at 0 in order of appearance. `sure` is false for links that only work under another accent.
+- span: `{"line": int, "start": int, "end": int, "group": int, "sure": bool, "why": str}`, character offsets into the original line, not overlapping within a line, sorted. `group` starts at 0 in order of appearance, sure rhymes first. `sure` is false for possible rhymes, and `why` says which kind: `close` for a close call, `accent` for one that only works under another accent.
 - `guessed`: words pronounced by rule or spelling; `unknown`: words left out. Lower-case, unique, in order.
 - `can_say(text) -> bool`: every word in `text` has a pronunciation.
 - `ACCENTS`: dict of accent id to label.

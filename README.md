@@ -90,7 +90,7 @@ Turn on **Show rhymes** and words that rhyme share a color, including slant, int
 
 <img alt="Rhyme stats: rhyme density, end rhymes, internal rhymes per line, rhyme patterns and lengths, and a chart through the song." src="docs/images/stats.jpg">
 
-It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. You can correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
+It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. A dashed outline marks a **possible rhyme**, a close call to judge by ear. You can hide those, correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
 
 ### Spot repetition, similes and ad-libs
 
@@ -220,6 +220,8 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 - **Where the app does worst.** On three dense Kendrick Lamar passages charted by Wadsworth and Needle ([2022](#sources)), only 72% was right and 31% found. They also count repeated phrases, alliteration and looser vowel matches, which the app leaves out, but it does miss a lot in verses like these.
 
 **Why it misses rhymes.** A [study of its mistakes](docs/rhyme-weak-points.md) points mostly to things lyrics do not show: which syllables were stressed and how words were pronounced. More songs to learn from would probably not help much, and experts disagree on many of the same rhymes.
+
+**Possible rhymes.** Close calls get a dashed outline, about 1.5 for every ten lines. They are not counted in the scores above, the rhyme scheme or the stats. The two researchers marked about 4 in 10 of them as rhymes. With them included, the app finds about 55% of rhymes inside lines instead of 50%, measured on verses it partly learned from.
 
 **What the scores cannot tell you**
 

@@ -96,7 +96,7 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .rhyme-tools details, .rhyme-tools .hint { flex-basis: 100%; }
 .rhyme-tools summary { cursor: pointer; }
 .rhyme-tools form { margin-top: 10px; }
-.rhyme-tools input { width: 140px; }
+.rhyme-tools input:not([type=checkbox]) { width: 140px; }
 .hint { margin: 0; color: var(--muted); font-size: 14px; }
 .hint:empty { display: none; }
 .corrections { padding: 0; list-style: none; }
@@ -183,7 +183,12 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .line .rh.begins { border-left-width: 1.5px; border-top-left-radius: 10px; border-bottom-left-radius: 10px; padding-left: 5px; }
 .line .rh.ends { border-right-width: 1.5px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; padding-right: 5px; }
 .rh1 { color: var(--rh1); } .rh2 { color: var(--rh2); } .rh3 { color: var(--rh3); } .rh4 { color: var(--rh4); } .rh5 { color: var(--rh5); } .rh6 { color: var(--rh6); } .rh7 { color: var(--rh7); } .rh8 { color: var(--rh8); }
-.rh.maybe { font-weight: 400; font-style: italic; }
+/* Possible rhymes: a dashed outline and no tint, so they never pass for a sure one. */
+.rh.maybe { font-weight: 400; }
+.row .line .rh.maybe { border: 0 dashed color-mix(in srgb, currentColor 80%, transparent); border-block-width: 1.5px; }
+.row .line .rh.maybe.begins { border-left-width: 1.5px; }
+.row .line .rh.maybe.ends { border-right-width: 1.5px; }
+.row .line .rh.maybe:not(.hl1, .hl2, .hl3, .hl4, .hl5) { background: none; }
 .toolbar { position: absolute; z-index: 3; display: grid; gap: 8px; width: max-content; max-width: calc(100vw - 16px); padding: 14px 18px; background: var(--panel); border: 2px solid var(--ink); border-radius: var(--radius); }
 .toolbar div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .toolbar .kind { width: 74px; font-size: 14px; color: var(--muted); }

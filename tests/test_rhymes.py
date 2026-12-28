@@ -26,14 +26,16 @@ class Base(unittest.TestCase):
         self.assertEqual(order, sorted(order))
         last, seen = {}, []
         for s in result["spans"]:
-            self.assertEqual(set(s), {"line", "start", "end", "group", "sure"})
+            self.assertEqual(set(s), {"line", "start", "end", "group", "sure", "why"})
             self.assertIs(type(s["sure"]), bool)
+            self.assertIn(s["why"], ("",) if s["sure"] else ("close", "accent"))
             self.assertLess(s["start"], s["end"])
             self.assertLessEqual(s["end"], len(lines[s["line"]]))
             self.assertGreaterEqual(s["start"], last.get(s["line"], 0))
             last[s["line"]] = s["end"]
             text = lines[s["line"]][s["start"]:s["end"]]
             self.assertEqual(text, text.strip())
+        for s in sorted(result["spans"], key=lambda s: not s["sure"]):  # sure rhymes are numbered first
             if s["group"] not in seen:
                 seen.append(s["group"])
         self.assertEqual(seen, list(range(len(seen))))
@@ -388,6 +390,8 @@ class DenseVerses(Base):
         self.assertValid(r, lines)
         found = {}
         for x in r["spans"]:
+            if not x["sure"]:
+                continue
             for word in lines[x["line"]][x["start"]:x["end"]].lower().replace(",", "").split():
                 found[word] = x["group"]
         return found
@@ -435,6 +439,21 @@ class DenseVerses(Base):
     def test_plain_talk_stays_plain(self):
         self.assertEqual(self.groups("the kitchen in the winter had a table and a lamp", "my uncle fixed the engine on a Sunday after church"), {})
         self.assertEqual(self.groups("we ate some bread and went to see the garden", "the neighbor came and asked about the car"), {})
+
+    def test_close_calls_are_shown_as_possible(self):
+        found = run("cold noon in a small room with a window")["spans"]
+        self.assertEqual([(x["start"], x["sure"], x["why"]) for x in found], [(5, False, "close"), (21, False, "close")])
+        self.assertEqual(found[0]["group"], found[1]["group"])
+
+    def test_close_calls_never_change_a_sure_rhyme(self):
+        rnd = random.Random(11)
+        bank = ("noon room feeling building kitchen engine winter thinner table label heart start road rolled again pen the a "
+                "in on my with and you it me flow throw night light mind time placed it taste it").split()
+        for _ in range(60):
+            lines = [" ".join(rnd.choice(bank) for _ in range(10)) for _ in range(8)]
+            sure = [x for x in run(*lines)["spans"] if x["sure"]]
+            with mock.patch.object(rhymes, "CLOSE", 2):  # no close calls at all
+                self.assertEqual(sure, [x for x in run(*lines)["spans"] if x["sure"]])
 
     def test_each_clue_has_a_weight(self):
         lines = [rhymes._Line(t, rhymes._Speaker(), "standard") for t in ("a cat", "a hat")]
