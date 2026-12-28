@@ -1,7 +1,8 @@
 """Devices that can be spotted from the words alone: forms of repetition, alliteration, similes and ad-libs.
 
 Terms follow standard rhetoric: anaphora (lines that open alike), epistrophe (lines that close alike), anadiplosis (a line
-opening with the last line's ending), epizeuxis (words said again at once). See docs/rap-reference.md."""
+opening with the last line's ending), epizeuxis (words said again at once). The rules were checked on lines that scholars print
+as examples of each device: tests/scholars.py. See docs/rap-reference.md."""
 import re
 
 import rhymes
@@ -12,18 +13,32 @@ KINDS = {  # sign, name, what it means. R and /p/ are common signs; the rest is 
     "epistrophe": ("…a …a", "epistrophe", "nearby lines close with the same words"),
     "anadiplosis": ("…a a…", "anadiplosis", "a line opens with the words that closed the last one"),
     "epizeuxis": ("a a", "epizeuxis", "words said again straight away"),
-    "alliteration": ("/p/", "alliteration", "three or more words in a row start with the same sound"),
-    "simile": ("≈", "simile", "a likely comparison, using “like a” or “as … as a”"),
+    "alliteration": ("/p/", "alliteration", "words close together start with the same sound: three in a row, or a pair joined by “and”"),
+    "simile": ("≈", "simile", "a likely comparison, using “like” or “as”"),
     "adlib": ("( )", "ad-lib", "words in brackets: an ad-lib or a backing vocal")}
 IPA = {"CH": "tʃ", "JH": "dʒ", "TH": "θ", "DH": "ð", "SH": "ʃ", "ZH": "ʒ", "HH": "h", "Y": "j"}  # other sounds are written as they are
 ALIKE = 3  # words in a row that make alliteration
 NEAR = 2  # lines apart that still sound like one pattern
 SMALL = rhymes.FUNCTION_WORDS | rhymes.AD_LIBS
 STARTERS = {"a", "an", "some"}  # "like a" compares with a thing; "like they" and "like when" mostly do not
+OWNERS = set("the my your his her our their".split())
+LEADS = OWNERS | set("a an and but or for that this these those so then even cause 'cause in of to with".split())  # may come before a repeated word
 CLAUSE = set("and but or so cause 'cause cuz because when while if that i i'm".split())  # a simile is over by here
 # Before "like", these make it a verb or a filler: "I like the", "would like a".
 LIKERS = set("""i you we they he she who to don't didn't doesn't do did really also i'd you'd we'd they'd he'd she'd would might
-may i'll never just and or but if was were be been is it's that's all i'm""".split())
+may i'll never if everybody nobody somebody""".split())
+QUOTERS = {"i'm", "it's", "that's", "all"}  # "I'm like a match" compares; "I'm like, whoa" does not
+# "Cold as ice": describing words that Wilstach's Dictionary of Similes (1924 edition) often has before a lone "as".
+QUALITIES = set("""sweet soft white bright fair pure clear swift pale fresh black calm light thick cold red free dark silent still true
+beautiful happy smooth dull mild dead strong sad chaste dry gay straight fast deep useless busy firm blind fierce lovely wild bare
+keen loud quiet hard sharp plain clean hot proud warm quick stiff vain gentle graceful naked merry thin tender blue rich weak drunk
+mute faint glad green motionless safe barren false flat foolish round deaf yellow high noisy rare helpless hollow hungry restless
+slow bitter harmless lonely peaceful strange low careless brown loose poor wide fat cool dim pleasant plump stupid tight bald
+crooked cruel fickle frail grim mad pretty rigid heavy mean jealous rough solid brave holy humble lazy lean nimble sacred silly
+sleek blunt ugly tough sour vast young big old tall small""".split())
+MEASURES = set("much many long soon far well good".split())  # "as long as", "as far as" are not comparisons with a thing
+NOT_THINGS = set("""i you we they he she it i'm you're we're they're he's she's it's can could me mine us him them this that these those
+ever another everyday whoa ugh duh burp look going""".split())
 
 
 class _Words:
@@ -70,7 +85,7 @@ def _runs(lines, real, end):
                     seen.add(tuple(words))
             words = lines[real[k]].words
             part = words[-n:] if end else words[:n]
-            need = 2 if n >= 3 or _content(part) and (n == 2 or end) else 3 if n == 2 or _content(part) else 4
+            need = 2 if n >= 3 or _content(part) and (n == 2 or end) else 3 if n == 2 or end or _content(part) else 4
             if len(seen) >= need and len(words) > n:  # the same whole line again is a refrain, not this
                 best = [real[m] for m in run], n
                 break
@@ -81,31 +96,66 @@ def _runs(lines, real, end):
 
 
 def _alliteration(line):
-    """Different words in a row that start with the same consonant sound. Small words between them do not count, but any other
-    word breaks the run: looser rules found little more in real verses than in shuffled words."""
+    """Runs of different words that start with the same consonant sound, small words between them left out: three in a row, or
+    two joined by "and". Any other pair is not marked: in real verses pairs are hardly commoner than in shuffled words."""
     heard = [(k, w, rhymes.first_sound(w)) for k, w in enumerate(line.words) if w not in SMALL]
-    run = []
+    runs, run = [], []
     for item in heard + [(None, None, None)]:
         if run and (not item[2] or item[2] != run[-1][2]):
-            if len({w for _, w, _ in run}) >= ALIKE:
-                yield [k for k, _, _ in run]
+            if len({w for _, w, _ in run}) > 1:
+                runs.append(run)
             run = []
         if item[2]:
             run.append(item)
+    for run in runs:
+        joined = any(b[0] - a[0] == 2 and line.words[a[0] + 1] in ("and", "n", "or") and a[1] != b[1] for a, b in zip(run, run[1:]))
+        if joined or len({w for _, w, _ in run}) >= ALIKE:
+            yield [k for k, _, _ in run]
 
 
 def _similes(line):
     words = line.words
     for k, w in enumerate(words):
-        if w == "like" and k + 2 < len(words) and words[k + 1] in STARTERS and not (k and words[k - 1] in LIKERS):
+        before, after = words[k - 1] if k else "", words[k + 1:k + 2]
+        if not after:
+            continue
+        if w == "like":
+            thing = after[0] in STARTERS | OWNERS
+            # "Treat you like a slave", but not "you like a party".
+            them = before == "you" and after[0] in STARTERS and k > 1 and words[k - 2] not in SMALL
+            if (after[0] in NOT_THINGS  # "another": "like another Helen" gives an instance, not a likeness (Gummere)
+                    or before in LIKERS and not them or not thing and (after[0] in SMALL or before in QUOTERS)
+                    or thing and k + 2 >= len(words) or before in ("feel", "feels", "felt") and after[0].endswith("ing")):
+                continue
             stop = k + 1
-        elif w == "as" and k + 3 < len(words) and words[k + 2] == "as" and words[k + 3] in STARTERS:
-            stop = k + 3
+        elif w == "as":
+            second = next((m for m in (k + 2, k + 3) if words[m:m + 1] == ["as"]), None)
+            if second and words[second - 1] not in MEASURES | SMALL:
+                stop = second + 1
+            elif before in QUALITIES and "as" not in words[max(0, k - 3):k]:
+                stop = k + 1
+            else:
+                continue
+            if stop >= len(words) or words[stop] in NOT_THINGS | CLAUSE:
+                continue
         else:
             continue
+        first = stop
         while stop < len(words) and not (words[stop] in CLAUSE and words[stop + 1:stop + 2] not in (['a'], ['an'])) and not re.search(r"[,.;:!?\u2014]", line.shown[line.at[stop - 1][1]:line.at[stop][0]]):
             stop += 1
-        yield k, stop
+        if stop > first:
+            yield k, stop
+
+
+def _doubling(x, y):
+    """(words shared, words before them) when line y opens with the words that end line x, as in "to fear, / That fear"."""
+    for lead in range(3):
+        if any(w not in LEADS for w in y[:lead]):
+            break
+        for n in range(min(8, len(x) - 1, len(y) - lead - 1), 0, -1):
+            if x[-n:] == y[lead:lead + n] and _content(x[-n:]) and x[:n] != x[-n:]:
+                return n, lead
+    return None
 
 
 def find(texts):
@@ -131,10 +181,9 @@ def find(texts):
             add(kind, [lines[i].span(i, *((len(lines[i].words) - n, len(lines[i].words)) if end else (0, n))) for i in run])
     for a, b in zip(real, real[1:]):
         x, y = lines[a].words, lines[b].words
-        for n in range(min(5, len(x) - 1, len(y) - 1), 0, -1):
-            if x[-n:] == y[:n] and _content(y[:n]) and x[:n] != y[:n]:
-                add("anadiplosis", [lines[a].span(a, len(x) - n, len(x)), lines[b].span(b, 0, n)])
-                break
+        if found := _doubling(x, y):
+            n, lead = found
+            add("anadiplosis", [lines[a].span(a, len(x) - n, len(x)), lines[b].span(b, lead, lead + n)])
     for i in real:
         words, k = lines[i].words, 0
         while k < len(words):
@@ -143,7 +192,7 @@ def find(texts):
                 part, times = words[k:k + n], 1
                 while words[k + times * n:k + (times + 1) * n] == part:
                     times += 1
-                if (times > 1 and not part[0].isdigit() and (_content(part[-1:]) or times > 2 or n > 2)
+                if (times > 1 and not part[0].isdigit() and (_content(part) or times > 2 or n > 2)
                         and n * times > best[0] * best[1]):
                     best = n, times
             n, times = best

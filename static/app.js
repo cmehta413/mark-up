@@ -186,11 +186,12 @@ function lineNames(covered) {
   return a === b ? `line ${a}` : `lines ${a}–${b}`;
 }
 
+const foundRhymes = () => (rhymes?.spans || []).filter(s => s.sure || showMaybe);
 // Rhymes the user's own marks have left with a single word, which then rhymes with nothing.
 let lonely = new Set();
 function findLonely(lines) {
   const own = marks.filter(m => m.style === "rhyme").map(m => ({ ...m, line: findLine(m, lines) })), left = new Map();
-  for (const s of rhymes?.spans || []) {
+  for (const s of foundRhymes()) {
     let from = s.start; // how far this word is covered by marks
     for (const m of own.filter(m => m.line === s.line).sort((a, b) => a.start - b.start)) if (m.start <= from) from = Math.max(from, m.end);
     left.set(s.group, (left.get(s.group) || 0) + (from < s.end ? 1 : 0));
@@ -200,7 +201,7 @@ function findLonely(lines) {
 // Splits a line into pieces wherever a highlight, underline or rhyme begins or ends.
 function paintLine(text, i, lines) {
   const here = marks.filter(m => findLine(m, lines) === i);
-  const auto = rhymes ? rhymes.spans.filter(s => s.line === i && !lonely.has(s.group)) : [];
+  const auto = foundRhymes().filter(s => s.line === i && !lonely.has(s.group));
   const used = devicesOn(i);
   const cuts = [...new Set([0, text.length, ...[...here, ...auto, ...used].flatMap(m => [m.start, m.end])])].sort((a, b) => a - b);
   const pieces = [];
@@ -217,7 +218,7 @@ function paintLine(text, i, lines) {
       else if (found) {
         group = found.group; edge = found;
         cls.push("rh rh" + (found.group % 8 + 1) + (found.sure ? "" : " maybe"));
-        if (!found.sure) says.push("May rhyme in another accent");
+        if (!found.sure) says.push(found.why === "accent" ? "Possible rhyme: works in another accent" : "Possible rhyme: a close call");
       }
     }
     const under = used.filter(over);
@@ -559,6 +560,13 @@ $("rhymes-on").onchange = () => {
   localStorage.setItem("rhymes", showRhymes ? "on" : "off");
   if (showRhymes) loadRhymes(); else { rhymes = traced = null; rhymeProblem = ""; render(); drawRhymeTools(); }
 };
+let showMaybe = localStorage.getItem("maybe") !== "off";
+$("maybe-on").checked = showMaybe;
+$("maybe-on").onchange = () => {
+  showMaybe = $("maybe-on").checked;
+  localStorage.setItem("maybe", showMaybe ? "on" : "off");
+  render();
+};
 // Pointing at a rhyme lights up everything it rhymes with.
 function trace(group) {
   traced = group;
@@ -778,7 +786,7 @@ function drawRhymeTools() {
     "Words in the same color rhyme. Colors repeat further down the song.",
     rhymes.guessed.length && `Pronunciation guessed: ${list(rhymes.guessed)}.`,
     rhymes.unknown.length && `Not checked: ${list(rhymes.unknown)}.`,
-    "Each block is one rhyme. Point at a colored word to see what it rhymes with. Italic words may rhyme in another accent."].filter(Boolean).join(" ");
+    "Each block is one rhyme. Point at a colored word to see what it rhymes with."].filter(Boolean).join(" ");
   const who = { song: "this song", artist: "this artist", all: "every song" };
   $("corrections").replaceChildren(...rhymes.corrections.map(c => {
     const li = el("li"), b = el("button", "", "Remove");

@@ -812,6 +812,7 @@ class _Groups:
         self.owner = [[None] * len(l.syllables) for l in lines]
         self.spans = []   # [line, first, stop, group, sure]
         self.members = {}  # group: [span ids]
+        self.close = set()  # span ids that are close calls
 
     def add(self, group, line, first, stop, sure=True):
         slots = self.owner[line]
@@ -1205,7 +1206,7 @@ LIKELY = (-2.38, -.32, .61, .36, .88, .12, 1.65, -.63, -.47, .34, -.33, -.38, .1
 DOUBT = (-1.56, -.47, -.27, .99, 1.13, -.10, 1.04, -1.07, -.92, .15, -.23, -.44, 0, .07, 1.32, 1.18, .35, .35, -.02,
     -.13, -.56, -.29, -.12, 0, -.10, .45, -.21, .05, 0, .44, 0, .60, .58, .23, .07, .62, .73, .07, .79, .49, .08, .42,
     .92, .64, -.22, .93, -.42, -.63)
-SURE, KEEP, BLEND = .45, .52, .5  # link from these odds, keep a link from these, and how well a third member must fit
+SURE, KEEP, BLEND, CLOSE = .45, .52, .5, .3  # link from these odds, keep a link from these, how well a third member must fit, and show as possible
 
 
 def _odds(weights, clues):
@@ -1238,6 +1239,37 @@ def _clues(lines, a, b, owned, crowd, thick=0):
 
 def _far_clues(lines, a, b, crowd):
     return _clues(lines, a, b, 0, crowd) + (b[0] - a[0] == 2, b[0] - a[0] == 3)
+
+
+NEAR = {VOWELS["EH"] | VOWELS["IH"], VOWELS["IH"] | VOWELS["IY"]}  # "again / been", "building / feeling"
+
+
+def _link_near_vowels(lines, groups):
+    """Line endings a vowel apart that close on the same sounds. Experts nearly always count these, but only at line ends."""
+    def tail(i):
+        x = lines[i].syllables
+        k = next((k for k in range(len(x) - 1, max(-1, len(x) - 3), -1) if x[k].stress == 1 and x[k].mask), None)
+        return k if k is not None and x[-1].last and x[k].word not in FUNCTION_WORDS else None
+
+    for i in range(len(lines) - 1):
+        k, m = tail(i), tail(i + 1)
+        x, y = lines[i].syllables, lines[i + 1].syllables
+        if k is None or m is None or len(x) - k != len(y) - m or _same_word(x[k].word, y[m].word):
+            continue
+        near = [_coda(c, d) for v, c in x[k].options for w, d in y[m].options if VOWELS[v] | VOWELS[w] in NEAR and c and d]
+        if not near or max(near) < .8 or x[k].mask & y[m].mask:
+            continue
+        if len(x) - k == 2 and not (x[-1].mask & y[-1].mask and _consonants(x[-1], y[-1]) >= .8):
+            continue
+        ids = [groups.owner[i][-1], groups.owner[i + 1][-1]]
+        if None not in ids:
+            continue
+        free = [(line, at) for line, at, sid in ((i, k, ids[0]), (i + 1, m, ids[1])) if sid is None]
+        if any(groups.owner[line][c] is not None for line, at in free for c in range(at, len(lines[line].syllables))):
+            continue
+        group = groups.new() if len(free) == 2 else groups.spans[next(s for s in ids if s is not None)][3]
+        for line, at in free:
+            groups.add(group, line, at, len(lines[line].syllables))
 
 
 def _held(lines, groups):
@@ -1297,15 +1329,16 @@ def _near_pairs(lines, groups):
                 yield (i, k, n), (j, m, n), one, two, len(found) - 1, (thick[i] + thick[j]) / 2
 
 
-def _link_likely(lines, groups):
-    """Nearby rhymes the stricter rules leave out, where the clues together make a real one likely."""
-    odds, pairs = {}, []
+def _link_likely(lines, groups, least=None, sure=True):
+    """Nearby rhymes the stricter rules leave out, where the clues together make a real one likely.
+    With sure=False, the close calls: shown faintly, and never changing what the sure rhymes look like."""
+    odds, pairs, least = {}, [], least or SURE
     for a, b, one, two, crowd, thick in list(_near_pairs(lines, groups)):
         owned = (one != {None}) + (two != {None})
         if owned == 2 or len(one) > 1 or len(two) > 1:
             continue
         p = odds[a[:2], b[:2]] = _odds(LIKELY, _clues(lines, a, b, owned, crowd, thick))
-        if p >= SURE:
+        if p >= least:
             pairs.append((-p, a, b))
     for _, a, b in sorted(pairs):
         ids = [{groups.owner[i][c] for c in range(k, k + n)} for i, k, n in (a, b)]
@@ -1317,14 +1350,100 @@ def _link_likely(lines, groups):
         if one is None and two is None:
             group = groups.new()
         else:
+            home = groups.members[groups.spans[two if one is None else one][3]]
+            if not sure and len(home) < 2:  # its partners were undone, so it is a close call too
+                groups.spans[home[0]][4] = False
+                groups.close.add(home[0])
             group, at = groups.spans[two if one is None else one][3], (a if one is None else b)[:2]
             fits = [max(odds.get(tuple(sorted((at, (line, k)))), 0) for k in range(first, stop))
                     for line, first, stop, *_ in (groups.spans[s] for s in groups.members[group]) if abs(line - at[0]) <= 1]
-            if fits and sum(fits) / len(fits) < SURE * BLEND:
+            if fits and sum(fits) / len(fits) < least * BLEND:
                 continue
         for sid, (i, k, n) in ((one, a), (two, b)):
             if sid is None:
-                groups.add(group, i, k, k + n)
+                sid = groups.add(group, i, k, k + n, sure)
+                if not sure:
+                    groups.close.add(sid)
+
+
+WIDE = (-2.66, .07, .33, 1.32, .24, .13, -.35, .06, .08, -.22, -.30, .07, .47, 2.73, .81, .05, .44, .57, -.05, .10,
+    -.69, .27, 0, -.24, .46, .45, .28, .72, .27, 0, .49, -.29, .18, -1.22, 0, .46, .34, -.73, -.39, .21, -.82, -.38,
+    .42, 1.73, -.25, 1.05)
+WIDER = .6  # stricter than SURE, as these pairs are real less often
+
+
+def _wide_pairs(lines, groups):
+    """Vowel matches the other steps never weigh: inside longer words, on a light syllable, or closing on other sounds.
+    (a, b, whether a is colored, whether b is, others like a, rhymes around)."""
+    seen = {(a[:2], b[:2]) for a, b, *_ in _near_pairs(lines, groups)}
+    thick = [sum(o is not None for o in row) / max(1, len(row)) for row in groups.owner]
+    for i, line in enumerate(lines):
+        x = line.syllables
+        for k, s in enumerate(x):
+            if not s.mask:
+                continue
+            found = []
+            for j in range(i, min(i + 2, len(lines))):
+                y = lines[j].syllables
+                for m in range(k + 1 if i == j else 0, len(y)):
+                    t = y[m]
+                    if not s.mask & t.mask or s.stress < 1 and t.stress < 1 or ((i, k), (j, m)) in seen or _same_word(s.word, t.word):
+                        continue
+                    tails = k + 1 == len(x) and m + 1 == len(y)
+                    if not tails and any(z.stress < 1 and z.word in FUNCTION_WORDS for z in (s, t)):
+                        continue
+                    one, two = groups.owner[i][k], groups.owner[j][m]
+                    if one is not None and two is not None:
+                        continue
+                    n = 1
+                    while (n < 3 and k + n < len(x) and m + n < len(y) and (i != j or k + n < m) and x[k + n].mask & y[m + n].mask
+                           and groups.owner[i][k + n] == one and groups.owner[j][m + n] == two):
+                        n += 1
+                    found.append((j, m, n, one, two))
+            for j, m, n, one, two in found:
+                yield (i, k, n), (j, m, n), one, two, len(found) - 1, (thick[i] + thick[j]) / 2
+
+
+def _wide_clues(lines, groups, a, b, one, two, crowd, thick):
+    (i, k, n), (j, m, _) = a, b
+    x, y = lines[i].syllables, lines[j].syllables
+    s, t = x[k], y[m]
+    con = _consonants(s, t)
+    gap = m - k if i == j else len(x) - k + m
+    ends = (k + n == len(x)) + (m + n == len(y))
+    before = k > 0 and m > 0 and bool(x[k - 1].mask & y[m - 1].mask)
+    owned = one is not None or two is not None
+    size = len(groups.members[groups.spans[one if one is not None else two][3]]) if owned else 0
+    shut = [all(c for _, c in z.options) for z in (s, t)]
+    inside = (not s.last) + (not t.last)
+    small = (s.word in FUNCTION_WORDS) + (t.word in FUNCTION_WORDS)
+    return (1, n == 2, n > 2, con, con >= .95, con < .4, not any(shut), sum(shut) == 1,
+            i == j, min(gap, 24) / 10, gap < 3, gap > 12, ends == 1, ends == 2, ends == 2 and con < .4,
+            inside == 1, inside == 2, inside == 2 and con >= .95, inside == 1 and con >= .95, inside and n > 1,
+            s.stress < 1 or t.stress < 1, small == 1, small == 2, s.first and t.first, before, s.pause and t.pause,
+            owned, min(size, 6) / 6, min(crowd, 6) / 3, thick, _same_word(x[k + n - 1].word, y[m + n - 1].word),
+            *(bool(s.mask & t.mask & bit) for bit in VOWELS.values()))
+
+
+def _link_wide(lines, groups):
+    """Rhymes between syllables the stricter steps never look at, kept only when the clues make a real one likely."""
+    odds, pairs = {}, []
+    for a, b, one, two, crowd, thick in list(_wide_pairs(lines, groups)):
+        p = odds[a[:2], b[:2]] = _odds(WIDE, _wide_clues(lines, groups, a, b, one, two, crowd, thick))
+        if p >= WIDER:
+            pairs.append((-p, a, b))
+    for _, a, b in sorted(pairs):
+        one, two = (groups.owner[i][k] for i, k, _ in (a, b))
+        if one is not None and two is not None:
+            continue
+        owned = one if one is not None else two
+        group = groups.new() if owned is None else groups.spans[owned][3]
+        for sid, (i, k, n) in ((one, a), (two, b)):
+            if sid is None:
+                stop = k + 1
+                while stop < k + n and groups.owner[i][stop] is None:
+                    stop += 1
+                groups.add(group, i, k, stop)
 
 
 def _link_possible(lines, others, groups):
@@ -1377,18 +1496,22 @@ def analyse(lines, accent="standard", corrections=None):
     _link_falling(used, groups)
     _link_singles(used, groups)
     _drop_doubtful(used, groups)
+    _link_near_vowels(used, groups)
     _link_likely(used, groups)
+    _link_wide(used, groups)
     _link_possible(used, [[_Line(lines[i], speaker, a) for i in real] for a in ACCENTS if a != accent], groups)
+    _link_likely(used, groups, CLOSE, sure=False)
 
     kept = {g for g, ids in groups.members.items() if len(ids) > 1}
     spans = []
     for sid, (line, first, stop, group, sure) in enumerate(groups.spans):
         s = used[line].syllables
         if group in kept and sid in groups.members[group] and s[stop - 1].end > s[first].start:
-            spans.append({"line": real[line], "start": s[first].start, "end": s[stop - 1].end, "group": group, "sure": sure})
+            spans.append({"line": real[line], "start": s[first].start, "end": s[stop - 1].end, "group": group, "sure": sure,
+                          "why": "" if sure else "close" if sid in groups.close else "accent"})
     spans.sort(key=lambda s: (s["line"], s["start"]))
     order = {}
-    for s in spans:
+    for s in sorted(spans, key=lambda s: not s["sure"]):  # possible rhymes come last, so they never shift the colors of sure ones
         s["group"] = order.setdefault(s["group"], len(order))
     return {"spans": spans, "guessed": list(dict.fromkeys(w for l in parsed for w in l.guessed)),
             "unknown": list(dict.fromkeys(w for l in parsed for w in l.unknown))}
@@ -1402,10 +1525,18 @@ def can_say(text):
 
 
 def first_sound(word):
-    """The consonant sound a word starts with, or None: K for "crown" and "king", F for "phone". SP, ST and SK count as
-    sounds of their own, as they do in alliterative verse."""
+    """The consonant sound a word alliterates on, or None: K for "crown" and "king", F for "phone". It opens the stressed
+    syllable, so "below" goes with "long" and not with "bold". SP, ST and SK count as sounds of their own, as they do in
+    alliterative verse."""
     options, _ = _Speaker().say(word)
-    onset = options and _syllables(options[0], "standard")[1]
+    if not options:
+        return None
+    phones = options[0]
+    stop = next((i for i, p in enumerate(phones) if p[-1] in "12"), None) or next((i for i, p in enumerate(phones) if p[-1].isdigit()), 0)
+    start = stop
+    while start and not phones[start - 1][-1].isdigit():
+        start -= 1
+    onset = phones[start:stop] if not start else phones[max(start, stop - 1):stop]  # inside a word, only the consonant next to the vowel is sure
     return None if not onset else tuple(onset[:2]) if onset[0] == "S" and tuple(onset[1:2]) in (("P",), ("T",), ("K",)) else tuple(onset[:1])
 
 

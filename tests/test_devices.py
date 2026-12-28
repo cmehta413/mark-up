@@ -1,6 +1,8 @@
+import collections
 import unittest
 
 import devices
+from tests.scholars import GOLD
 
 
 def found(*lines):
@@ -43,8 +45,53 @@ class Wordplay(unittest.TestCase):
 
     def test_simile(self):
         self.assertEqual(found("moved like a tired horse, then slept"), [("simile", 0, "like a tired horse")])
-        self.assertEqual(found("cold as a stone", "I like a warm room", "like they told me"), [])
+        self.assertEqual(found("cold as a stone"), [("simile", 0, "as a stone")])
+        self.assertEqual(found("I like a warm room", "like they told me"), [])
         self.assertEqual(found("quiet, as bright as a coin"), [("simile", 0, "as bright as a coin")])
 
     def test_brackets(self):
         self.assertEqual(found("[Hook]", "", "over the hill (over it)"), [("adlib", 2, "(over it)")])
+
+
+class Scholars(unittest.TestCase):
+    """Lines that scholars print as examples. The numbers are what the rules find today: raise them, never lower them."""
+
+    def test_finds_what_scholars_mark(self):
+        got, all_ = collections.Counter(), collections.Counter()
+        for kind, _, _, lines, wrong in GOLD:
+            if not wrong:
+                all_[kind] += 1
+                got[kind] += any(s["kind"] == kind for s in devices.find(lines))
+        least = {"anaphora": (9, 10), "epistrophe": (7, 8), "anadiplosis": (19, 20), "epizeuxis": (24, 25), "alliteration": (9, 38), "simile": (7, 12)}
+        for kind, (found_, of) in least.items():
+            self.assertEqual(all_[kind], of)
+            self.assertGreaterEqual(got[kind], found_, kind)
+
+    def test_leaves_what_scholars_rule_out(self):
+        for kind, _, who, lines, wrong in GOLD:
+            if wrong:
+                self.assertNotIn(kind, {s["kind"] for s in devices.find(lines)}, who)
+
+
+class NewRules(unittest.TestCase):
+    def kinds(self, *lines):
+        return {s["kind"] for s in devices.find(lines)}
+
+    def test_ending_picked_up_after_a_small_word(self):
+        self.assertEqual(found("walked out to a river", "that river took my shoes"), [("anadiplosis", 0, "river"), ("anadiplosis", 1, "river")])
+
+    def test_alliteration_goes_by_the_stressed_syllable(self):
+        self.assertNotIn("alliteration", self.kinds("bread brown below"))
+        self.assertIn("alliteration", self.kinds("long along lamps"))
+
+    def test_pair_joined_by_and(self):
+        self.assertIn("alliteration", self.kinds("we had bread and butter"))
+        self.assertNotIn("alliteration", self.kinds("we had brown butter"))
+
+    def test_more_similes(self):
+        for line in ("cold as ice", "shining like the moon", "they fold like paper", "hard as steel", "as simple as nursery rhymes", "it's like a dream"):
+            self.assertIn("simile", self.kinds(line), line)
+
+    def test_not_similes(self):
+        for line in ("I like the bread", "she'd like a lamp", "as soon as the rain stops", "I'm like whoa", "do it like this", "I feel like dancing", "as long as you stay", "cold as I was"):
+            self.assertNotIn("simile", self.kinds(line), line)

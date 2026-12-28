@@ -49,6 +49,97 @@ So the voice matters much more than the beat. The app, which also uses groups of
 
 ## What to try next
 
-1. **Show likely rhymes as "possible".** Many misses are pairs the app has already weighed and found too close to call.
-2. **Allow rapped vowels word by word,** such as short "e" with short "i" when the consonants match, instead of one accent for a whole song.
+1. **Show likely rhymes as "possible". Done after 1.0.0.** Pairs with odds of 30% to 45% now get a dashed outline. Across all these verses that adds 1,649 possible rhymes, 1.5 for every ten lines, and 39% of them are right. Shuffled lyrics produce about as many (1.7), so a possible rhyme is a reason to listen, not evidence of one. A lower cutoff added more but was right less often.
+2. **Allow rapped vowels word by word. Partly done after 1.0.0.** Short "e" now rhymes with short "i" ("pen / pin"), and short "i" with "ee" ("building / feeling"), when both words end neighboring lines on the same or a very close sound. That adds 56 rhymes across these verses, and 54 are right. Inside lines, experts accept such pairs only about one time in five, so there they are left out.
 3. **Find newer marked verses.** Ben Duinker's [2020 dissertation](https://doi.org/10.82308/5425) covers 472 verses from 160 songs, rhyme included. No download of the marks was found, so they would have to be requested.
+
+## Would another engine do better?
+
+Tested on 28 December 2026. Mark Up's engine is its own: only the pronunciation dictionary comes from outside. Each method below was tested on artists it had not learned from.
+
+| Method | Right | Found |
+|---|---|---|
+| Mark Up, relearned for this test | 83.5% | 66.5% |
+| [Hirjee and Brown (2010)](https://doi.org/10.18061/1811/48548), at the setting that finds most | 42% | 78% |
+| The same, at a middle setting | 47% | 72% |
+| The same, at a strict setting | 69% | 35% |
+
+Hirjee and Brown's method was rebuilt from the tables and description in their paper. It is not their program, and theirs may do better.
+
+**Changes to Mark Up's engine that were tried**
+
+| Idea | Result |
+|---|---|
+| A separate engine for each era | Worse at picking rhymes to add in all three eras. At dropping doubtful ones, slightly better before 1993 and worse after. Each era alone probably has too few songs to learn from. |
+| A different setting for each artist's accent | 1 point more found at best, even when picked with the answers in hand. |
+| A more complex learning method (boosted trees) | Almost no difference. |
+| Relearning from every marked verse | Finds 1 point more, but colors more shuffled lyrics by luck (6.8% of words, up from 6.2%). Not used. |
+| Adapting to how the lines around it rhyme | Helped 1979 to 1986 songs (81% to 83% right), but colored still more shuffled lyrics (7.5%). Not used. |
+| Hirjee and Brown's sound tables inside this engine | A fifth of a point more right. Not worth the extra tables. |
+| Near vowels at line ends | 54 of 56 added rhymes right, no more luck than before. **Used.** |
+
+**A reader rather than a formula.** In an earlier check on six verses, Claude read the lyrics and marked the rhymes itself. It scored 94% right and 86% found, against 91% and 71% for the app at that time on the same verses. It is the most promising alternative seen so far. It would mean sending lyrics to an outside service, it may already know some songs, and six verses is a small sample.
+
+## Learning from each miss
+
+Every missed rhyme in the 657 marked verses was traced to the step that lost it. The biggest groups:
+
+| Why it was missed | Line ends | Inside lines |
+|---|---|---|
+| Never compared: the vowels match, but the rhyme sits inside a longer word or closes on other sounds ("house / out", "matrix / naked") | 27% | 19% |
+| Compared, but judged too unlikely | 16% | 41% |
+| The dictionary gives different vowels | 24% | 14% |
+| Treated as an unstressed syllable | 18% | 15% |
+| Everything else | 15% | 11% |
+
+The first and fourth groups were blind spots: those pairs were never weighed at all. Some are usually real. When two neighboring lines end on whole words with the same vowel but different closing sounds, experts marked 84% of the pairs the app had skipped. Inside a line, two syllables within longer words that close on the same sounds were real half the time.
+
+**The fix.** A new step weighs these pairs by about 45 clues and links only those with odds of at least 60%. For this test it was scored on artists its weights had not learned from:
+
+| 657 verses | Right: before | Right: now | Found: before | Found: now |
+|---|---|---|---|---|
+| All | 84.9% | 84.7% | 65.9% | **68.4%** |
+| At the ends of lines | 93.7% | 93.4% | 78.4% | **82.1%** |
+| Inside lines | 70.8% | 70.5% | 49.1% | 50.0% |
+
+- **On 25 verses no weights learned from,** found rose from 62.1% to 64.8% and right moved from 82.0% to 81.8%. Resampling gives a gain in found of 1 to 4 points. The verses had been scored once before, and some may be songs the other researcher marked, so this is not a fully fresh test.
+- **On the 27 AI-marked songs,** found rose from 72.5% to 74.3% and right fell from 85.0% to 83.9%.
+- **The cost.** Shuffled lyrics, where rhymes are luck, get 6.5% of words colored, up from 6.2%.
+- **What is left.** Most of the gain is at line ends. The largest remaining group is inside lines, where the app did compare the pair and the clues pointed the wrong way.
+
+## The search for more marked rap
+
+Searched on 28 December 2026. Most published expert markings are already used here.
+
+**One more expert source.** Jonah Katz posted [rhyme data for seven songs](http://hdl.handle.net/1811/81125) alongside a [2017 commentary](https://doi.org/10.18061/emr.v12i1-2.5926). It has 852 entries giving the sounds that rhyme, not full lyrics, so it cannot score whole verses. It can check the sound rules. None of it was used to build the engine. The article could not be opened, so the layout was worked out from the file: a blank distance was read as the start of a new set of rhymes.
+
+| 536 neighboring rhymes | Line ends (114) | Elsewhere (422) |
+|---|---|---|
+| Same vowel, same closing sounds | 64% | 42% |
+| Same vowel, close or partly alike | 28% | 35% |
+| Same vowel, different closing sounds | 5% | 21% |
+| Different vowels | 3% | 3% |
+
+- **It supports weighing rhymes that close on other sounds,** mostly inside lines, where they are one in five.
+- **It supports the short "i" and "ee" rule.** That pair makes up 10 of the 15 rhymes with different vowels.
+- **It shows how much the vowel matters:** 97% of these rhymes share one, against 10% of random pairs from the same song.
+
+**Expert sources that offer no usable marks:** Hirjee's 2010 thesis tested five hand-marked songs but does not include the marks, and the theses by Waller and Oddekalv were not found to offer a data file. Waller's could not be opened.
+
+**Fan markings.** The YouTube channel [Spited](https://www.youtube.com/@Spited) has about 500 videos with rhymes colored syllable by syllable. By title, 14 are songs the two researchers also marked, two of them ("Lose Yourself" and "The Way I Am") marked by both. Those shared songs can show how far fan markings agree with experts before any are relied on. This has not been measured yet.
+
+**Not used:** RhymeMap's answer key, because an AI marked it, and it covers line ends only.
+
+## Signs of how well a song will go
+
+| What the app can see | Lowest third of verses | Middle | Highest third |
+|---|---|---|---|
+| Share of line ends it links | finds 52% | 67% | **78%** |
+| Syllables per line | 87% right | 87% | **82% right** |
+| Rhymes inside each line | 90% right | 85% | **83% right** |
+
+- **The best sign is line ends.** When the app links few of them, it is probably missing a lot in that song.
+- **Long, busy lines are riskier,** and so are songs where it colors many words inside lines.
+- **By era,** it finds 75% to 76% of rhymes in songs before 1993 and 58% to 67% after. Songs from 1979 to 1986 have the least reliable colors inside lines: about half are right.
+- **By artist,** right ranges from 79% to 92% and found from 50% to 81% among the 16 with the most verses. Kendrick Lamar is the hardest to follow (50% found).
+- Vocabulary, repetition, small words and slang spellings say little.

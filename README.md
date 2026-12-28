@@ -90,7 +90,7 @@ Turn on **Show rhymes** and words that rhyme share a color, including slant, int
 
 <img alt="Rhyme stats: rhyme density, end rhymes, internal rhymes per line, rhyme patterns and lengths, and a chart through the song." src="docs/images/stats.jpg">
 
-It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. You can correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
+It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. A dashed outline marks a **possible rhyme**, a close call to judge by ear. You can hide those, correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
 
 ### Spot repetition, similes and ad-libs
 
@@ -169,7 +169,7 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 | 27 Dec 2026: more rhymes inside lines | 88.3% | 61.4% |
 | 27 Dec 2026: dense verses | 88.1% | 62.6% |
 | 28 Dec 2026: fixes to words and endings | 88.0% | 62.4% |
-| **1.0.0, 28 Dec 2026: weighs several clues (current)** | **88.2%** | **66.5%** |
+| **1.0.0, 28 Dec 2026: weighs several clues** | **88.2%** | **66.5%** |
 
 **Where it is strong and weak**
 
@@ -221,6 +221,14 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 
 **Why it misses rhymes.** A [study of its mistakes](docs/rhyme-weak-points.md) points mostly to things lyrics do not show: which syllables were stressed and how words were pronounced. More songs to learn from would probably not help much, and experts disagree on many of the same rhymes.
 
+**New in 1.1.0, 28 Dec 2026.** Tracing each miss showed kinds of rhyme the app never compared, such as "house / out" at line ends and "matrix / naked". It now weighs them. On artists those weights had not learned from, rhymes found rose from 66% to 68%, with 85% right before and after. The tables above are for 1.0.0. [Details](docs/rhyme-weak-points.md#learning-from-each-miss)
+
+**Poetic devices.** Repetition, alliteration and similes were checked against lines that scholars print as examples. The app now finds nearly all of their repetition, but only 9 of 38 alliterations, because looser rules mostly mark luck. [Scores and sources](docs/rap-reference.md#checked-against-scholars-examples)
+
+**Compared with other methods.** Separate engines for each era did no better overall than one for all, and a rebuild of the best-known published method got far more wrong at the same reach. [Details](docs/rhyme-weak-points.md#would-another-engine-do-better)
+
+**Possible rhymes.** Close calls get a dashed outline, about 1.5 for every ten lines. They are not counted in the scores above, the rhyme scheme or the stats. The two researchers marked about 4 in 10 of them as rhymes. With them included, the app finds about 55% of rhymes inside lines instead of 50%, measured on verses it partly learned from.
+
 **What the scores cannot tell you**
 
 - Each score compares with one reader's marks. Listeners can fairly disagree about a rhyme.
@@ -266,13 +274,25 @@ Claims about rhyme, flow and pronunciation rest on peer-reviewed papers and two 
 | Dubremetz, M., & Nivre, J. (2018). Rhetorical figure detection: Chiasmus, epanaphora, epiphora. *Frontiers in Digital Humanities*, 5, 10. [doi](https://doi.org/10.3389/fdigh.2018.00010) | Finding repeated openings and endings, and why many repeats mean nothing |
 | Wallmark, Z. (2022). Analyzing vocables in rap: A case study of Megan Thee Stallion. *Music Theory Online*, 28(2). [doi](https://doi.org/10.30535/mto.28.2.10) | What an ad-lib is |
 
+**Definitions and test lines for repetition, alliteration and similes**
+
+Scholars' handbooks and reference works, not peer-reviewed papers. [How the app scores on their examples](docs/rap-reference.md#checked-against-scholars-examples).
+
+| Work | What it shaped |
+|---|---|
+| Bullinger, E. W. (1898). *Figures of Speech Used in the Bible*. Eyre & Spottiswoode. [scan](https://archive.org/details/figuresofspeechu00bull) | Anaphora, epistrophe, anadiplosis, epizeuxis and simile |
+| Burton, G. O. *Silva Rhetoricae*. Brigham Young University. [site](http://rhetoric.byu.edu) | Short definitions and examples of the same devices |
+| Corson, H. (1892). *A Primer of English Verse*. Ginn. [scan](https://archive.org/details/primerofenglishv00corsuoft) | Lines from Shakespeare and Tennyson marked for alliteration |
+| Gummere, F. B. (1885). *A Handbook of Poetics*. Ginn. [scan of the 1913 printing](https://archive.org/details/ahandbookpoetic04gummgoog) | Alliteration going by the stressed syllable, and what is not a simile |
+| Wilstach, F. J. (1924). *A Dictionary of Similes* (rev. ed.). Grosset & Dunlap. [scan](https://archive.org/details/dictionaryofsimi0000fran) | How similes are worded |
+
 † Only the abstract was read. ‡ Not read directly: Alim is used as described by Hirjee and Brown, and Katz as described by later work. § The data was used; the paper or book was not read. Neither [MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow) nor Ohriner's data states a licence, so none of either is in this repository. The rest were read in full or in the parts relied on.
 
 **Not backed by a paper yet**
 
 - "Pin" and "pen" sounding alike, and "bird" keeping its r in New York.
 - The table of rap styles in the reference, which is general knowledge.
-- This project's own choices: calling two syllables a multisyllabic rhyme, giving rhymes inside a line their own scheme letters, and which repeated words, similes and alliteration to mark.
+- This project's own choices: calling two syllables a multisyllabic rhyme, giving rhymes inside a line their own scheme letters, and how far apart repeated words may be and still count.
 - The "usual" ranges in Rhyme stats, the scores above and the accent trial, which were measured here.
 
 **Data the app runs on.** The [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict) (Carnegie Mellon University, included under its [licence](dictionary/LICENSE)) says how each word sounds, in General American. Lyrics come from LRCLIB and birthplaces from MusicBrainz.
