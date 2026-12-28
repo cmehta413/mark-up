@@ -232,6 +232,60 @@ Searched on 28 December 2026. Most published expert markings are already used he
 
 **Not used:** RhymeMap's answer key, because an AI marked it, and it covers line ends only.
 
+### A second search
+
+*Also 28 December 2026, after 1.3.0. The engine has learned nothing from these.*
+
+| Source | What it offers | Use |
+|---|---|---|
+| [Regional Hip Hop](https://github.com/Computational-Cognitive-Musicology-Lab/Regional_Hip_Hop), from the lab behind MCFlow | 50 songs from five cities with stress and rhythm marked. Only one, "Bad and Boujee" (2016), has its rhymes filled in | One song to test on. The stress marks could be useful later |
+| [Oddekalv's 2022 thesis](https://www.uio.no/ritmo/english/people/postdoctoral-fellows/kjellaod/oddekalv-what-makes-the-shit-dope.pdf), University of Oslo | Short excerpts with chosen rhymes marked. Four checked here are of songs not in the other sets | Tests what is found, not what is right, as not every rhyme is marked |
+| [Bansal and others (2025)](https://arxiv.org/abs/2505.00035) | Mentions 200 hand-marked verses | None. No download was found, it does not say who marked them, and it is a preprint |
+| Theses by Waller and Duinker | Could not be opened | Duinker's 472 verses are still the best lead, by asking the author |
+
+**How each release does on them:**
+
+| | 1.0.0 | 1.1.0 | 1.2.0 | 1.3.0 |
+|---|---|---|---|---|
+| "Bad and Boujee", right | 23 of 26 | 24 of 29 | 28 of 33 | 30 of 34 |
+| "Bad and Boujee", found | 22 of 40 | 23 of 40 | 31 of 40 | 32 of 40 |
+| Four thesis excerpts, found | 45 of 75 | 46 of 75 | 48 of 75 | 48 of 75 |
+
+This is far too little to measure a release by, but it points the same way as the larger tests. The song's marks were probably made by a student in the lab, and the excerpts were copied from the thesis's pictures by an AI.
+
+## What predicts how a verse rhymes?
+
+*Added 28 Dec 2026. Nothing here is in the app yet.*
+
+Tested on the 124 MCFlow songs, which come with a year, a tempo and the beat each syllable falls on. Regions were assigned by hand from where the artists are from.
+
+| | 1979–86 | 1987–92 | 1993–96 | 1997–2003 | 2004–14 |
+|---|---|---|---|---|---|
+| Syllables that rhyme | 14% | 18% | 24% | 28% | 24% |
+| Rhymes that sit inside lines | 19% | 27% | 44% | 45% | 40% |
+| Rhymes of two or more syllables | 21% | 32% | 41% | 52% | 57% |
+| Lines in plain couplets | 70% | 68% | 59% | 36% | 36% |
+
+- **Era is the strongest predictor.** The rise in rhyme and the longer chains agree with what [Condit-Schultz (2017)](https://doi.org/10.18061/emr.v11i2.4961) reports from the same songs.
+- **Beat matters too.** At line ends, about 91% of stressed syllables on beat 4 rhyme, against 61% on beat 1. Inside lines the range is 7% to 36%.
+- **Longer lines hold more inside rhymes,** in any era.
+- **Tempo says little.** Slower songs have somewhat more rhymes inside lines, but most tempo differences disappear once the year is held fixed.
+- **Region shows no clear difference** once the year is held fixed and artists, not songs, are compared. With 124 songs, a small one could be missed. [Gilbers and others (2020)](https://doi.org/10.1177/0023830919881479) did find East and West Coast rap to differ, but in rhythm and melody.
+- **Genre was not tested,** as the songs carry no subgenre labels.
+
+**Would knowing them help the app?** The step that adds rhymes inside lines was relearned with each clue and tested on artists it had not seen. The score is average precision, where 1 is perfect.
+
+| Added clue | Score | Change (95% range) |
+|---|---|---|
+| None | 0.597 | |
+| Tempo | 0.593 | -0.018 to +0.006 |
+| Region | 0.594 | -0.021 to +0.009 |
+| **Year** | **0.636** | **+0.004 to +0.063** |
+| Year and beat | 0.641 | +0.011 to +0.070 |
+
+- **Year is worth trying.** Years shuffled between songs gave no gain, so it is not a fluke of adding a number. This tests one step, not the whole app, and no song is newer than 2014.
+- **Beat adds little beyond year,** and the app has no beat information to use.
+
 ## Signs of how well a song will go
 
 | What the app can see | Lowest third of verses | Middle | Highest third |
