@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS pairings(id INTEGER PRIMARY KEY AUTOINCREMENT,
   uri TEXT NOT NULL REFERENCES songs(uri), start_ms INTEGER, end_ms INTEGER, line_text TEXT NOT NULL,
   film TEXT NOT NULL, scene TEXT NOT NULL, film_time TEXT NOT NULL, link TEXT NOT NULL, idea TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS hometowns(artist TEXT PRIMARY KEY, place TEXT, accent TEXT, fetched_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS choices(name TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS accents(scope TEXT PRIMARY KEY, accent TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS corrections(scope TEXT NOT NULL, word TEXT NOT NULL, sounds_like TEXT NOT NULL,
   PRIMARY KEY(scope, word));
@@ -246,7 +247,13 @@ class Store:
                 for c in db.execute("SELECT word, sounds_like FROM corrections WHERE scope=? ORDER BY word", (key,)):
                     words[c["word"]] = c["sounds_like"]
                     listed.append({"scope": name, **dict(c)})
-        return {"accent": accent, "corrections": words, "listed": listed}
+            row = db.execute("SELECT value FROM choices WHERE name='strictness'").fetchone()
+        return {"accent": accent, "corrections": words, "listed": listed, "strictness": row["value"] if row else "balanced"}
+
+    def set_strictness(self, strictness):
+        """One choice for every song."""
+        with self._db() as db:
+            db.execute("INSERT OR REPLACE INTO choices VALUES('strictness',?)", (strictness,))
 
     def accent_chosen(self, uri):
         with self._db() as db:

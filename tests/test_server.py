@@ -1,6 +1,8 @@
 import http.client, json, tempfile, threading, time, unittest
+from unittest import mock
 import hometown
 import lyrics
+import rhymes
 from server import make_server
 
 TRACK = dict(uri="spotify:track:abc", name="Song", artist="Ar", album="Al", artwork=None, duration_ms=200000)
@@ -142,6 +144,12 @@ class Api(unittest.TestCase):
         self.assertIn("anaphora", json.loads(self.call("GET", "/api/devices?uri=" + uri)[1])["kinds"])
         got = json.loads(self.call("GET", "/api/rhymes?uri=" + uri)[1])
         self.assertEqual((got["accent"], got["corrections"][0]["word"]), ("southern", "hi"))
+        self.assertEqual((got["strictness"], list(got["levels"])), ("balanced", ["fewer", "balanced", "more"]))
+        self.assertEqual(self.call("PUT", "/api/strictness", {"strictness": "fewer"})[0], 200)
+        self.assertEqual(self.call("PUT", "/api/strictness", {"strictness": "x"})[0], 400)
+        with mock.patch.object(rhymes, "analyse", wraps=rhymes.analyse) as used:
+            self.assertEqual(json.loads(self.call("GET", "/api/rhymes?uri=" + uri)[1])["strictness"], "fewer")
+        self.assertEqual(used.call_args.args[3], "fewer")
         cid = json.loads(self.call("POST", "/api/collections", {"name": "../Édits: 1\n"})[1])["id"]
         status, body = self.call("POST", f"/api/collections/{cid}/pairings", dict(uri=uri, start_ms=1, end_ms=9, line_text="hi", film="Heat"))
         self.assertEqual(status, 201); pid = json.loads(body)["id"]

@@ -319,6 +319,27 @@ All scores are on artists the trees had not learned from, shown as right / found
 - **Separate trees for songs before and since 1997** did no better: 85.0% / 69.9%. Each set has fewer songs to learn from.
 - **A strictness for each era,** chosen on some artists and scored on others, beat one strictness for all by 0.1 to 0.2 points of balance between right and found. That is too little to depend on looking up every song's year, which reissues can get wrong.
 
+### How strict the app is, across every version
+
+*28 Dec 2026. The app now has a **How strict** setting: fewer, balanced or more. It adds 0.1 to the odds a rhyme needs, leaves them alone, or takes 0.1 away. Balanced is what 1.3.0 does.*
+
+The same shift was applied to all four releases. Scores are right / found on 657 verses from 389 songs. Those for 1.3.0 are on artists it had not learned from.
+
+| Version | More | Balanced | Fewer |
+|---|---|---|---|
+| 1.0.0 | 81.2% / 68.2% | 84.9% / 65.6% | 87.6% / 62.6% |
+| 1.1.0 | 81.0% / 71.8% | 84.8% / 68.5% | 87.5% / 64.8% |
+| 1.2.0 | 81.2% / 72.9% | 84.9% / 69.6% | 87.6% / 65.8% |
+| 1.3.0 | 81.9% / 73.5% | 85.5% / 69.9% | 88.4% / 65.4% |
+
+- **Each step trades one for the other.** In 1.3.0, "fewer" is right 2.9 points more often and finds 4.5 points less. "More" finds 3.6 points more and is right 3.6 points less often.
+- **Almost all of it happens inside lines.** There, 1.3.0 goes from 67.0% / 57.5% to 76.2% / 43.1%. At line ends it only moves from 92.5% / 85.5% to 94.2% / 82.0%.
+- **The newer versions are better, not just looser.** 1.3.0 set halfway to "fewer" (+0.05) is right more often than 1.0.0 (87.1% against 84.9%) and still finds more (68.0% against 65.6%).
+- **Chance links follow it.** With the words shuffled, 1.3.0 colors 8.4%, 6.6% and 5.0% of them on more, balanced and fewer.
+- **The separate 27-song check agrees.** For 1.3.0: 78.8% / 80.9%, 83.2% / 78.2% and 88.4% / 76.0%.
+
+The dashed "possible" rhymes start from the same odds on every setting, so "fewer" shows more of them: about 3.0 in ten lines, against 2.1 on balanced and 1.2 on more. The figure of 4 in 10 being real was measured on balanced only.
+
 ## Signs of how well a song will go
 
 | What the app can see | Lowest third of verses | Middle | Highest third |

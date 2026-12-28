@@ -496,6 +496,22 @@ class DenseVerses(Base):
             with mock.patch.object(rhymes, "CLOSE", 2):  # no close calls at all
                 self.assertEqual(sure, [x for x in run(*lines)["spans"] if x["sure"]])
 
+    def test_strictness_moves_how_many_are_colored(self):
+        rnd = random.Random(3)
+        bank = "noon room feeling building kitchen engine winter thinner table label heart start road rolled pen again the a in on my with".split()
+        count = dict.fromkeys(rhymes.STRICTNESS, 0)
+        for _ in range(40):
+            lines = [" ".join(rnd.choice(bank) for _ in range(9)) for _ in range(8)]
+            self.assertEqual(rhymes.analyse(lines), rhymes.analyse(lines, strictness="balanced"))
+            for level in count:
+                r = rhymes.analyse(lines, strictness=level)
+                self.assertValid(r, lines)
+                count[level] += sum(x["sure"] for x in r["spans"])
+        self.assertLess(count["fewer"], count["balanced"])
+        self.assertLess(count["balanced"], count["more"])
+        with self.assertRaises(ValueError):
+            rhymes.analyse(["a cat"], strictness="x")
+
     def test_clue_numbers_exist(self):
         lines = [rhymes._Line(t, rhymes._Speaker(), "standard") for t in ("a cat", "a hat")]
         clues = (lines, (0, 1, 1), (1, 1, 1))

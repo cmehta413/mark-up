@@ -146,6 +146,11 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("Unknown accent")
                 s.store.set_accent(data.get("uri"), data.get("scope"), data["accent"])
                 self.reply({"ok": True, "used": s.store.rhyme_settings(data["uri"])["accent"]})  # an artist's own accent outranks "every song"
+            case ("PUT", "/api/strictness"):
+                if data.get("strictness") not in rhymes.STRICTNESS:
+                    raise ValueError("Unknown strictness")
+                s.store.set_strictness(data["strictness"])
+                self.reply({"ok": True})
             case ("PUT", "/api/correction"):
                 word = str(data.get("word") or "").strip().lower().replace("’", "'")
                 sounds = " ".join(str(data.get("sounds_like") or "").lower().replace("’", "'").split())
@@ -261,10 +266,11 @@ class Handler(BaseHTTPRequestHandler):
             return {"looking": True} if look_up(self.server, artist) else {}
         if not home["accent"]:
             return {}
-        lines, words = self.lines_of(uri), store.rhyme_settings(uri)["corrections"]
+        lines, settings = self.lines_of(uri), store.rhyme_settings(uri)
+        words = settings["corrections"]
         ends = []
         for accent in ("standard", home["accent"]):
-            heard = rhyme_stats.with_marks(lines, rhymes.analyse(lines, accent, words)["spans"], store.markup(uri)["marks"])
+            heard = rhyme_stats.with_marks(lines, rhymes.analyse(lines, accent, words, settings["strictness"])["spans"], store.markup(uri)["marks"])
             ends.append((rhyme_stats.stats(lines, rhymes.beats(lines, accent, words), heard) or {"endings": 0})["endings"])
         return {"artist": artist, "place": home["place"], "accent": home["accent"], "name": rhymes.ACCENTS[home["accent"]], "more": ends[1] - ends[0]}
 
@@ -276,12 +282,15 @@ class Handler(BaseHTTPRequestHandler):
         store = self.server.store
         settings = store.rhyme_settings(uri)
         lines = self.lines_of(uri)
-        found = rhymes.analyse(lines, settings["accent"], settings["corrections"])
+        found = rhymes.analyse(lines, settings["accent"], settings["corrections"], settings["strictness"])
         heard = rhyme_stats.with_marks(lines, found["spans"], store.markup(uri)["marks"])
         beats = rhymes.beats(lines, settings["accent"], settings["corrections"])
         numbers, scheme = rhyme_stats.stats(lines, beats, heard), rhyme_stats.scheme(lines, beats, heard)
+        if numbers:
+            numbers["strictness"] = settings["strictness"]
         as_browsers_count(found["spans"], lines)
-        return {**found, "stats": numbers, "scheme": scheme, "accent": settings["accent"], "accents": rhymes.ACCENTS, "corrections": settings["listed"]}
+        return {**found, "stats": numbers, "scheme": scheme, "accent": settings["accent"], "accents": rhymes.ACCENTS, "corrections": settings["listed"],
+                "strictness": settings["strictness"], "levels": {k: name for k, (name, _) in rhymes.STRICTNESS.items()}}
 
     def find_lyrics(self, uri, refresh):
         store = self.server.store

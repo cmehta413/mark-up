@@ -9,6 +9,13 @@ class Notes(unittest.TestCase):
         self.path = pathlib.Path(d.name) / "n.db"
         self.s = Store(self.path); self.s.save_song(SONG)
 
+    def test_strictness_is_one_choice_for_every_song(self):
+        self.assertEqual(self.s.rhyme_settings(SONG["uri"])["strictness"], "balanced")
+        self.s.set_strictness("more")
+        self.s.set_strictness("fewer")
+        self.s.save_song({**SONG, "uri": "spotify:track:other", "artist": "Someone else"})
+        self.assertEqual({Store(self.path).rhyme_settings(u)["strictness"] for u in (SONG["uri"], "spotify:track:other")}, {"fewer"})
+
     def add(self, **k):
         return self.s.add_note({"uri": SONG["uri"], "kind": "sound", "start_ms": 1000, "body": "x", **k})
 

@@ -90,7 +90,7 @@ Turn on **Show rhymes** and words that rhyme share a color, including slant, int
 
 <img alt="Rhyme stats: rhyme density, end rhymes, internal rhymes per line, rhyme patterns and lengths, and a chart through the song." src="docs/images/stats.jpg">
 
-It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. A dashed outline marks a **possible rhyme**, a close call to judge by ear. You can hide those, correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
+It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. A dashed outline marks a **possible rhyme**, a close call to judge by ear. You can hide those, correct any word or color, pick an accent, and choose how strict it is: fewer but surer rhymes, or more of them with more mistakes. [How far to trust it](#how-far-to-trust-the-rhymes)
 
 ### Spot repetition, similes and ad-libs
 
