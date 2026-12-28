@@ -528,6 +528,31 @@ class DenseVerses(Base):
         self.assertEqual(say("22nd"), rhymes._known("twenty")[0] + rhymes._known("second")[0])
         self.assertEqual(say("20th"), rhymes._known("twentieth")[0])
 
+    def test_spoken_forms_are_added_to_the_dictionary_ones(self):
+        self.assertEqual(rhymes._pronounce("ten")[0], (("T", "EH1", "N"), ("T", "IH1", "N")))
+        for word in rhymes.SPOKEN:
+            first = rhymes._known(word)[0]
+            self.assertEqual(rhymes._pronounce(word)[0][0], first, word)
+            count = lambda p: sum(x[-1].isdigit() for x in p)
+            self.assertEqual(count(first), count(rhymes.SPOKEN[word]), word)
+        got = self.groups("they told me to forget", "and then the engine quit")
+        self.assertEqual(got["get"], got["quit"])
+        got = self.groups("they told me to forget", "I never lost a bet")
+        self.assertEqual(got["get"], got["bet"])
+
+    def test_a_song_correction_replaces_the_spoken_form(self):
+        self.assertEqual(rhymes._Speaker({"ten": "tan"}).say("ten")[0], rhymes._known("tan"))
+
+    def test_words_that_sound_alike_rhyme_the_same_however_spelled(self):
+        for a, b in (("soul", "sole"), ("sun", "son"), ("write", "right"), ("prophet", "profit"), ("knight", "night"),
+                     ("flow", "floe"), ("reign", "rain"), ("weigh", "way")):
+            other = {"soul": "goal", "sun": "gun", "write": "kite", "prophet": "off it", "knight": "kite",
+                     "flow": "snow", "reign": "train", "weigh": "clay"}[a]
+            marks = [[(s["line"], s["group"]) for s in run(f"they looked upon the {w}", f"we came across the {other}")["spans"]]
+                     for w in (a, b)]
+            self.assertTrue(marks[0], a)
+            self.assertEqual(marks[0], marks[1], (a, b))
+
     def test_blanked_out_words_are_not_guessed(self):
         for word in ("f**k", "f----n'", "b****"):
             r = run(f"we never {word} around", "they made a sound")

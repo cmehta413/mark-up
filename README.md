@@ -223,6 +223,8 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 
 **New in 1.1.0, 28 Dec 2026.** Tracing each miss showed kinds of rhyme the app never compared, such as "house / out" at line ends and "matrix / naked". It now weighs them. On artists those weights had not learned from, rhymes found rose from 66% to 68%, with 85% right before and after. The tables above are for 1.0.0. [Details](docs/rhyme-weak-points.md#learning-from-each-miss)
 
+**Coming in the next version.** The app also accepts how rappers say 22 ordinary words, such as "ten" as "tin", learned from Condit-Schultz's pronunciations. On Ohriner's verses, which it did not learn from, rhymes found rose by 0.4 points and right stayed at 81%. [Details](docs/rhyme-weak-points.md#does-spelling-cause-misses)
+
 **Poetic devices.** Repetition, alliteration and similes were checked against lines that scholars print as examples. The app now finds nearly all of their repetition, but only 9 of 38 alliterations, because looser rules mostly mark luck. [Scores and sources](docs/rap-reference.md#checked-against-scholars-examples)
 
 **Compared with other methods.** Separate engines for each era did no better overall than one for all, and a rebuild of the best-known published method got far more wrong at the same reach. [Details](docs/rhyme-weak-points.md#would-another-engine-do-better)

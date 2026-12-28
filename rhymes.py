@@ -140,6 +140,17 @@ etc=EH0 T S EH1 T ER0 AH0; mr=mister; mrs=missus; ms=miss; dr=doctor; st=street;
 """
 SLANG = dict(e.strip().split("=", 1) for e in re.split(r"[;\n]", _SLANG) if "=" in e)
 
+# How rappers also say some ordinary words, whatever the lyrics spell: "forget" as "fuh-git", "ten" as "tin".
+# Learned from the pronunciations Condit-Schultz (MCFlow) wrote down: at least two songs and 15% of a word's uses.
+# These are added to the dictionary's pronunciation, never put in its place.
+_SPOKEN = """
+against=AH0 G IH1 N S T; bathroom=B AE1 TH R UH2 M; benz=B IH1 N Z; catch=K EH1 CH; center=S IH1 N T ER0; cents=S IH1 N T S
+end=IH1 N D; ends=IH1 N D Z; feeling=F IH1 L IH0 NG; feelings=F IH1 L IH0 NG Z; forget=F ER0 G IH1 T; less=L IH1 S; minute=M IH1 N IH0 T
+pen=P IH1 N; president=P R EH1 Z AH0 D IH0 N T; record=R EH1 K IH0 D; records=R EH1 K IH0 D Z; room=R UH1 M; she'll=SH IH1 L
+ten=T IH1 N; they'll=DH EH1 L; you'll=Y UH1 L
+"""
+SPOKEN = {w: tuple(p.split()) for w, p in (e.strip().split("=") for e in re.split(r"[;\n]", _SPOKEN) if "=" in e)}
+
 
 # ---- pronunciation -------------------------------------------------------------------------------
 
@@ -334,7 +345,8 @@ def _pronounce(word):
     """(pronunciations, guessed) for a cleaned lower-case word."""
     found = _known(word)
     if found:
-        return found, False
+        also = SPOKEN.get(word)
+        return found + ((also,) if also and also not in found else ()), False
     if any(c.isdigit() for c in word):
         return _by_number(word), True
     if "-" in word:

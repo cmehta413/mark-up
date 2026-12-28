@@ -107,6 +107,37 @@ The first and fourth groups were blind spots: those pairs were never weighed at 
 - **The cost.** Shuffled lyrics, where rhymes are luck, get 6.5% of words colored, up from 6.2%.
 - **What is left.** Most of the gain is at line ends. The largest remaining group is inside lines, where the app did compare the pair and the clues pointed the wrong way.
 
+## Does spelling cause misses?
+
+*Measured 28 Dec 2026, after 1.1.0.*
+
+**Unusual spellings cause few misses.** The table covers rhymes at line ends in both researchers' songs.
+
+| How the word is spelled | Share of rhymes | Found |
+|---|---|---|
+| As in a dictionary | 92% | 85% |
+| A rap spelling the app has listed ("wit", "thang") | 5% | 75% |
+| Unlisted, so guessed from its letters | 2% | 48% |
+
+Having the app say up to 7,000 words another way ("-ing" as "-in'", "-er" as "-a") moved rhymes found by less than half a point.
+
+**Words that sound alike are treated alike.** The app compares sounds, so "soul" and "sole" rhyme with the same words. A double meaning written either way does not change that.
+
+**The lyrics source matters little.** The app reads LRCLIB's text, not the researchers'. For 49 of Condit-Schultz's songs, both texts were scored on the words they share: 83% right and 69% found with the researcher's, 84% and 70% with LRCLIB's. The difference is within chance. The other 75 songs had no match or could not be looked up.
+
+**Ordinary spellings can hide how a word was said.** Condit-Schultz also wrote down how each word sounded. Of 504 missed rhymes on ordinary words whose dictionary vowels never matched, 143 did match in those notes, such as "forget" with "hit".
+
+The app now also accepts the spoken form of 22 words, among them "ten" as "tin", "forget" as "fuh-git" and "feeling" as "filling". A form was learned if it was written in at least two songs and 15% of a word's uses. Names, spelled letters and transcription quirks were left out by hand.
+
+| Test | Right | Found |
+|---|---|---|
+| Ohriner's 265 verses, not used for learning | 81.1% → 81.0% | 66.6% → 66.9% |
+| Condit-Schultz's 124 songs, learned from | 87.8% → 87.7% | 68.9% → 69.3% |
+| 27 newer songs, marked by an AI | 83.9% → 83.9% | 74.3% → 75.4% |
+
+- **It is a small gain.** In Ohriner's set, 14 verses improved and 1 got worse. The gain in rhymes found is between 0.2 and 0.6 points with 95% confidence.
+- **Two things were tried and dropped:** "door" as "doh" for every such word, which added wrong marks, and listing only the ones found in the notes, which changed nothing.
+
 ## The search for more marked rap
 
 Searched on 28 December 2026. Most published expert markings are already used here.
