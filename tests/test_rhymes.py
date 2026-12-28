@@ -283,7 +283,7 @@ class Accents(Base):
                              ("st_louis", "standing right there", "talking to her")):
             with self.subTest(a=a):
                 self.assertLinked(a, b, accent=accent)
-                self.assertLinked(a, b, sure=False)
+                self.assertLinked(a, b, sure=b.endswith("tin"))  # near vowels rhyme at line ends in any accent
 
     def test_sure_link_wins(self):
         r = run("out in the night", "holding the light")
@@ -439,6 +439,13 @@ class DenseVerses(Base):
     def test_plain_talk_stays_plain(self):
         self.assertEqual(self.groups("the kitchen in the winter had a table and a lamp", "my uncle fixed the engine on a Sunday after church"), {})
         self.assertEqual(self.groups("we ate some bread and went to see the garden", "the neighbor came and asked about the car"), {})
+
+    def test_near_vowels_rhyme_only_at_line_ends(self):
+        for a, b in (("so I picked up a pen", "wore my heart like a pin"), ("we were painting the building", "I remember the feeling")):
+            got = self.groups(a, b)
+            self.assertEqual(got.get(a.split()[-1], a), got.get(b.split()[-1], b))
+        self.assertEqual(self.groups("my pen was on the table by the door", "a pin was in the garden with a cat"), {})
+        self.assertEqual(self.groups("so I picked up a bed", "wore my heart like a pin"), {})  # the closing sounds differ too
 
     def test_close_calls_are_shown_as_possible(self):
         found = run("cold noon in a small room with a window")["spans"]

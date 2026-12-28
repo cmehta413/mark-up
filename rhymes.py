@@ -1241,6 +1241,37 @@ def _far_clues(lines, a, b, crowd):
     return _clues(lines, a, b, 0, crowd) + (b[0] - a[0] == 2, b[0] - a[0] == 3)
 
 
+NEAR = {VOWELS["EH"] | VOWELS["IH"], VOWELS["IH"] | VOWELS["IY"]}  # "again / been", "building / feeling"
+
+
+def _link_near_vowels(lines, groups):
+    """Line endings a vowel apart that close on the same sounds. Experts nearly always count these, but only at line ends."""
+    def tail(i):
+        x = lines[i].syllables
+        k = next((k for k in range(len(x) - 1, max(-1, len(x) - 3), -1) if x[k].stress == 1 and x[k].mask), None)
+        return k if k is not None and x[-1].last and x[k].word not in FUNCTION_WORDS else None
+
+    for i in range(len(lines) - 1):
+        k, m = tail(i), tail(i + 1)
+        x, y = lines[i].syllables, lines[i + 1].syllables
+        if k is None or m is None or len(x) - k != len(y) - m or _same_word(x[k].word, y[m].word):
+            continue
+        near = [_coda(c, d) for v, c in x[k].options for w, d in y[m].options if VOWELS[v] | VOWELS[w] in NEAR and c and d]
+        if not near or max(near) < .8 or x[k].mask & y[m].mask:
+            continue
+        if len(x) - k == 2 and not (x[-1].mask & y[-1].mask and _consonants(x[-1], y[-1]) >= .8):
+            continue
+        ids = [groups.owner[i][-1], groups.owner[i + 1][-1]]
+        if None not in ids:
+            continue
+        free = [(line, at) for line, at, sid in ((i, k, ids[0]), (i + 1, m, ids[1])) if sid is None]
+        if any(groups.owner[line][c] is not None for line, at in free for c in range(at, len(lines[line].syllables))):
+            continue
+        group = groups.new() if len(free) == 2 else groups.spans[next(s for s in ids if s is not None)][3]
+        for line, at in free:
+            groups.add(group, line, at, len(lines[line].syllables))
+
+
 def _held(lines, groups):
     """Pairs of spans the rules have linked within three lines: (span, span, stretch, stretch)."""
     for ids in groups.members.values():
@@ -1385,6 +1416,7 @@ def analyse(lines, accent="standard", corrections=None):
     _link_falling(used, groups)
     _link_singles(used, groups)
     _drop_doubtful(used, groups)
+    _link_near_vowels(used, groups)
     _link_likely(used, groups)
     _link_possible(used, [[_Line(lines[i], speaker, a) for i in real] for a in ACCENTS if a != accent], groups)
     _link_likely(used, groups, CLOSE, sure=False)
