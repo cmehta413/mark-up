@@ -283,8 +283,20 @@ Tested on the 124 MCFlow songs, which come with a year, a tempo and the beat eac
 | **Year** | **0.636** | **+0.004 to +0.063** |
 | Year and beat | 0.641 | +0.011 to +0.070 |
 
-- **Year is worth trying.** Years shuffled between songs gave no gain, so it is not a fluke of adding a number. This tests one step, not the whole app, and no song is newer than 2014.
+- **Year looked worth trying,** and years shuffled between songs gave no gain. But this tested one step, learned from MCFlow alone. The full test is below.
 - **Beat adds little beyond year,** and the app has no beat information to use.
+
+**The full test: the year does not beat 1.3.0, so it was left out.** All three steps were relearned from both researchers' verses with the year added, then the whole app was scored on artists it had not learned from. Each cell shows right / found.
+
+| 657 verses | 1.3.0 | With the year | With shuffled years |
+|---|---|---|---|
+| Inside lines | 72.1% / 51.1% | 72.0% / 51.0% | 72.2% / 50.7% |
+| All | 85.5% / 69.9% | 85.5% / 69.7% | 85.5% / 69.7% |
+
+- **No cutoff changed that.** A looser one found 0.3 points more and was right 0.4 points less often. A stricter one did the reverse.
+- **On the 27 songs marked by an AI** it was mixed: 83.1% / 78.6%, against 83.2% / 78.2%. The nine songs since 2015 improved from 81.3% to 86.0% right, and the 18 older ones fell from 84.0% to 82.0%. That is too few songs to act on.
+- **Why the first test misled.** With both researchers' verses to learn from, the same step scores 0.619 on MCFlow without the year and 0.627 with it. The year mostly says that older songs rhyme less inside lines. It does not help tell a real pair from a chance one within an era.
+- **Where the years came from.** MCFlow gives its own. For the second researcher's 265 verses, 84 came from the data and 181 were filled in from memory by an AI, so some may be off by a year or two.
 
 ## Signs of how well a song will go
 
