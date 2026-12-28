@@ -200,7 +200,10 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .composer textarea { width: 100%; resize: vertical; font-size: 18px; }
 fieldset { display: flex; flex-wrap: wrap; gap: 0 28px; min-width: 0; margin: 0; padding: 0; border: 0; font-size: 17px; }
 legend { padding: 0; color: var(--muted); }
-fieldset .penned { margin: 0; padding: 1px 8px; }
+.about:has(.penned) { margin-bottom: 8px; }
+.about .penned { margin-inline: 0; font-family: inherit; color: var(--ink); }
+#pen-hint { flex-basis: 100%; margin: 0; }
+#pen-hint:empty { display: none; }
 .problem { margin: 0; color: var(--danger); }
 .problem:empty { display: none; }
 

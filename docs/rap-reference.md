@@ -1,14 +1,16 @@
 # American rap: styles, rhyme schemes and accents
 
+Full details of every source are in the [README](../README.md#sources).
+
 A working reference for rhyme highlighting. Styles and accent notes are compiled from general knowledge, with [Wikipedia's genre list](https://en.wikipedia.org/wiki/List_of_hip-hop_genres) as the index to check against. Styles overlap, and new ones keep appearing.
 
-**Terms.** *Accent* is pronunciation only, which is all the app's setting changes; a *dialect* also has its own grammar and vocabulary. A *bar* is a measure of the beat, usually four beats. One lyric line often fills one bar but [can run across two](https://mtosmt.org/issues/mto.09.15.5/mto.09.15.5.adams.php), and lyrics alone do not show where bars fall, so the app counts *lines*.
+**Terms.** *Accent* is pronunciation only, which is all the app's setting changes; a *dialect* also has its own grammar and vocabulary. A *bar* is a measure of the beat, usually four beats. One lyric line often fills one bar, but phrases also run over the bar line ([Adams 2009](https://doi.org/10.30535/mto.15.5.1) calls this enjambment), and lyrics alone do not show where bars fall, so the app counts *lines*.
 
 ## Styles by region and era
 
 These are listeners' and critics' labels, not fixed categories. Some name an era (old school, golden age), a production technique (chopped and screwed) or a loose local scene instead of a subgenre, and "mumble rap" is often meant as an insult.
 
-Music scholarship sorts rap differently. Adam Krims's *Rap Music and the Poetics of Identity* (2000) names four genres (party, mack, jazz/bohemian, reality) and three styles of flow, [summarised here](https://mtosmt.org/issues/mto.01.7.4/mto.01.7.4.walker.php): **sung** (repeated rhythms, on-beat accents, strict couplets; roughly old school), **percussion-effusive** (the voice as a drum, clipped and precise) and **speech-effusive** (close to talking, looser against the beat).
+Music scholarship sorts rap differently. Adam Krims's *Rap Music and the Poetics of Identity* (2000) names four genres (party, mack, jazz/bohemian, reality) and three styles of flow, as summarised in [Walker's 2001 review](https://doi.org/10.30535/mto.7.4.2): **sung** (repeated rhythms, on-beat accents, strict couplets; roughly old school), **percussion-effusive** (the voice as a drum, clipped and precise) and **speech-effusive** (close to talking, looser against the beat).
 
 | Region | 1980s | 1990s | 2000s | 2010s on |
 |---|---|---|---|---|
@@ -33,7 +35,7 @@ Music scholarship sorts rap differently. Adam Krims's *Rap Music and the Poetics
 - **Monorhyme run (AAAA):** one sound held for three or more lines.
 - **Alternate (ABAB)** and **ballad (ABCB, or xAxA).**
 - **Enclosed (ABBA).**
-- **Chain:** a sound that keeps returning while new ones enter.
+- **Returning sound:** one that comes back after others have entered.
 - **Scheme switch:** one sound is dropped for another partway through a verse.
 
 **Where rhymes sit within lines**
@@ -42,18 +44,19 @@ Music scholarship sorts rap differently. Adam Krims's *Rap Music and the Poetics
 - **Link:** the end of one line to the start or middle of the next.
 - **Bridge:** middle of one line to middle of another.
 - **Compound:** two overlapping internal pairs in one line.
+- **Chain:** words or phrases in a row, each rhyming with the one before.
 
 **How the sounds match**
-- **Perfect:** same vowel and ending.
-- **Slant:** same vowel, similar ending.
+- **Perfect:** same stressed vowel and everything after it, with a different sound before it.
+- **Slant (imperfect):** a near match. The app looks for the same vowel with a similar ending, as in the rap research cited below. Poetry handbooks often use the word for matching consonants with different vowels.
 - **Assonance / consonance:** vowels only / consonants only.
-- **Multisyllabic:** two or more syllables in a row.
+- **Multisyllabic:** two or more syllables in a row. That cut-off is this app's; Hirjee and Brown introduce the term with rhymes of three or more.
 - **Mosaic:** one word against several.
 - **Bent:** a word pronounced unusually to fit.
 - **Holorime:** nearly the whole line.
 - **Identical / homophone:** same word or same sound. The app does not count repeated words.
 
-The link, bridge, compound, chain and multisyllabic categories follow [Hirjee and Brown's rap rhyme research](https://kb.osu.edu/server/api/core/bitstreams/faf8d6c6-59e3-5470-9f3e-5025dbcf637e/content).
+Chain, compound and bridge rhymes were identified in rap by [Alim (2003)](https://doi.org/10.1177/0075424202250619). [Hirjee and Brown (2010)](https://doi.org/10.18061/1811/48548), whose account is followed here, added link rhymes.
 
 ## Accent features that can create or break a rhyme
 
@@ -109,7 +112,7 @@ The middle half of the same 45 songs, counted by `rhyme_stats.py`. The app shows
 | Lines with an end rhyme | 52% | 63% | 73% |
 | Internal rhymes per line | 0.23 | 0.32 | 0.45 |
 
-Rhyme density has no single definition. Here it is rhyming syllables divided by all syllables, as [RapPad](https://www.rappad.co/blueprints/faq) counts it. The [DopeLearning paper](https://arxiv.org/abs/1505.04771) uses the same words for the average length of the longest rhyme at each word, so the two cannot be compared.
+Rhyme density has no single definition. Here it is rhyming syllables divided by all syllables, as [RapPad](https://www.rappad.co/blueprints/faq) counts it. The DopeLearning paper ([Malmi and others 2016](https://doi.org/10.1145/2939672.2939679)) uses the same words for the average length of the longest rhyme at each word, so the two cannot be compared.
 
 ### Repetition and wordplay
 
@@ -137,9 +140,9 @@ The app can say where an artist was born (or a group formed) ([MusicBrainz](http
 
 ### Scored against a researcher's answer key
 
-[MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow), by Nathaniel Condit-Schultz, marks the rhymes in 124 charting rap songs, 1979 to 2014, syllable by syllable. 59 songs were used to choose the rules below. The other 65 were kept sealed and scored once at the end; these are their results.
+[MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow), by Nathaniel Condit-Schultz ([2017](https://doi.org/10.18061/emr.v11i2.4961)), marks the rhymes in 124 charting rap songs, 1979 to 2014, syllable by syllable. 59 songs were used to choose the rules below. The other 65 were kept out of that work; these are their results. They have since been scored again for each new version of the rules, so they are no longer a fresh test.
 
-| 65 sealed songs | Colored rhymes that are right | Rhymes found |
+| 65 held-out songs | Colored rhymes that are right | Rhymes found |
 |---|---|---|
 | All | 88% (3,323 of 3,777) | 62% (3,316 of 5,314) |
 | Line endings | 96% | 76% |

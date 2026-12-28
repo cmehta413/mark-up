@@ -824,6 +824,14 @@ function parseClock(text) {
 }
 const precise = ms => ms == null ? "" : clock(ms) + (Math.floor(ms / 100) % 10 ? "." + Math.floor(ms / 100) % 10 : "");
 const pen = () => $("composer").elements.pen.value;
+// The lyric quoted in the form wears the mark its line will get, so nobody has to guess what a kind of note looks like.
+const PEN_LOOKS = { meaning: "shaded", rhyme: "marked with a wavy underline", sound: "boxed", question: "marked with a dashed underline" };
+function showPen() {
+  const lyric = draft?.kind === "lyric" && !$("is-section").checked;
+  for (const words of $("about").children) words.className = lyric ? "penned " + pen() : "";
+  $("pen-hint").textContent = lyric ? `In the lyrics it will be ${PEN_LOOKS[pen()]}, like the line above.` : "";
+}
+$("which-pen").onchange = showPen;
 const movedTimes = () => draft?.id && draft.kind !== "lyric" && ($("from").value.trim() !== precise(draft.start_ms) || $("to").value.trim() !== precise(draft.end_ms));
 const unsaved = () => draft && (movedTimes() || $("body").value.trim() !== (draft.body || "").trim() || (draft.id && draft.pen && pen() !== draft.pen));
 
@@ -836,7 +844,10 @@ function compose(next) {
   const covered = noteLines(draft, lyrics?.lines || []), several = covered.length > 1;
   $("scribble").textContent = lyric ? "Scribble on " + (covered.length ? lineNames(covered) : "a line")
     : draft.kind === "section" ? "Name this section" : "Scribble on the sound";
-  $("about").textContent = lyric ? `“${draft.line_text}”` + (several ? ` to “${lyrics.lines[covered.at(-1)].text}”` : "") : draft.id
+  if (lyric) {
+    $("about").replaceChildren(el("span", "", draft.line_text));
+    if (several) $("about").append(" to ", el("span", "", lyrics.lines[covered.at(-1)].text));
+  } else $("about").textContent = draft.id
     ? clock(draft.start_ms) + (draft.end_ms != null ? "–" + clock(draft.end_ms) : "") : `In ${song.name}`;
   $("which-pen").elements[0].form.elements.pen.value = draft.pen || (lyric ? "meaning" : "sound");
   $("which-pen").hidden = draft.kind === "section";
@@ -847,6 +858,7 @@ function compose(next) {
   $("from").value = precise(draft.start_ms);
   $("to").value = precise(draft.end_ms);
   $("is-section").checked = draft.kind === "section";
+  showPen();
   $("body").value = draft.body || "";
   $("delete").hidden = !draft.id;
   $("problem").textContent = "";
@@ -933,7 +945,7 @@ $("to-now").onclick = setNow("to");
 $("body").onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("composer").requestSubmit(); };
 
 // ---- one button for notes: start, let the lines light up as they are heard, finish ----
-$("is-section").onchange = () => { $("which-pen").hidden = $("is-section").checked; };
+$("is-section").onchange = () => { $("which-pen").hidden = $("is-section").checked; showPen(); };
 function take() {
   if (taking) return finishTaking();
   const at = position();

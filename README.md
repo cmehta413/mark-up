@@ -11,7 +11,9 @@
   <a href="#what-it-does">What it does</a> ·
   <a href="#everyday-use">Everyday use</a> ·
   <a href="#if-something-goes-wrong">If something goes wrong</a> ·
-  <a href="#your-privacy">Your privacy</a>
+  <a href="#your-privacy">Your privacy</a> ·
+  <a href="#how-far-to-trust-the-rhymes">How far to trust the rhymes</a> ·
+  <a href="#sources">Sources</a>
 </p>
 
 <picture>
@@ -88,7 +90,7 @@ Turn on **Show rhymes** and words that rhyme share a color, including slant, int
 
 <img alt="Rhyme stats: rhyme density, end rhymes, internal rhymes per line, rhyme patterns and lengths, and a chart through the song." src="docs/images/stats.jpg">
 
-It is a good guide, not the last word. Checked against a researcher's markings of 65 songs, 88% of the rhymes it colors are right, and it finds 62% of them. You can correct any word or color, and pick an accent. [How it was measured](docs/rap-reference.md#scored-against-a-researchers-answer-key)
+It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. You can correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
 
 ### Spot repetition and wordplay
 
@@ -153,11 +155,69 @@ Two outside services are asked for information:
 
 Covers load from Spotify, as they do in the app. The optional library talks to Spotify directly.
 
+## How far to trust the rhymes
+
+*Work in progress. Every version is scored the same way, so changes for better or worse show up here.*
+
+**The test.** Music researcher Nathaniel Condit-Schultz marked the rhymes in 124 charting rap songs from 1979 to 2014 ([MCFlow](#sources)). Mark Up's rules were chosen on 59 of them and scored on the other 65.
+
+| Version | Right: colored rhymes the researcher also marked | Found: the researcher's rhymes that were colored |
+|---|---|---|
+| Before testing on MCFlow | 89% | 55% |
+| 27 Dec 2026: more rhymes inside lines | 88.3% | 61.4% |
+| 27 Dec 2026: dense verses | 88.1% | 62.6% |
+| **28 Dec 2026: current** | **88.0%** | **62.4%** |
+
+**Where it is strong and weak**
+
+| Current version | Right | Found |
+|---|---|---|
+| At the ends of lines | 96% | 76% |
+| Inside lines | 74% | 44% |
+
+- **Trust line endings most.** Inside a line, about one colored rhyme in four is not one the researcher marked, and more than half of theirs are missed.
+- **Newer songs are harder.** It finds 74% of rhymes in songs from before 1993 and 55% in songs from 2004 to 2014.
+
+**What the scores cannot tell you**
+
+- They compare with one researcher's reading. Listeners can fairly disagree about a rhyme.
+- The 65 songs have been scored more than once, so they are no longer a fresh test. A new one is under way.
+- Nothing after 2014 is covered, nor any song outside the charts, and only the General American accent was scored.
+- The app reads written lyrics. It cannot hear a word bent to fit, or where the beat falls.
+
+The [reference](docs/rap-reference.md#scored-against-a-researchers-answer-key) has the counting rules, scores by era, and trials that did not help.
+
+## Sources
+
+The rhyme features follow published research where it exists. Each source is listed with what it decided in the app.
+
+**Research**
+
+| Source | What it shaped |
+|---|---|
+| Hirjee, H., & Brown, D. (2010). Using automated rhyme detection to characterize rhyming style in rap music. *Empirical Musicology Review*, 5(4), 121–145. [doi:10.18061/1811/48548](https://doi.org/10.18061/1811/48548) | The kinds of rhyme the app looks for: slant, multisyllabic, mosaic, internal, and rhymes that link lines |
+| Alim, H. S. (2003). On some serious next millennium rap ishhh: Pharoahe Monch, hip hop poetics, and the internal rhymes of *Internal Affairs*. *Journal of English Linguistics*, 31(1), 60–84. [doi:10.1177/0075424202250619](https://doi.org/10.1177/0075424202250619) | The terms chain, compound and bridge rhyme, as described by Hirjee and Brown |
+| Condit-Schultz, N. (2017). MCFlow: A digital corpus of rap transcriptions. *Empirical Musicology Review*, 11(2), 124–147. [doi:10.18061/emr.v11i2.4961](https://doi.org/10.18061/emr.v11i2.4961) | The answer key the rhymes were scored against. The [corpus](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow) states no licence, so none of it is in this repository |
+| Adams, K. (2009). On the metrical techniques of flow in rap music. *Music Theory Online*, 15(5). [doi:10.30535/mto.15.5.1](https://doi.org/10.30535/mto.15.5.1) | Counting lines and not bars, because phrases often run over the bar line |
+| Krims, A. (2000). *Rap Music and the Poetics of Identity*. Cambridge University Press. Read through: Walker, J. (2001). Review. *Music Theory Online*, 7(4). [doi:10.30535/mto.7.4.2](https://doi.org/10.30535/mto.7.4.2) | The scholarly names for rap genres and styles of flow, in the [reference](docs/rap-reference.md) |
+| Malmi, E., Takala, P., Toivonen, H., Raiko, T., & Gionis, A. (2016). DopeLearning: A computational approach to rap lyrics generation. *Proceedings of KDD '16*, 195–204. [doi:10.1145/2939672.2939679](https://doi.org/10.1145/2939672.2939679) | A rival meaning of "rhyme density", noted so the two are not confused |
+
+**Data and reference works**
+
+| Source | What it shaped |
+|---|---|
+| Carnegie Mellon University. [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict). Included under its [licence](dictionary/LICENSE) | How each word is said, in General American |
+| RapPad. [Introducing Blueprints](https://www.rappad.co/blueprints/faq) | The definition of rhyme density: rhyming syllables divided by all syllables |
+| Academy of American Poets. [Rondeau](https://poets.org/glossary/rondeau) | R as the sign for a refrain |
+| Wikipedia. [African-American Vernacular English](https://en.wikipedia.org/wiki/African-American_Vernacular_English), [New York City English](https://en.wikipedia.org/wiki/New_York_City_English), [Cot–caught merger](https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger), [Vowel changes before historic /r/](https://en.wikipedia.org/wiki/English-language_vowel_changes_before_historic_/r/) | The accent settings. These are general references, not research papers |
+| Wikipedia. [List of hip-hop genres](https://en.wikipedia.org/wiki/List_of_hip-hop_genres) | A check on the list of styles in the reference |
+
+**What is this project's own.** The "usual" ranges in Rhyme stats, the scores and the accent trial are measurements made here, not published results. So are the choices to call two syllables a multisyllabic rhyme and to give rhymes inside a line their own scheme letters. The [reference](docs/rap-reference.md) gives the methods and limits, including where the app does poorly.
+
 ## More
 
 - [Rhyme and rap reference](docs/rap-reference.md): the terms, accents and measurements behind the rhyme features
 - [Design notes](docs/design.md) and [credits](docs/credits.md)
-- Rhymes use the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), included under its [licence](dictionary/LICENSE)
 
 To run the tests:
 

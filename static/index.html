@@ -120,10 +120,11 @@
     <textarea id="body" rows="3" placeholder="What’s going on here?"></textarea>
     <fieldset id="which-pen">
       <legend>What kind of note is this?</legend>
-      <label><input type="radio" name="pen" value="meaning"><span class="penned meaning">meaning</span></label>
-      <label><input type="radio" name="pen" value="rhyme"><span class="penned rhyme">rhyme</span></label>
-      <label><input type="radio" name="pen" value="sound"><span class="penned sound">sound</span></label>
-      <label><input type="radio" name="pen" value="question"><span class="penned question">question</span></label>
+      <label><input type="radio" name="pen" value="meaning">Meaning</label>
+      <label><input type="radio" name="pen" value="rhyme">Rhyme</label>
+      <label><input type="radio" name="pen" value="sound">Sound</label>
+      <label><input type="radio" name="pen" value="question">Question</label>
+      <p id="pen-hint" class="hint" aria-live="polite"></p>
     </fieldset>
     <p id="problem" class="problem" role="alert"></p>
     <div class="actions">
