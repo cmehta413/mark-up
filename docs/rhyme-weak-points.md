@@ -72,7 +72,7 @@ Hirjee and Brown's method was rebuilt from the tables and description in their p
 |---|---|
 | A separate engine for each era | Worse at picking rhymes to add in all three eras. At dropping doubtful ones, slightly better before 1993 and worse after. Each era alone probably has too few songs to learn from. |
 | A different setting for each artist's accent | 1 point more found at best, even when picked with the answers in hand. |
-| A more complex learning method (boosted trees) | Almost no difference. |
+| A more complex learning method (boosted trees) | Almost no difference with the clues of 1.0.0. With the newer clues it helps, and is [now used](#rhymes-inside-lines). |
 | Relearning from every marked verse | Finds 1 point more, but colors more shuffled lyrics by luck (6.8% of words, up from 6.2%). Not used. |
 | Adapting to how the lines around it rhyme | Helped 1979 to 1986 songs (81% to 83% right), but colored still more shuffled lyrics (7.5%). Not used. |
 | Hirjee and Brown's sound tables inside this engine | A fifth of a point more right. Not worth the extra tables. |
@@ -158,6 +158,56 @@ It replaces a first version that listed 22 words and treated both ways of saying
 **Tried and dropped: letting each song adjust the odds.** If a rapper rhymed "pen" with "win", "ten" became more likely to be "tin" in the same song. It did not help, with one verse or the whole song as evidence. Rhymes alone say too little: "pen / win" fits either word changing.
 
 **Limits.** The counts are one researcher's hearing of 124 chart songs, and only stressed syllables are covered.
+
+## Rhymes inside lines
+
+*Added 28 Dec 2026, released in 1.3.0.*
+
+Version 1.2.0 missed 3,466 of the 7,209 rhymes experts marked inside lines. Why:
+
+| Why it was missed | Share |
+|---|---|
+| Compared, but judged too unlikely | 42% |
+| Never compared: stops inside a longer word | 19% |
+| Treated as an unstressed syllable | 15% |
+| The dictionary gives different vowels | 13% |
+| Everything else | 11% |
+
+**Experts do not agree on these either.** On the eight verses both researchers marked, Ohriner's marks include 69% of Condit-Schultz's rhymes inside lines, and 75% of Ohriner's match. The app found 40% there, with 82% right.
+
+**What was added.** Most misses were a matter of judgment, so the app got more to judge by:
+
+- **How often a word is rhymed at all.** Inside lines, "because" almost never is, and "flame" often is. This covers 2,494 words.
+- **Whether the sound matches nearby line endings,** and how common that vowel is in those lines.
+- **Whether the syllables on either side line up too,** and whether both sit at the same place in their lines.
+- **How well it fits the rhyme it would join.**
+
+The clues are now weighed by small decision trees, 100 for each of three steps, instead of one weight per clue. They are in [odds.json.gz](../dictionary/odds.json.gz): numbers and single words, no lyrics.
+
+**Result, on artists it had not learned from.** Version 1.2.0 was relearned the same way for a fair comparison. Each cell shows right / found.
+
+| 657 verses | 1.2.0, relearned | 1.3.0 |
+|---|---|---|
+| Inside lines | 70.5% / 50.3% | **72.1% / 51.1%** |
+| At the ends of lines | 93.3% / 82.8% | 93.4% / 83.8% |
+| All | 84.8% / 68.9% | 85.5% / 69.9% |
+| Inside lines, found with possible rhymes counted | not measured | 60.3% |
+
+| 27 newer songs marked by an AI | 1.2.0 | 1.3.0 |
+|---|---|---|
+| Inside lines | 73.5% / 65.8% | **75.6% / 70.5%** |
+| At the ends of lines | 89.7% / 81.9% | 87.8% / 83.2% |
+| All | 83.7% / 75.6% | 83.2% / 78.2% |
+
+- **More of the gain is in being right than in finding more.** With 95% confidence, right inside lines rose by 0.6 to 2.4 points and found by 0.0 to 1.7.
+- **Against 1.2.0 as released,** which had already learned from these verses, found inside lines is level at 51.1% and right is 1.3 points higher.
+- **Possible rhymes improved more.** Counting the dashed ones, it finds 60% inside lines, up from 57% for 1.2.0 as released. There are more of them: 2.1 for every ten lines, up from 1.4. About 42% are right, up from 40%.
+- **The cutoffs were chosen after seeing both sets.** A looser first choice did well on the researchers' verses but cost 2 points of right on the 27 songs. So the 27 songs are no longer a fully fresh test.
+- **The cost.** Shuffled lyrics get 6.6% of words colored, as before. A typical song takes about 0.2 seconds instead of 0.13.
+
+**Tried and dropped:** checking whether related pairs back each other up (if A fits B and B fits C, A may fit C). It added almost nothing.
+
+**What is left.** About half the rhymes inside lines are still missed. Experts themselves share only about 7 in 10, so the realistic room is roughly 20 points, and much of it depends on how the words were performed.
 
 ## The search for more marked rap
 
