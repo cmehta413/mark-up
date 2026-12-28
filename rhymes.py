@@ -1525,10 +1525,18 @@ def can_say(text):
 
 
 def first_sound(word):
-    """The consonant sound a word starts with, or None: K for "crown" and "king", F for "phone". SP, ST and SK count as
-    sounds of their own, as they do in alliterative verse."""
+    """The consonant sound a word alliterates on, or None: K for "crown" and "king", F for "phone". It opens the stressed
+    syllable, so "below" goes with "long" and not with "bold". SP, ST and SK count as sounds of their own, as they do in
+    alliterative verse."""
     options, _ = _Speaker().say(word)
-    onset = options and _syllables(options[0], "standard")[1]
+    if not options:
+        return None
+    phones = options[0]
+    stop = next((i for i, p in enumerate(phones) if p[-1] in "12"), None) or next((i for i, p in enumerate(phones) if p[-1].isdigit()), 0)
+    start = stop
+    while start and not phones[start - 1][-1].isdigit():
+        start -= 1
+    onset = phones[start:stop] if not start else phones[max(start, stop - 1):stop]  # inside a word, only the consonant next to the vowel is sure
     return None if not onset else tuple(onset[:2]) if onset[0] == "S" and tuple(onset[1:2]) in (("P",), ("T",), ("K",)) else tuple(onset[:1])
 
 

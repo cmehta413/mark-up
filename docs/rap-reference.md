@@ -121,19 +121,51 @@ Rhyme density has no single definition. Here it is rhyming syllables divided by 
 | Sign | Term | What the app marks |
 |---|---|---|
 | R1, R2 | Repeated line | The same whole line, three words or longer, anywhere in the song. Usually the hook |
-| a… a… | Anaphora | Nearby lines that open with the same words ([Dubremetz and Nivre 2018](https://doi.org/10.3389/fdigh.2018.00010)) |
-| …a …a | Epistrophe | Nearby lines that close with the same words, also called epiphora (same source). Rap writers often call this rhyming a word with itself, so it is not counted as a rhyme |
-| …a a… | Anadiplosis | A line that opens with the words that closed the last one |
-| a a | Epizeuxis | Words said again straight away. The app includes short phrases |
-| /p/ | Alliteration | Three or more words in a row starting with the same consonant sound, small words aside |
-| ≈ | Simile | "like a …" and "as … as a …" |
+| a… a… | Anaphora | Nearby lines that open with the same words ([Dubremetz and Nivre 2018](https://doi.org/10.3389/fdigh.2018.00010); [Bullinger 1898](https://archive.org/details/figuresofspeechu00bull), pp. 199–203) |
+| …a …a | Epistrophe | Nearby lines that close with the same words, also called epiphora (Dubremetz and Nivre 2018; Bullinger 1898, pp. 241–243). Rap writers often call this rhyming a word with itself, so it is not counted as a rhyme |
+| …a a… | Anadiplosis | A line that opens with the words that closed the last one, with up to two small words before them, as in “to fear, / That fear” (Bullinger 1898, pp. 251–255) |
+| a a | Epizeuxis | Words or short phrases said again straight away, with nothing between ([Burton](http://rhetoric.byu.edu/Figures/E/epizeuxis.htm)). Bullinger (1898, pp. 189–198) also allows words between, which the app does not mark |
+| /p/ | Alliteration | Three or more words in a row on the same consonant sound, small words aside, or two joined by “and”. The sound that counts opens the stressed syllable ([Gummere 1885](https://archive.org/details/ahandbookpoetic04gummgoog), pp. vi–vii) |
+| ≈ | Simile | “Like” or “as” before a thing: “like the moon”, “as hard as steel”, “cold as ice” ([Bullinger 1898](https://archive.org/details/figuresofspeechu00bull), pp. 726–730; Gummere 1885, pp. 107–110) |
 | ( ) | Ad-lib | Anything the lyrics put in round brackets. In rap, ad-libs are mostly layered on a second vocal track ([Wallmark 2022](https://doi.org/10.30535/mto.28.2.10)), so this can also catch a backing vocal |
 
 - **Signs.** R for a refrain and slashes around a sound are common conventions. The numbers after R, and the other signs, are this app's shorthand: a is the repeated words, … is the rest of the line.
 - **Repetition is not always a device.** Dubremetz and Nivre found that telling a deliberate figure from an accidental repeat is the hard part, so expect some marks that mean nothing.
-- **Alliteration is partly luck.** Over 45 songs the rule marks about twice as many as it does in the same words shuffled. Looser rules barely beat shuffling, so pairs and spread-out words are left out.
-- **Similes are missed more than invented.** "Cold as ice" and "like they say" are skipped, because the wording alone does not tell a simile from other uses.
+- **Alliteration is partly luck.** Over 657 rap verses the rule marks about twice as many lines as it does in the same words shuffled. Looser rules barely beat shuffling, so other pairs and spread-out words are left out.
+- **Some similes are plain comparisons.** Read by the AI that helped build this app, about 92 of 100 sampled marks in rap verses were real comparisons. The rest were phrases such as "like yourself".
 - **Not attempted:** metaphor, punchlines, double meanings, irony and references. They depend on meaning, so they belong in your own notes.
+
+#### Checked against scholars' examples
+
+No labeled collection of these devices in English poetry turned up. So the test uses lines that scholars print as examples of each one, mostly Shakespeare, Tennyson and the King James Bible. All of them, with sources, are in [`tests/scholars.py`](../tests/scholars.py).
+
+| Device | Found before | Found now | Whose examples |
+|---|---|---|---|
+| Anaphora | 9 of 10 | 9 of 10 | Bullinger, Burton |
+| Epistrophe | 6 of 8 | 7 of 8 | Bullinger, Burton |
+| Anadiplosis | 7 of 20 | 19 of 20 | Bullinger, Burton |
+| Epizeuxis | 22 of 25 | 24 of 25 | Bullinger, Burton |
+| Alliteration | 6 of 38 | 9 of 38 | Corson, Gummere, Burton |
+| Simile | 1 of 12 | 7 of 12 | Bullinger, Gummere, Burton |
+| Simile, 15,028 dictionary entries | 18% | 68% | Wilstach |
+
+Gummere also names one line that is not alliteration and one that is not a simile. The app marks neither.
+
+- **This is not a fresh test.** The rules were improved on these same lines, so expect somewhat less on new ones. The words allowed before a lone "as" ("cold as") were picked from Wilstach's dictionary, which flatters that score most.
+- **It says little about wrong marks.** The examples show what should be found. Only two lines show what should not.
+- **Alliteration stays low on purpose.** Corson counts any echo in a line, even two words apart. Marking every pair side by side would find most of his lines, but also about a fifth of rap lines, three quarters of them by luck.
+- **Old similes with a bare "as"** ("as sheep having no shepherd") are not marked. In rap, "as" mostly means something else.
+- **Repeated lines and ad-libs were not tested this way.** They are exact matches and brackets.
+
+**Sources**
+
+- Bullinger, E. W. (1898). *Figures of Speech Used in the Bible: Explained and Illustrated*. London: Eyre & Spottiswoode. [Scan](https://archive.org/details/figuresofspeechu00bull)
+- Burton, G. O. *Silva Rhetoricae*. Brigham Young University. [rhetoric.byu.edu](http://rhetoric.byu.edu) (CC BY 3.0)
+- Corson, H. (1892). *A Primer of English Verse*. Boston: Ginn. Alliteration, pp. 14–18. Corson was professor of English literature at Cornell. [Scan](https://archive.org/details/primerofenglishv00corsuoft)
+- Gummere, F. B. (1885; 1913 printing). *A Handbook of Poetics*. Boston: Ginn. [Scan](https://archive.org/details/ahandbookpoetic04gummgoog)
+- Wilstach, F. J. (1924). *A Dictionary of Similes* (rev. ed.). New York: Grosset & Dunlap. [Scan](https://archive.org/details/dictionaryofsimi0000fran)
+
+These are scholars' handbooks, a university reference site and a dictionary, not peer-reviewed papers. Left out because experts did not label them: [comparisons marked by paid online workers](https://vene.ro/figurative-comparisons/) and [lists of repetition made by a program](https://github.com/mardub1635/corpus-rhetoric).
 
 ### Suggested accents
 
