@@ -90,7 +90,7 @@ Turn on **Show rhymes** and words that rhyme share a color, including slant, int
 
 <img alt="Rhyme stats: rhyme density, end rhymes, internal rhymes per line, rhyme patterns and lengths, and a chart through the song." src="docs/images/stats.jpg">
 
-It is a good guide, not the last word: most rhymes it colors are right, but it misses around four in ten. You can correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
+It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. You can correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
 
 ### Spot repetition, similes and ad-libs
 
@@ -159,7 +159,7 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 
 *Work in progress. Every version is scored the same way, so changes for better or worse show up here.*
 
-**In short:** on verses it had never been tested on, about 80% of the rhymes it colors match a researcher's marks, and it finds about 59% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
+**In short:** on verses it had never been tested on, about 81% of the rhymes it colors match a researcher's marks, and it finds about 64% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
 **The test used for each version.** Music researcher Nathaniel Condit-Schultz marked the rhymes in 124 charting rap songs from 1979 to 2014 ([MCFlow](#sources)). Mark Up's rules were chosen on 59 of them and scored on the other 65.
 
@@ -168,38 +168,38 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 | Before testing on MCFlow | 89% | 55% |
 | 27 Dec 2026: more rhymes inside lines | 88.3% | 61.4% |
 | 27 Dec 2026: dense verses | 88.1% | 62.6% |
-| **28 Dec 2026: current** | **88.0%** | **62.4%** |
+| 28 Dec 2026: fixes to words and endings | 88.0% | 62.4% |
+| **28 Dec 2026: weighs several clues (current)** | **88.2%** | **66.5%** |
 
 **Where it is strong and weak**
 
 | Current version | Right | Found |
 |---|---|---|
-| At the ends of lines | 96% | 76% |
-| Inside lines | 74% | 44% |
+| At the ends of lines | 95% | 78% |
+| Inside lines | 77% | 50% |
 
-- **Trust line endings most.** Inside a line, about one colored rhyme in four is not one the researcher marked, and more than half of theirs are missed.
-- **Newer songs are harder.** It finds 74% of rhymes in songs from before 1993 and 55% in songs from 2004 to 2014.
+- **Trust line endings most.** Inside a line, about one colored rhyme in four is not one the researcher marked, and about half of theirs are missed.
+- **Newer songs are harder.** It finds 77% of rhymes in songs from before 1993 and 60% in songs from 2004 to 2014.
+- **What changed.** A rhyme inside a line used to pass or fail on one rule at a time. The app now weighs about 30 clues, such as distance, matching consonants, pauses and nearby rhymes. How much each counts was learned from the two researchers' marks. Only those numbers are in this repository, no lyrics or marks.
 
 **A fresh test, by a second researcher**
 
-Mitchell Ohriner marked the rhymes in about 300 verses for the book [*Flow*](#sources). Songs used in any earlier test were left out, the rules were written down first, and the app was scored once on 142 verses. Another 123 are being kept unscored for the next version.
+Mitchell Ohriner marked the rhymes in about 300 verses for the book [*Flow*](#sources). Songs used in any earlier test were left out and the counting rules were written down first. The new version learned from 142 of those verses. The other 123 stayed unopened until it was finished, and were then scored once:
 
-| 28 Dec 2026 | Right | Found |
-|---|---|---|
-| 142 verses, 2,406 lines | 80% | 59% |
-| At the ends of lines | 92% | 73% |
-| Inside lines | 64% | 43% |
-| 98 verses by the five artists Ohriner studied most | 81% | 60% |
-| 44 verses by other artists | 74% | 55% |
+| 123 unseen verses, 2,114 lines | Right: before | Right: now | Found: before | Found: now |
+|---|---|---|---|---|
+| All | 80% | **81%** | 59% | **64%** |
+| At the ends of lines | 92% | 91% | 73% | 76% |
+| Inside lines | 63% | 67% | 43% | 49% |
 
-Resampling the verses gives a range of 77% to 82% right and 56% to 62% found. This is lower than the first test. Songs that had never been used, a different researcher and counting unstressed syllables could all play a part.
+Resampling the verses gives a range of 79% to 84% right and 61% to 67% found for the new version. 96 of the 123 verses are by the five artists Ohriner studied most.
 
 **How far two researchers agree.** Eight verses were marked by both Ohriner and Condit-Schultz. With Condit-Schultz's marks as the answer key:
 
 | 8 verses | Right | Found |
 |---|---|---|
 | Ohriner | 78% | 79% |
-| Mark Up | 81% | 47% |
+| Mark Up, before the current version | 81% | 47% |
 
 So what the app colors holds up about as well as a second expert's marks, but it misses far more. Eight verses is a small sample.
 
@@ -209,18 +209,20 @@ These run from 1984 to today, and include drill, melodic rap and two UK artists,
 
 | 28 Dec 2026 | Right | Found |
 |---|---|---|
-| 27 new songs, 374 lines | 86% | 69% |
-| At the ends of lines | 94% | 76% |
-| Inside lines | 73% | 60% |
-| 9 of them from 2015 on | 82% | 65% |
+| 27 new songs, 374 lines | 85% | 73% |
+| At the ends of lines | 92% | 78% |
+| Inside lines | 73% | 64% |
+| 9 of them from 2015 on | 80% | 67% |
+
+The version before scored 86% and 69%, so here it finds more but is right slightly less often.
 
 - **How reliable that marking is.** On six verses the researcher had already marked, Claude's marks agreed with 94% right and 86% found. Two careful readers differ, so 100% is not the target.
-- **Where the app does worst.** On three dense Kendrick Lamar passages charted by Wadsworth and Needle ([2022](#sources)), only 63% was right and 31% found. They also count repeated phrases, alliteration and looser vowel matches, which the app leaves out, but it does miss a lot in verses like these.
+- **Where the app does worst.** On three dense Kendrick Lamar passages charted by Wadsworth and Needle ([2022](#sources)), only 72% was right and 31% found. They also count repeated phrases, alliteration and looser vowel matches, which the app leaves out, but it does miss a lot in verses like these.
 
 **What the scores cannot tell you**
 
 - Each score compares with one reader's marks. Listeners can fairly disagree about a rhyme.
-- The 65 songs have been scored more than once, so they are no longer a fresh test. The 142 are now used up too.
+- The 65 songs have been scored more than once, so they are no longer a fresh test. Ohriner's verses are now used up too, so the next version will need new ones.
 - Condit-Schultz's songs are chart hits from before 2015, and Ohriner's include few newer ones. Newer songs rest mostly on the third check. Only the General American accent was scored.
 - The app reads written lyrics. It cannot hear a word bent to fit, or where the beat falls.
 
@@ -236,10 +238,10 @@ Claims about rhyme, flow and pronunciation rest on peer-reviewed papers and two 
 |---|---|
 | Hirjee, H., & Brown, D. (2010). Using automated rhyme detection to characterize rhyming style in rap music. *Empirical Musicology Review*, 5(4), 121–145. [doi](https://doi.org/10.18061/1811/48548) | The kinds of rhyme the app looks for: slant, multisyllabic, mosaic, internal and link. How rhyme density is counted |
 | Alim, H. S. (2003). On some serious next millennium rap ishhh: Pharoahe Monch, hip hop poetics, and the internal rhymes of *Internal Affairs*. *Journal of English Linguistics*, 31(1), 60–84. [doi](https://doi.org/10.1177/0075424202250619) ‡ | The terms chain, compound and bridge rhyme |
-| Condit-Schultz, N. (2017). MCFlow: A digital corpus of rap transcriptions. *Empirical Musicology Review*, 11(2), 124–147. [doi](https://doi.org/10.18061/emr.v11i2.4961) § | The answer key the rhymes were scored against |
+| Condit-Schultz, N. (2017). MCFlow: A digital corpus of rap transcriptions. *Empirical Musicology Review*, 11(2), 124–147. [doi](https://doi.org/10.18061/emr.v11i2.4961) § | The answer key the rhymes were scored against, and learned from |
 | Katz, J. (2015). Hip-hop rhymes reiterate phonological typology. *Lingua*, 160, 54–73. [doi](https://doi.org/10.1016/j.lingua.2015.03.005) ‡ | Background on near rhymes in rap |
 | Adams, K. (2009). On the metrical techniques of flow in rap music. *Music Theory Online*, 15(5). [doi](https://doi.org/10.30535/mto.15.5.1) | Counting lines and not bars, and the styles of flow, which Adams takes from A. Krims, *Rap Music and the Poetics of Identity* (Cambridge University Press, 2000) |
-| Ohriner, M. (2019). *Flow: The Rhythmic Voice in Rap Music*. Oxford University Press. [doi](https://doi.org/10.1093/oso/9780190670412.001.0001) § | The fresh test, from the book's [data](https://github.com/mohriner/flowBook) |
+| Ohriner, M. (2019). *Flow: The Rhythmic Voice in Rap Music*. Oxford University Press. [doi](https://doi.org/10.1093/oso/9780190670412.001.0001) § | The fresh test, and marks to learn from, in the book's [data](https://github.com/mohriner/flowBook) |
 | Wadsworth, B. K., & Needle, S. (2022). Rhyme, metrical tension, and formal ambiguity in Kendrick Lamar's flow. *Intégral*, 35. [article](https://theory.esm.rochester.edu/integral/35-2022/wadsworth-and-needle/) | Three charted passages used as a second answer key |
 | Malmi, E., Takala, P., Toivonen, H., Raiko, T., & Gionis, A. (2016). DopeLearning: A computational approach to rap lyrics generation. *Proceedings of KDD '16*, 195–204. [doi](https://doi.org/10.1145/2939672.2939679) | A rival meaning of "rhyme density", noted so the two are not confused |
 

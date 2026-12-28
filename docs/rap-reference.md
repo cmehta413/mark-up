@@ -141,27 +141,30 @@ The app can say where an artist was born (or a group formed) ([MusicBrainz](http
 
 ### Scored against a researcher's answer key
 
-[MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow), by Nathaniel Condit-Schultz ([2017](https://doi.org/10.18061/emr.v11i2.4961)), marks the rhymes in 124 charting rap songs, 1979 to 2014, syllable by syllable. 59 songs were used to choose the rules below. The other 65 were kept out of that work; these are their results. They have since been scored again for each new version of the rules, so they are no longer a fresh test.
+[MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow), by Nathaniel Condit-Schultz ([2017](https://doi.org/10.18061/emr.v11i2.4961)), marks the rhymes in 124 charting rap songs, 1979 to 2014, syllable by syllable. 59 songs were used to choose the rules and to learn the clue weights below. The other 65 were kept out of that work; these are their results. They have since been scored again for each new version of the rules, so they are no longer a fresh test.
 
 | 65 held-out songs | Colored rhymes that are right | Rhymes found |
 |---|---|---|
-| All | 88% (3,323 of 3,777) | 62% (3,316 of 5,314) |
-| Line endings | 96% | 76% |
-| Inside lines | 74% | 44% |
-| Multisyllabic | | 69% |
-| 1979 to 1986 (6 songs) | 83% | 74% |
-| 1987 to 1992 (11) | 93% | 74% |
-| 1993 to 1996 (11) | 86% | 61% |
-| 1997 to 2003 (18) | 89% | 58% |
-| 2004 to 2014 (19) | 87% | 55% |
+| All | 88% (3,556 of 4,032) | 66% (3,532 of 5,314) |
+| Line endings | 95% | 78% |
+| Inside lines | 77% | 50% |
+| Multisyllabic | | 74% |
+| 1979 to 1986 (6 songs) | 82% | 76% |
+| 1987 to 1992 (11) | 93% | 78% |
+| 1993 to 1996 (11) | 87% | 64% |
+| 1997 to 2003 (18) | 90% | 63% |
+| 2004 to 2014 (19) | 87% | 60% |
 
 - **How it was counted.** A colored rhyme is right if it shares MCFlow's rhyme letter with one of its partners within three lines. A rhyme is found if the engine links it to any of its partners that close. Rhymes MCFlow marks as doubtful are skipped. MCFlow has bars, not lyric lines, so lines were cut at the pause nearest each bar line.
-- **What improved.** Slant endings and pairs inside lines raised rhymes found from 55% to 61%, while rhymes that are right went from 89% to 88%.
-- **Dense verses.** Rules added after auditing 15 songs known for dense rhyme split a phrase where two or more small words separate two rhymes, and join groups that turn out to be one sound. Words that each rhyme on their own ("baker, paper maker") get a block each. Rhymes found stayed at 62% and right at 88%. A stricter count of every linked pair fell from 81% to 79% right, while pairs found rose from 38% to 39%. Those verses still have about four in ten rhymes unmarked, mostly inside lines. That audit also read some songs that may be among the sealed ones, so these figures are slightly less independent than before.
+- **Weighing clues.** After the rules have run, two steps use learned odds. One undoes links inside lines that are probably chance, unless they match four or more syllables. The other adds nearby rhymes the rules left out. Each looks at length, consonants, distance, pauses, line ends, small words, the vowel, what comes just before, and how much else rhymes nearby. The weights are a logistic regression fitted to 59 MCFlow songs and 142 of Ohriner's verses. Settings were chosen by five-fold testing, split by song, taking the most rhymes found without losing accuracy.
+- **Is it just coloring more?** With the words of each song shuffled, where a rhyme is nearly always luck, 6.2% of words are colored. The version before colored 6.3%.
+- **The cost.** A stricter count, of every linked pair, fell on Ohriner's unseen verses from 75% to 72% right while pairs found rose from 35% to 40%. So groups are fuller, but a little more mixed.
+- **What improved before that.** Slant endings and pairs inside lines raised rhymes found from 55% to 61%, while rhymes that are right went from 89% to 88%.
+- **Dense verses.** Rules added after auditing 15 songs known for dense rhyme split a phrase where two or more small words separate two rhymes, and join groups that turn out to be one sound. Words that each rhyme on their own ("baker, paper maker") get a block each. Rhymes found stayed at 62% and right at 88%. A stricter count of every linked pair fell from 81% to 79% right, while pairs found rose from 38% to 39%. At that point those verses had about four in ten rhymes unmarked, mostly inside lines. That audit also read some songs that may be among the sealed ones, so these figures are slightly less independent than before.
 - **The pair rule.** Two single words are linked on their own only if both end in a consonant ("walk", "talk"). Such pairs were right far more often than pairs ending in an open vowel ("me", "be"), which meet by chance.
-- **Rhyme density.** The app counts 17% of syllables where MCFlow marks 24%, but the two agree well on which songs are dense (correlation 0.82).
-- **A second researcher.** On 142 verses from the data behind [Ohriner's *Flow* (2019)](https://doi.org/10.1093/oso/9780190670412.001.0001), none used before: 80% right (2,369 of 2,973) and 59% found (2,372 of 4,033). At line endings 92% and 73%, inside lines 64% and 43%. Lines are Ohriner's own. The data has no stress marks, so unstressed rhymes count as misses here but not in the MCFlow scores. Another 123 verses are kept unscored for the next version of the rules.
-- **Two researchers compared.** On eight verses marked by both, with Condit-Schultz as the key, Ohriner scores 78% right (182 of 232) and 79% found (184 of 234); the app scores 81% (108 of 133) and 47% (111 of 234).
-- **27 more songs.** One verse each, 1984 to now, marked by Claude (an AI) from the text before the app ran on them: 86% right (338 of 391) and 69% found (340 of 491). Resampling the songs gives ranges of 82% to 90% and 62% to 77%. On six MCFlow verses read the same way, Claude scored 94% right and 86% found against the researcher, and the app 91% and 71%.
-- **Most common miss.** About half of the misses on the new songs have matching sounds, but the rules hold back because such pairs inside lines often meet by chance. Five looser rules were tried on the 59 songs. The best pair found one point more and got one point less right, so none was adopted.
-- **Limits.** One researcher's reading of hit songs, nothing after 2014, and only the General American setting was tested. The corpus has no stated licence, so it was used for private testing only: none of it is in this repository.
+- **Rhyme density.** The app counts 18% of syllables where MCFlow marks 24%, but the two agree well on which songs are dense (correlation 0.82).
+- **A second researcher.** On 142 verses from the data behind [Ohriner's *Flow* (2019)](https://doi.org/10.1093/oso/9780190670412.001.0001), none used before, the version before this one was 80% right (2,369 of 2,973) and 59% found (2,372 of 4,033). This version learned from those, then was scored once on 123 more: 81% right (2,245 of 2,764) and 64% found (2,232 of 3,492), against 80% (2,074 of 2,591) and 59% (2,075 of 3,492) for the version before. Lines are Ohriner's own. The data has no stress marks, so unstressed rhymes count as misses here but not in the MCFlow scores.
+- **Two researchers compared.** On eight verses marked by both, with Condit-Schultz as the key, Ohriner scores 78% right (182 of 232) and 79% found (184 of 234); the app, before this version, scored 81% (108 of 133) and 47% (111 of 234).
+- **27 more songs.** One verse each, 1984 to now, marked by Claude (an AI) from the text before the app ran on them: 85% right (356 of 419) and 73% found (356 of 491). The version before scored 86% (338 of 391) and 69% (340 of 491). On six MCFlow verses read the same way, Claude scored 94% right and 86% found against the researcher, and the app at that time 91% and 71%.
+- **Why one rule was not enough.** Before this version, about half of the misses on the new songs had matching sounds, but the rules held back because such pairs inside lines often meet by chance. Five looser rules were tried on the 59 songs. The best pair found one point more and got one point less right, so none was adopted, which led to weighing clues together.
+- **Limits.** One researcher's reading of hit songs, nothing after 2014, and only the General American setting was tested. Neither corpus states a licence, so both were used privately: only the learned weights are in this repository, none of the lyrics or marks.

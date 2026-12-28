@@ -1,5 +1,6 @@
 """Find rhymes in rap lyrics from a pronunciation dictionary, slang and spelling rules. No network."""
 import gzip
+import math
 import re
 import threading
 import unicodedata
@@ -1196,6 +1197,136 @@ def _link_falling(lines, groups):
                 groups.add(group, j, m, m + 2)
 
 
+# How likely two nearby stretches are to be a rhyme, learned from the marks of two music researchers: MCFlow and the data
+# behind Ohriner's "Flow". Each weight goes with one clue from _clues. docs/rap-reference.md says how they were learned.
+LIKELY = (-2.38, -.32, .61, .36, .88, .12, 1.65, -.63, -.47, .34, -.33, -.38, .16, .02, 1.11, .66, .76, -.71, -1.36,
+    0, -.06, -.38, .31, 0, .30, .45, .20, .46, .54, .35, -.17, .03, -.05, -.38, -.77, .17, -.13, -.69, 1.06, .30,
+    -.25, -.08, .39, -.12, 0, .66)
+DOUBT = (-1.56, -.47, -.27, .99, 1.13, -.10, 1.04, -1.07, -.92, .15, -.23, -.44, 0, .07, 1.32, 1.18, .35, .35, -.02,
+    -.13, -.56, -.29, -.12, 0, -.10, .45, -.21, .05, 0, .44, 0, .60, .58, .23, .07, .62, .73, .07, .79, .49, .08, .42,
+    .92, .64, -.22, .93, -.42, -.63)
+SURE, KEEP, BLEND = .45, .52, .5  # link from these odds, keep a link from these, and how well a third member must fit
+
+
+def _odds(weights, clues):
+    return 1 / (1 + math.exp(-sum(w * c for w, c in zip(weights, clues))))
+
+
+def _clues(lines, a, b, owned, crowd, thick=0):
+    """What speaks for and against two stretches (line, first syllable, count) being a rhyme."""
+    (i, k, n), (j, m, _) = a, b
+    x, y = lines[i].syllables, lines[j].syllables
+    p, q, u, v = x[k], y[m], x[k + n - 1], y[m + n - 1]
+    end = _consonants(u, v)
+    gap = m - k if i == j else len(x) - k + m
+    small = (p.word in FUNCTION_WORDS) + (q.word in FUNCTION_WORDS)
+    before = k > 0 and m > 0 and bool(x[k - 1].mask & y[m - 1].mask)
+    shut = [all(c for _, c in s.options) for s in (u, v)]
+    vowel = p.mask & q.mask
+    return (
+        1, n == 2, n > 2, n > 3,  # length
+        end, end == 1, _coda(p.mid, q.mid) if n > 1 else 0, n == 1 and not any(shut), n == 1 and sum(shut) == 1,  # consonants
+        i == j, min(gap, 24) / 10, gap < 3, gap > 12, i == j and k + n == m,  # distance
+        k + n >= len(x) - 1, m + n >= len(y) - 1, u.pause and v.pause, u.pause != v.pause,  # line ends and pauses
+        small == 1, small == 2, p.stress + q.stress < 2, any(s.word in FUNCTION_WORDS for s in x[k + 1:k + n]),  # small words
+        p.first and q.first, not p.last and n == 1, n > 1 and _same_word(u.word, v.word),  # word edges
+        before, before and p.first and q.first and x[k - 1].word not in FUNCTION_WORDS,  # what comes before
+        bool(p.first and q.first and k and m and x[k - 1].word == y[m - 1].word),
+        owned == 1, min(crowd, 4) / 2, thick,  # other rhymes around
+        *(bool(vowel & bit) for bit in VOWELS.values()))
+
+
+def _far_clues(lines, a, b, crowd):
+    return _clues(lines, a, b, 0, crowd) + (b[0] - a[0] == 2, b[0] - a[0] == 3)
+
+
+def _held(lines, groups):
+    """Pairs of spans the rules have linked within three lines: (span, span, stretch, stretch)."""
+    for ids in groups.members.values():
+        ids = sorted(ids, key=lambda s: groups.spans[s][:2])
+        for x, s in enumerate(ids):
+            for t in ids[x + 1:]:
+                (i, first, stop), (j, start, end) = groups.spans[s][:3], groups.spans[t][:3]
+                if j - i > 3:
+                    break
+                n = min(stop - first, end - start)
+                while n > 1 and not (lines[i].syllables[stop - n].stress and lines[j].syllables[end - n].stress):
+                    n -= 1
+                yield s, t, (i, stop - n, n), (j, end - n, n)
+
+
+def _drop_doubtful(lines, groups):
+    """Undo links inside lines that the clues speak against. Matches of four or more syllables are too rarely chance to doubt."""
+    best = {}
+    for s, t, a, b in _held(lines, groups):
+        p = 1 if a[2] > 3 else _odds(DOUBT, _far_clues(lines, a, b, len(groups.members[groups.spans[s][3]])))
+        for sid in (s, t):
+            best[sid] = max(best.get(sid, 0), p)
+    for sid, p in best.items():
+        line, first, stop, group, _ = groups.spans[sid]
+        if p < KEEP and stop < len(lines[line].syllables) - 1:
+            groups.members[group].remove(sid)
+            groups.owner[line][first:stop] = [None] * (stop - first)
+
+
+def _near_pairs(lines, groups):
+    """Stretches that sound alike in one line or the next: (a, b, spans on a, spans on b, others like a, rhymes around)."""
+    spots = [[k for k, s in enumerate(l.syllables) if s.stress and s.mask] for l in lines]
+    thick = [sum(o is not None for o in row) / max(1, len(row)) for row in groups.owner]
+    for i, line in enumerate(lines):
+        for k in spots[i]:
+            x, found = line.syllables, []
+            for j in range(i, min(i + 2, len(lines))):
+                y = lines[j].syllables
+                for m in spots[j]:
+                    if i == j and m <= k or not _anchor(x[k], y[m]):
+                        continue
+                    best = 0
+                    for n in range(1, min(4, len(x) - k, len(y) - m, m - k if i == j else 4) + 1):
+                        u, v = x[k + n - 1], y[m + n - 1]
+                        if not u.mask & v.mask:
+                            break
+                        if n > 1 and (u.word in LEANING or v.word in LEANING):
+                            continue
+                        if u.last and v.last and _consonants(u, v) >= (.4 if n == 1 else .5):  # not "pocket / water"
+                            best = n
+                    if best:
+                        found.append((j, m, best))
+            for j, m, n in found:
+                one, two = ({groups.owner[r][c] for c in range(f, f + n)} for r, f in ((i, k), (j, m)))
+                yield (i, k, n), (j, m, n), one, two, len(found) - 1, (thick[i] + thick[j]) / 2
+
+
+def _link_likely(lines, groups):
+    """Nearby rhymes the stricter rules leave out, where the clues together make a real one likely."""
+    odds, pairs = {}, []
+    for a, b, one, two, crowd, thick in list(_near_pairs(lines, groups)):
+        owned = (one != {None}) + (two != {None})
+        if owned == 2 or len(one) > 1 or len(two) > 1:
+            continue
+        p = odds[a[:2], b[:2]] = _odds(LIKELY, _clues(lines, a, b, owned, crowd, thick))
+        if p >= SURE:
+            pairs.append((-p, a, b))
+    for _, a, b in sorted(pairs):
+        ids = [{groups.owner[i][c] for c in range(k, k + n)} for i, k, n in (a, b)]
+        if len(ids[0]) > 1 or len(ids[1]) > 1:
+            continue
+        one, two = (x.pop() for x in ids)
+        if one is not None and two is not None:
+            continue
+        if one is None and two is None:
+            group = groups.new()
+        else:
+            group, at = groups.spans[two if one is None else one][3], (a if one is None else b)[:2]
+            fits = [max(odds.get(tuple(sorted((at, (line, k)))), 0) for k in range(first, stop))
+                    for line, first, stop, *_ in (groups.spans[s] for s in groups.members[group]) if abs(line - at[0]) <= 1]
+            if fits and sum(fits) / len(fits) < SURE * BLEND:
+                continue
+        for sid, (i, k, n) in ((one, a), (two, b)):
+            if sid is None:
+                groups.add(group, i, k, k + n)
+
+
 def _link_possible(lines, others, groups):
     """Line endings that rhyme cleanly only in another accent."""
     def tail(i):
@@ -1245,13 +1376,15 @@ def analyse(lines, accent="standard", corrections=None):
     _merge_groups(used, groups)
     _link_falling(used, groups)
     _link_singles(used, groups)
+    _drop_doubtful(used, groups)
+    _link_likely(used, groups)
     _link_possible(used, [[_Line(lines[i], speaker, a) for i in real] for a in ACCENTS if a != accent], groups)
 
     kept = {g for g, ids in groups.members.items() if len(ids) > 1}
     spans = []
-    for line, first, stop, group, sure in groups.spans:
+    for sid, (line, first, stop, group, sure) in enumerate(groups.spans):
         s = used[line].syllables
-        if group in kept and s[stop - 1].end > s[first].start:
+        if group in kept and sid in groups.members[group] and s[stop - 1].end > s[first].start:
             spans.append({"line": real[line], "start": s[first].start, "end": s[stop - 1].end, "group": group, "sure": sure})
     spans.sort(key=lambda s: (s["line"], s["start"]))
     order = {}

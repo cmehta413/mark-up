@@ -422,6 +422,26 @@ class DenseVerses(Base):
         for a, b in (("pocket", "water"), ("ticket", "bitter"), ("limit", "dinner")):
             self.assertEqual(self.groups(f"the {a} fell behind the chair tonight", f"we saw the {b} by the old gray house"), {}, a)
 
+    def test_nearby_rhymes_that_need_several_clues(self):
+        got = self.groups("I laced it in the morning then I went away", "they never could have placed it on another day")
+        self.assertEqual(got["laced"], got["placed"])
+        self.assertNotEqual(got["laced"], got["day"])
+        self.assertNotIn("in", self.groups("cold noon in a small room with a window"))  # never "noon in a"
+
+    def test_long_matches_are_never_undone(self):
+        got = self.groups("Now the last stop glows and the back row knows", "How a half-lost ghost gets to laugh at those lows")
+        self.assertEqual(got["now"], got["how"])
+
+    def test_plain_talk_stays_plain(self):
+        self.assertEqual(self.groups("the kitchen in the winter had a table and a lamp", "my uncle fixed the engine on a Sunday after church"), {})
+        self.assertEqual(self.groups("we ate some bread and went to see the garden", "the neighbor came and asked about the car"), {})
+
+    def test_each_clue_has_a_weight(self):
+        lines = [rhymes._Line(t, rhymes._Speaker(), "standard") for t in ("a cat", "a hat")]
+        clues = (lines, (0, 1, 1), (1, 1, 1))
+        self.assertEqual(len(rhymes._clues(*clues, 0, 0)), len(rhymes.LIKELY))
+        self.assertEqual(len(rhymes._far_clues(*clues, 0)), len(rhymes.DOUBT))
+
     def test_two_syllable_words_in_the_middle_of_two_lines(self):
         """Only the rule for two-syllable words finds this pair."""
         got = self.groups("my classic on a pencil", "my stencil on a plastic")
