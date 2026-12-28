@@ -2,7 +2,7 @@
 
 Full details of every source are in the [README](../README.md#sources).
 
-A working reference for rhyme highlighting. Styles and accent notes are compiled from general knowledge, with [Wikipedia's genre list](https://en.wikipedia.org/wiki/List_of_hip-hop_genres) as the index to check against. Styles overlap, and new ones keep appearing.
+A working reference for rhyme highlighting. The table of styles is general knowledge, not research, and nothing in the app depends on it. Everything else is measured here or cited.
 
 **Terms.** *Accent* is pronunciation only, which is all the app's setting changes; a *dialect* also has its own grammar and vocabulary. A *bar* is a measure of the beat, usually four beats. One lyric line often fills one bar, but phrases also run over the bar line ([Adams 2009](https://doi.org/10.30535/mto.15.5.1) calls this enjambment), and lyrics alone do not show where bars fall, so the app counts *lines*.
 
@@ -10,7 +10,7 @@ A working reference for rhyme highlighting. Styles and accent notes are compiled
 
 These are listeners' and critics' labels, not fixed categories. Some name an era (old school, golden age), a production technique (chopped and screwed) or a loose local scene instead of a subgenre, and "mumble rap" is often meant as an insult.
 
-Music scholarship sorts rap differently. Adam Krims's *Rap Music and the Poetics of Identity* (2000) names four genres (party, mack, jazz/bohemian, reality) and three styles of flow, as summarised in [Walker's 2001 review](https://doi.org/10.30535/mto.7.4.2): **sung** (repeated rhythms, on-beat accents, strict couplets; roughly old school), **percussion-effusive** (the voice as a drum, clipped and precise) and **speech-effusive** (close to talking, looser against the beat).
+Scholars also sort rap by its flow. Adam Krims's *Rap Music and the Poetics of Identity* (2000), as described by [Adams (2009)](https://doi.org/10.30535/mto.15.5.1), names three styles: **sung** (steady rhythms and rhymed couplets, as in much old-school rap), **percussion-effusive** (the voice used like a drum) and **speech-effusive** (closer to talking, with rhymes that spill over the beat).
 
 | Region | 1980s | 1990s | 2000s | 2010s on |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ Music scholarship sorts rap differently. Adam Krims's *Rap Music and the Poetics
 **Where rhymes sit across lines**
 - **Couplets (AABB):** pairs of lines. In notation, x is a line with no rhyme.
 - **Monorhyme run (AAAA):** one sound held for three or more lines.
-- **Alternate (ABAB)** and **ballad (ABCB, or xAxA).**
+- **Alternate (ABAB)**, and **every other line**, where only one of the two sounds rhymes (xAxA; poetry calls ABCB a ballad scheme).
 - **Enclosed (ABBA).**
 - **Returning sound:** one that comes back after others have entered.
 - **Scheme switch:** one sound is dropped for another partway through a verse.
@@ -48,30 +48,30 @@ Music scholarship sorts rap differently. Adam Krims's *Rap Music and the Poetics
 
 **How the sounds match**
 - **Perfect:** same stressed vowel and everything after it, with a different sound before it.
-- **Slant (imperfect):** a near match. The app looks for the same vowel with a similar ending, as in the rap research cited below. Poetry handbooks often use the word for matching consonants with different vowels.
+- **Slant (imperfect):** a near match. The app looks for the same vowel with a similar ending, as in the rap research cited below; [Katz (2015)](https://doi.org/10.1016/j.lingua.2015.03.005) studies which near matches rappers use. Poetry handbooks often use the word for matching consonants with different vowels.
 - **Assonance / consonance:** vowels only / consonants only.
 - **Multisyllabic:** two or more syllables in a row. That cut-off is this app's; Hirjee and Brown introduce the term with rhymes of three or more.
-- **Mosaic:** one word against several.
+- **Mosaic:** a rhyme that runs across several words.
 - **Bent:** a word pronounced unusually to fit.
 - **Holorime:** nearly the whole line.
-- **Identical / homophone:** same word or same sound. The app does not count repeated words.
+- **Identical:** the same word again. It is a kind of rhyme, but the app leaves it out so repeated words do not inflate the numbers.
 
 Chain, compound and bridge rhymes were identified in rap by [Alim (2003)](https://doi.org/10.1177/0075424202250619). [Hirjee and Brown (2010)](https://doi.org/10.18061/1811/48548), whose account is followed here, added link rhymes.
 
 ## Accent features that can create or break a rhyme
 
-These pronunciations belong to rap in general: rappers from many places and backgrounds use them, often on purpose to make a rhyme land. Most began in African American English, as did rap itself, so the table credits where each sound comes from in everyday speech. That is its origin, not a limit on who uses it. The region shows where it is strongest. Sources: Wikipedia on [African American Vernacular English](https://en.wikipedia.org/wiki/African-American_Vernacular_English), [New York City English](https://en.wikipedia.org/wiki/New_York_City_English), the [cot–caught merger](https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger) and [vowels before r](https://en.wikipedia.org/wiki/English-language_vowel_changes_before_historic_/r/).
+These pronunciations are part of rap in general: rappers from many places and backgrounds use them, often on purpose to make a rhyme land. Hip-hop began in African American communities on the US East Coast and still centres their experience, even as people worldwide take part ([Eberhardt and Freeman 2015](https://doi.org/10.1111/josl.12128)). Many of these sounds come from African American English, and some are shared with white Southern or New York City speech, so the table says where each is found. That is credit, not a limit on who uses it.
 
-| Feature | Where it comes from in everyday speech | Effect | In the app |
-|---|---|---|---|
-| /aɪ/ said as one vowel | African American English and the South; usually not before p, t, k, f, s | "ride" moves toward "rod" | Southern |
-| "pin" and "pen" merged | African American English and the South | "ten" matches "tin" | Southern |
-| "-ing" as "-ang" | African American English; also reported in the South | "thing" matches "bang" | Southern |
-| r dropped after a vowel | African American English widely; older New York City and Southern speech | "door" matches "go", "better" ends like "sofa" | New York |
-| "bird" keeps its r | Most r-dropping speakers today | "bird" does not match "bud" | New York |
-| "there" as "thurr" (SQUARE and NURSE merged) | African American English in St. Louis and Memphis | "hair" matches "her" | St. Louis and Memphis |
-| Final consonants simplified | African American English widely | "cold" moves toward "coal" | Every accent, as a slant rhyme |
-| "caught" and "cot" merged | Much of the West. New York City and most African American English keep them apart | "dawn" matches "don" | Every accent except New York |
+| Feature | Where it is found in everyday speech | Effect | In the app | Source |
+|---|---|---|---|---|
+| /aɪ/ said as one vowel | African American English and the white South. The app skips it before p, t, k, f, s, though some speakers, in Detroit for one, use it there too | "ride" moves toward "rod" | Southern | [Anderson 2002](https://doi.org/10.1111/1467-9481.00178), [Eberhardt and Freeman 2015](https://doi.org/10.1111/josl.12128) |
+| "-ing" as "-ang" | Southern African American English | "thing" matches "bang" | Southern | [Eberhardt and Freeman 2015](https://doi.org/10.1111/josl.12128) |
+| "pin" and "pen" merged | The South | "ten" matches "tin" | Southern | No peer-reviewed source confirmed yet |
+| r dropped after a vowel | African American English, and New York City speakers of many backgrounds, though less among the young | "door" matches "go", "better" ends like "sofa" | New York | [Becker 2014a](https://doi.org/10.1017/S0954394514000064), [Eberhardt and Freeman 2015](https://doi.org/10.1111/josl.12128) |
+| "bird" keeps its r | Most r-dropping speakers today | "bird" does not match "bud" | New York | No peer-reviewed source confirmed yet |
+| "there" as "thurr" | African American English in St. Louis, with a similar change in Memphis | "hair" matches "her", and "here" does too | St. Louis and Memphis | [Blake and Shousterman 2010](https://doi.org/10.1177/0075424210374955) |
+| Final consonants simplified | African American English | "cold" moves toward "coal" | Every accent, as a slant rhyme | [Eberhardt and Freeman 2015](https://doi.org/10.1111/josl.12128) |
+| "caught" and "cot" merged | Much of the US, including San Francisco; limited in African American English, with Pittsburgh an exception. New York City has a distinct "caught" | "dawn" matches "don" | Every accent except New York | [Eberhardt 2008](https://doi.org/10.1215/00031283-2008-021), [Hall-Lew 2013](https://doi.org/10.1017/S1360674313000063), [Becker 2014b](https://doi.org/10.1017/S0047404514000372) |
 
 **Known simplification:** outside the New York setting the app lets "caught" and "cot" match even though many rappers say them differently. Rappers often rhyme the two vowels anyway, and it linked slightly more real rhymes than chance ones in the trial below. Dictionary pronunciations are General American throughout.
 
@@ -112,24 +112,25 @@ The middle half of the same 45 songs, counted by `rhyme_stats.py`. The app shows
 | Lines with an end rhyme | 52% | 63% | 73% |
 | Internal rhymes per line | 0.23 | 0.32 | 0.45 |
 
-Rhyme density has no single definition. Here it is rhyming syllables divided by all syllables, as [Hirjee and Brown (2010)](https://doi.org/10.18061/1811/48548) and [RapPad](https://www.rappad.co/blueprints/faq) define it. Totals still differ between tools, because each finds different rhymes. The DopeLearning paper ([Malmi and others 2016](https://doi.org/10.1145/2939672.2939679)) uses the same words for the average length of the longest rhyme at each word, so the two cannot be compared.
+Rhyme density has no single definition. Here it is rhyming syllables divided by all syllables, as [Hirjee and Brown (2010)](https://doi.org/10.18061/1811/48548) define it. Totals still differ between tools, because each finds different rhymes. The DopeLearning paper ([Malmi and others 2016](https://doi.org/10.1145/2939672.2939679)) uses the same words for the average length of the longest rhyme at each word, so the two cannot be compared.
 
-### Repetition and wordplay
+### Repetition, similes and ad-libs
 
-"Show repetition and wordplay" marks only what can be told from the words themselves (`devices.py`).
+"Show repetition, similes and ad-libs" marks only what can be told from the words themselves (`devices.py`).
 
 | Sign | Term | What the app marks |
 |---|---|---|
 | R1, R2 | Repeated line | The same whole line, three words or longer, anywhere in the song. Usually the hook |
-| a… a… | Anaphora | Nearby lines that open with the same words |
-| …a …a | Epistrophe | Nearby lines that close with the same words. Rap writers often call this rhyming a word with itself, so it is not counted as a rhyme |
+| a… a… | Anaphora | Nearby lines that open with the same words ([Dubremetz and Nivre 2018](https://doi.org/10.3389/fdigh.2018.00010)) |
+| …a …a | Epistrophe | Nearby lines that close with the same words, also called epiphora (same source). Rap writers often call this rhyming a word with itself, so it is not counted as a rhyme |
 | …a a… | Anadiplosis | A line that opens with the words that closed the last one |
-| a a | Epizeuxis | Words said again straight away. Strictly it means single words; the app includes short phrases |
+| a a | Epizeuxis | Words said again straight away. The app includes short phrases |
 | /p/ | Alliteration | Three or more words in a row starting with the same consonant sound, small words aside |
 | ≈ | Simile | "like a …" and "as … as a …" |
-| ( ) | Ad-lib | Anything the lyrics put in round brackets, which can also be a backing vocal |
+| ( ) | Ad-lib | Anything the lyrics put in round brackets. In rap, ad-libs are mostly layered on a second vocal track ([Wallmark 2022](https://doi.org/10.30535/mto.28.2.10)), so this can also catch a backing vocal |
 
-- **Signs.** R for a refrain is standard, as in a [rondeau](https://poets.org/glossary/rondeau) (aabba aabR aabbaR), and so are slashes around a sound. The numbers after R, and the other signs, are this app's shorthand: a is the repeated words, … is the rest of the line.
+- **Signs.** R for a refrain and slashes around a sound are common conventions. The numbers after R, and the other signs, are this app's shorthand: a is the repeated words, … is the rest of the line.
+- **Repetition is not always a device.** Dubremetz and Nivre found that telling a deliberate figure from an accidental repeat is the hard part, so expect some marks that mean nothing.
 - **Alliteration is partly luck.** Over 45 songs the rule marks about twice as many as it does in the same words shuffled. Looser rules barely beat shuffling, so pairs and spread-out words are left out.
 - **Similes are missed more than invented.** "Cold as ice" and "like they say" are skipped, because the wording alone does not tell a simile from other uses.
 - **Not attempted:** metaphor, punchlines, double meanings, irony and references. They depend on meaning, so they belong in your own notes.

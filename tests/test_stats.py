@@ -29,6 +29,18 @@ class StatsTest(unittest.TestCase):
         self.assertEqual(count([a, b, "we got into a fight", d])["pattern"]["runs"], 3)
         self.assertEqual(count([a, c, b, d])["pattern"]["alternating"], 4)
 
+    def test_every_other_line_is_only_alternate_when_both_sounds_do_it(self):
+        a, b, c, d = self.PAIRS
+        got = count([a, "purple", b, "silver"])["pattern"]  # AxAx
+        self.assertEqual((got["alternating"], got["skipping"], got["none"]), (0, 2, 2))
+
+    def test_enclosed_is_not_a_couplet(self):
+        a, b, c, d = self.PAIRS
+        got = count([a, c, d, b])["pattern"]  # ABBA
+        self.assertEqual((got["enclosed"], got["pairs"], got["apart"]), (4, 0, 0))
+        got = count([a, b, c, d])["pattern"]
+        self.assertEqual((got["enclosed"], got["pairs"]), (0, 4))
+
     def test_nothing_rhymes(self):
         got = count(["purple", "window", "lamp", "silver"])
         self.assertEqual((got["density"], got["endings"], got["longest"], got["biggest"]), (0, 0, [], []))

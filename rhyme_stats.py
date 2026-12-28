@@ -64,9 +64,18 @@ def stats(lines, beats, spans):
         families.setdefault(s["group"], []).append((len(hit), _whole_words(lines[i], s["start"], s["end"])))
 
     # Sort each bar by the shape its ending makes with the bars around it.
-    ends, pattern = [ending.get(i) for i in bars], dict.fromkeys(("runs", "pairs", "alternating", "apart", "none"), 0)
+    ends, pattern = [ending.get(i) for i in bars], dict.fromkeys(("runs", "pairs", "enclosed", "alternating", "skipping", "apart", "none"), 0)
     k = longest_run = 0
+    end = lambda i: ends[i] if 0 <= i < len(ends) else None
+    # ABBA: a pair between two lines that rhyme with each other and with neither neighbour.
+    enclosed = {i + n for i in range(len(ends) - 3) for n in range(4)
+                if None not in ends[i:i + 2] and ends[i] == ends[i + 3] != ends[i + 1] == ends[i + 2]
+                and end(i - 1) != ends[i] != end(i + 4)}
     while k < len(ends):
+        if k in enclosed:
+            pattern["enclosed"] += 1
+            k += 1
+            continue
         stop = k + 1
         while ends[k] is not None and stop < len(ends) and ends[stop] == ends[k]:
             stop += 1
@@ -77,9 +86,10 @@ def stats(lines, beats, spans):
         elif ends[k] is None:
             pattern["none"] += 1
         else:
-            near = ends[k - 2] == ends[k] if k > 1 else False
-            near = near or (k + 2 < len(ends) and ends[k + 2] == ends[k])
-            pattern["alternating" if near else "apart"] += 1
+            # ABAB needs the lines in between to rhyme with each other too; AxA only skips a line.
+            weave = [n for n in (-2, 2) if end(k + n) == ends[k]]
+            both = any(end(k + n // 2) is not None and end(k + n // 2) in (end(k + n // 2 - 2), end(k + n // 2 + 2)) for n in weave)
+            pattern["alternating" if both else "skipping" if weave else "apart"] += 1
         k = stop
 
     def words(group):
@@ -105,7 +115,7 @@ def stats(lines, beats, spans):
 
 
 def scheme(lines, beats, spans):
-    """Rhymes in standard notation, passage by passage: A, B, C… in order of appearance. `row` spells out every rhyme in a
+    """Rhymes in rhyme-scheme letters, extended to rhymes inside the line, passage by passage: A, B, C… in order of appearance. `row` spells out every rhyme in a
     line, so "skating … town … down … relating" is ABBA, and ends in x if the ending rhymes with nothing in the song.
     `letter` is the line's end rhyme alone, x if no other ending in the passage shares it. A passage ends where no end rhyme crosses: at a gap in the lyrics, or once
     it is eight lines long. Sixteen lines is the limit."""

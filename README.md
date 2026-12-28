@@ -92,7 +92,7 @@ Turn on **Show rhymes** and words that rhyme share a color, including slant, int
 
 It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. You can correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
 
-### Spot repetition and wordplay
+### Spot repetition, similes and ad-libs
 
 Refrains, anaphora, alliteration, similes, ad-libs and more get a small sign beside the line. Point at one to see what it is.
 
@@ -189,30 +189,48 @@ The [reference](docs/rap-reference.md#scored-against-a-researchers-answer-key) h
 
 ## Sources
 
-The rhyme features follow published research where it exists. Each source is listed with what it decided in the app.
+Claims about rhyme, flow and pronunciation rest on peer-reviewed papers. Each is listed with what it decided in the app.
 
-**Research**
+**Rhyme and flow**
 
-| Source | What it shaped |
+| Paper | What it shaped |
 |---|---|
-| Hirjee, H., & Brown, D. (2010). Using automated rhyme detection to characterize rhyming style in rap music. *Empirical Musicology Review*, 5(4), 121–145. [doi:10.18061/1811/48548](https://doi.org/10.18061/1811/48548) | The kinds of rhyme the app looks for: slant, multisyllabic, mosaic, internal, and rhymes that link lines. Also rhyme density: rhyming syllables divided by all syllables |
-| Alim, H. S. (2003). On some serious next millennium rap ishhh: Pharoahe Monch, hip hop poetics, and the internal rhymes of *Internal Affairs*. *Journal of English Linguistics*, 31(1), 60–84. [doi:10.1177/0075424202250619](https://doi.org/10.1177/0075424202250619) | The terms chain, compound and bridge rhyme, as described by Hirjee and Brown |
-| Condit-Schultz, N. (2017). MCFlow: A digital corpus of rap transcriptions. *Empirical Musicology Review*, 11(2), 124–147. [doi:10.18061/emr.v11i2.4961](https://doi.org/10.18061/emr.v11i2.4961) | The answer key the rhymes were scored against. The [corpus](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow) states no licence, so none of it is in this repository |
-| Adams, K. (2009). On the metrical techniques of flow in rap music. *Music Theory Online*, 15(5). [doi:10.30535/mto.15.5.1](https://doi.org/10.30535/mto.15.5.1) | Counting lines and not bars, because phrases often run over the bar line |
-| Krims, A. (2000). *Rap Music and the Poetics of Identity*. Cambridge University Press. Read through: Walker, J. (2001). Review. *Music Theory Online*, 7(4). [doi:10.30535/mto.7.4.2](https://doi.org/10.30535/mto.7.4.2) | The scholarly names for rap genres and styles of flow, in the [reference](docs/rap-reference.md) |
-| Malmi, E., Takala, P., Toivonen, H., Raiko, T., & Gionis, A. (2016). DopeLearning: A computational approach to rap lyrics generation. *Proceedings of KDD '16*, 195–204. [doi:10.1145/2939672.2939679](https://doi.org/10.1145/2939672.2939679) | A rival meaning of "rhyme density", noted so the two are not confused |
+| Hirjee, H., & Brown, D. (2010). Using automated rhyme detection to characterize rhyming style in rap music. *Empirical Musicology Review*, 5(4), 121–145. [doi](https://doi.org/10.18061/1811/48548) | The kinds of rhyme the app looks for: slant, multisyllabic, mosaic, internal and link. How rhyme density is counted |
+| Alim, H. S. (2003). On some serious next millennium rap ishhh: Pharoahe Monch, hip hop poetics, and the internal rhymes of *Internal Affairs*. *Journal of English Linguistics*, 31(1), 60–84. [doi](https://doi.org/10.1177/0075424202250619) ‡ | The terms chain, compound and bridge rhyme |
+| Condit-Schultz, N. (2017). MCFlow: A digital corpus of rap transcriptions. *Empirical Musicology Review*, 11(2), 124–147. [doi](https://doi.org/10.18061/emr.v11i2.4961) § | The answer key the rhymes were scored against |
+| Katz, J. (2015). Hip-hop rhymes reiterate phonological typology. *Lingua*, 160, 54–73. [doi](https://doi.org/10.1016/j.lingua.2015.03.005) ‡ | Background on near rhymes in rap |
+| Adams, K. (2009). On the metrical techniques of flow in rap music. *Music Theory Online*, 15(5). [doi](https://doi.org/10.30535/mto.15.5.1) | Counting lines and not bars, and the styles of flow, which Adams takes from A. Krims, *Rap Music and the Poetics of Identity* (Cambridge University Press, 2000) |
+| Malmi, E., Takala, P., Toivonen, H., Raiko, T., & Gionis, A. (2016). DopeLearning: A computational approach to rap lyrics generation. *Proceedings of KDD '16*, 195–204. [doi](https://doi.org/10.1145/2939672.2939679) | A rival meaning of "rhyme density", noted so the two are not confused |
 
-**Data and reference works**
+**Accents**
 
-| Source | What it shaped |
+| Paper | What it shaped |
 |---|---|
-| Carnegie Mellon University. [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict). Included under its [licence](dictionary/LICENSE) | How each word is said, in General American |
-| RapPad. [Introducing Blueprints](https://www.rappad.co/blueprints/faq) | A second, public tool that counts rhyme density the same way |
-| Academy of American Poets. [Rondeau](https://poets.org/glossary/rondeau) | R as the sign for a refrain |
-| Wikipedia. [African-American Vernacular English](https://en.wikipedia.org/wiki/African-American_Vernacular_English), [New York City English](https://en.wikipedia.org/wiki/New_York_City_English), [Cot–caught merger](https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger), [Vowel changes before historic /r/](https://en.wikipedia.org/wiki/English-language_vowel_changes_before_historic_/r/) | The accent settings. These are general references, not research papers |
-| Wikipedia. [List of hip-hop genres](https://en.wikipedia.org/wiki/List_of_hip-hop_genres) | A check on the list of styles in the reference |
+| Eberhardt, M., & Freeman, K. (2015). 'First things first, I'm the realest': Linguistic appropriation, white privilege, and the hip-hop persona of Iggy Azalea. *Journal of Sociolinguistics*, 19(3), 303–327. [doi](https://doi.org/10.1111/josl.12128) | Hip-hop's African American origins, and four sounds: "ride", "thing", dropped r and simplified endings |
+| Blake, R., & Shousterman, C. (2010). Diachrony and AAE: St. Louis, hip-hop, and sound change outside of the mainstream. *Journal of English Linguistics*, 38(3), 230–247. [doi](https://doi.org/10.1177/0075424210374955) † | The St. Louis and Memphis setting |
+| Becker, K. (2014a). (r) we there yet? The change to rhoticity in New York City English. *Language Variation and Change*, 26(2), 141–168. [doi](https://doi.org/10.1017/S0954394514000064) † | Dropped r in the New York setting |
+| Becker, K. (2014b). The social motivations of reversal: Raised BOUGHT in New York City English. *Language in Society*, 43(4), 395–420. [doi](https://doi.org/10.1017/S0047404514000372) † | Keeping "caught" and "cot" apart in the New York setting |
+| Eberhardt, M. (2008). The low-back merger in the Steel City: African American English in Pittsburgh. *American Speech*, 83(3), 284–311. [doi](https://doi.org/10.1215/00031283-2008-021) † | How far "caught" and "cot" have merged in African American English |
+| Hall-Lew, L. (2013). 'Flip-flop' and mergers-in-progress. *English Language and Linguistics*, 17(2), 359–390. [doi](https://doi.org/10.1017/S1360674313000063) † | The same merger in San Francisco |
+| Anderson, B. L. (2002). Dialect leveling and /ai/ monophthongization among African American Detroiters. *Journal of Sociolinguistics*, 6(1), 86–98. [doi](https://doi.org/10.1111/1467-9481.00178) † | When "ride" becomes one vowel |
 
-**What is this project's own.** The "usual" ranges in Rhyme stats, the scores and the accent trial are measurements made here, not published results. So are the choices to call two syllables a multisyllabic rhyme and to give rhymes inside a line their own scheme letters. The [reference](docs/rap-reference.md) gives the methods and limits, including where the app does poorly.
+**Repetition and ad-libs**
+
+| Paper | What it shaped |
+|---|---|
+| Dubremetz, M., & Nivre, J. (2018). Rhetorical figure detection: Chiasmus, epanaphora, epiphora. *Frontiers in Digital Humanities*, 5, 10. [doi](https://doi.org/10.3389/fdigh.2018.00010) | Finding repeated openings and endings, and why many repeats mean nothing |
+| Wallmark, Z. (2022). Analyzing vocables in rap: A case study of Megan Thee Stallion. *Music Theory Online*, 28(2). [doi](https://doi.org/10.30535/mto.28.2.10) | What an ad-lib is |
+
+† Only the abstract was read. ‡ Not read directly: Alim is used as described by Hirjee and Brown, and Katz as described by later work. § The [corpus](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow) was used; the paper was not read. It states no licence, so none of its data is in this repository. The rest were read in full or in the parts relied on.
+
+**Not backed by a paper yet**
+
+- "Pin" and "pen" sounding alike, and "bird" keeping its r in New York.
+- The table of rap styles in the reference, which is general knowledge.
+- This project's own choices: calling two syllables a multisyllabic rhyme, giving rhymes inside a line their own scheme letters, and which repeated words, similes and alliteration to mark.
+- The "usual" ranges in Rhyme stats, the scores above and the accent trial, which were measured here.
+
+**Data the app runs on.** The [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict) (Carnegie Mellon University, included under its [licence](dictionary/LICENSE)) says how each word sounds, in General American. Lyrics come from LRCLIB and birthplaces from MusicBrainz.
 
 ## More
 

@@ -573,7 +573,7 @@ $("sheet").addEventListener("pointerover", e => {
 $("sheet").addEventListener("pointerleave", () => trace(null));
 $("sheet").addEventListener("pointerdown", () => trace(null));
 
-// ---- repetition and wordplay, found in devices.py: off until switched on ----
+// ---- repetition, similes and ad-libs, found in devices.py: off until switched on ----
 let showDevices = localStorage.getItem("devices") === "on";
 const hiddenKinds = new Set((localStorage.getItem("devices-hidden") || "").split(" ").filter(Boolean));
 $("devices-on").checked = showDevices;
@@ -610,7 +610,7 @@ function drawDevices(problem = "") {
     label.append(box, el("span", "sign", sign), sample, el("span", "hint", `${what} (${n})`));
     return [label];
   });
-  $("devices").replaceChildren(...rows.length ? [...rows, el("p", "hint", "R for a refrain line and a sound between slashes, like /p/, are standard notation. The others are this app’s shorthand: R1 and R2 are different repeated lines, a is the repeated words, … is the rest of the line.")] : [el("p", "hint", "None found in this song.")]);
+  $("devices").replaceChildren(...rows.length ? [...rows, el("p", "hint", "R for a refrain line and a sound between slashes, like /p/, are standard signs. The others are this app’s shorthand: R1 and R2 are different repeated lines, a is the repeated words, … is the rest of the line. Puns, punchlines and double meanings depend on meaning, so mark those in your own notes.")] : [el("p", "hint", "None found in this song.")]);
 }
 // Only the sign is shown, once, where a pattern starts (every time for a repeated line). Pointing at it, or at the words, explains it.
 function deviceTags(i) {
@@ -706,9 +706,11 @@ function schemeName(letters, k) {
   let from = k, to = k;
   while (letters[from - 1] === a) from--;
   while (letters[to + 1] === a) to++;
-  if (to - from > 1) return "Monorhyme";
+  if (to - from > 1) return "Monorhyme run";
   if (to - from === 1) return enclosed(from - 1, to + 1) ? "Enclosed rhyme" : "Couplet";
-  if (letters[k + 2] === a || letters[k - 2] === a) return "Alternate rhyme";
+  const weave = [-1, 1].filter(n => letters[k + 2 * n] === a); // the lines in between must rhyme with each other too: ABAB
+  if (weave.some(n => enclosed(k + n, k + n - 2) || enclosed(k + n, k + n + 2))) return "Alternate rhyme";
+  if (weave.length) return "Every other line";
   if (letters[k + 3] === a && enclosed(k + 1, k + 2) || letters[k - 3] === a && enclosed(k - 2, k - 1)) return "Enclosed rhyme";
   return "End rhyme";
 }

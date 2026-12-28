@@ -54,7 +54,7 @@ export function drawStats(box, stats, lines, jump) {
   figures.append(
     figure(percent(stats.density), "rhyme density: syllables that rhyme", `${percent(t.density[0])} to ${percent(t.density[1])}`),
     figure(percent(stats.endings / stats.bars), `of lines have an end rhyme (${stats.endings} of ${stats.bars})`, `${percent(t.endings[0])} to ${percent(t.endings[1])}`),
-    figure(stats.inside.toFixed(1), "internal rhymes per line", `${t.inside[0].toFixed(1)} to ${t.inside[1].toFixed(1)}`));
+    figure(stats.inside.toFixed(1), "rhyming words or phrases before the line’s end, per line", `${t.inside[0].toFixed(1)} to ${t.inside[1].toFixed(1)}`));
   const words = [];
   const list = (title, found, more = 0) => {
     if (!found.length) return;
@@ -65,9 +65,9 @@ export function drawStats(box, stats, lines, jump) {
   list("Longest rhyme", stats.longest);
   list("Largest rhyme group", stats.biggest, stats.biggest_count - stats.biggest.length);
   box.replaceChildren(figures,
-    bars("End rhymes", [["Couplets (AA)", p.pairs], ["Monorhyme (AAA+)", p.runs], ["Alternate (A–A)", p.alternating], ["Further apart", p.apart], ["None found (x)", p.none]],
+    bars("End rhymes", [["Couplets (AA)", p.pairs], ["Monorhyme (AAA+)", p.runs], ["Enclosed (ABBA)", p.enclosed], ["Alternate (ABAB)", p.alternating], ["Every other line (A–A)", p.skipping], ["Further apart", p.apart], ["None found (x)", p.none]],
       stats.longest_run > 2 ? `Lines in each pattern. The longest monorhyme is ${stats.longest_run} lines.` : "Lines in each pattern."),
     bars("Rhyme length", [["1 syllable", stats.lengths[0]], ["2 syllables", stats.lengths[1]], ["3 or more", stats.lengths[2]]], "Two syllables or more is a multisyllabic rhyme, or “multi”."),
     throughSong(stats, lines, jump), ...words,
-    el("p", "hint wide", "Counted from the written lyrics, so some rhymes are missed, mostly inside lines, and the true numbers are usually a little higher. Slant rhymes are included. A line is often one bar (four beats) but not always, so these count lines. Rhyme colors you add or remove count too. “Usually” is the middle half of 45 rap songs, mostly from the 1990s and 2000s."));
+    el("p", "hint wide", "Counted from the written lyrics, so some rhymes are missed, mostly inside lines, and the true numbers are usually a little higher. Slant rhymes are included. A line is often one bar (four beats) but not always, so these count lines. Rhyme colors you add or remove count too. “Usually” is the middle half of 45 rap songs, mostly from the 1990s and 2000s, counted by this app, so don’t compare it with figures from elsewhere."));
 }

@@ -1,4 +1,4 @@
-"""Poetic devices that can be spotted from the words alone: forms of repetition, alliteration, similes and ad-libs.
+"""Devices that can be spotted from the words alone: forms of repetition, alliteration, similes and ad-libs.
 
 Terms follow standard rhetoric: anaphora (lines that open alike), epistrophe (lines that close alike), anadiplosis (a line
 opening with the last line's ending), epizeuxis (words said again at once). See docs/rap-reference.md."""
@@ -6,14 +6,14 @@ import re
 
 import rhymes
 
-KINDS = {  # sign, name, what it means. R and /p/ are standard notation; the rest is this app's shorthand.
+KINDS = {  # sign, name, what it means. R and /p/ are common signs; the rest is this app's shorthand.
     "refrain": ("R", "repeated line", "the same whole line comes back, as in a hook"),
     "anaphora": ("a… a…", "anaphora", "nearby lines open with the same words"),
     "epistrophe": ("…a …a", "epistrophe", "nearby lines close with the same words"),
     "anadiplosis": ("…a a…", "anadiplosis", "a line opens with the words that closed the last one"),
     "epizeuxis": ("a a", "epizeuxis", "words said again straight away"),
     "alliteration": ("/p/", "alliteration", "three or more words in a row start with the same sound"),
-    "simile": ("≈", "simile", "a comparison using “like a” or “as … as a”"),
+    "simile": ("≈", "simile", "a likely comparison, using “like a” or “as … as a”"),
     "adlib": ("( )", "ad-lib", "words in brackets: an ad-lib or a backing vocal")}
 IPA = {"CH": "tʃ", "JH": "dʒ", "TH": "θ", "DH": "ð", "SH": "ʃ", "ZH": "ʒ", "HH": "h", "Y": "j"}  # other sounds are written as they are
 ALIKE = 3  # words in a row that make alliteration

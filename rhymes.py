@@ -8,7 +8,7 @@ from pathlib import Path
 
 DICTIONARY = Path(__file__).with_name("dictionary") / "cmudict.gz"
 # Pronunciation only, so "accent" and not "dialect". Named for a place, but these sounds are part of rap in general, whoever
-# is rapping. Most began in African American English; sources are in docs/rap-reference.md.
+# is rapping. Many come from African American English, some are shared with Southern or New York speech; sources are in docs/rap-reference.md.
 ACCENTS = {"standard": "General American", "southern": "Southern (“ride” like “rahd”)",
            "new_york": "New York, r-dropping (“door” like “doh”)", "st_louis": "St. Louis and Memphis (“there” like “thurr”)"}
 

@@ -49,7 +49,7 @@
     <button id="take" title="Highlights each line as it plays until you finish. Shortcut: N">Start a note</button>
   </div>
   <div id="scheme" class="scheme" role="group" aria-label="Rhyme scheme" hidden>
-    <span class="scheme-name" title="Each box is one line, with a letter for every rhyme in it, in order. The same letter means the same rhyme. x: the ending rhymes with nothing. A letter that appears once here rhymes with a word further away.">Rhyme scheme</span>
+    <span class="scheme-name" title="Each box is one line. The last letter is how it ends; any before it are rhymes inside the line. The same letter means the same rhyme. x: the ending rhymes with nothing. A letter that appears once here rhymes with a word further away.">Rhyme scheme</span>
     <div id="letters" class="letters"></div>
     <p id="scheme-says" class="hint"></p>
   </div>
@@ -63,17 +63,17 @@
     <p id="song-note-state" class="hint" role="status"></p>
     <div class="view">
       <label><input type="checkbox" id="rhymes-on"> Show rhymes</label>
-      <label><input type="checkbox" id="devices-on"> Show repetition and wordplay</label>
+      <label><input type="checkbox" id="devices-on"> Show repetition, similes and ad-libs</label>
       <button id="open-stats" aria-expanded="false" aria-controls="stats">Rhyme stats</button>
       <button id="open-key" aria-expanded="false" aria-controls="key">Name your highlight colors</button>
     </div>
     <div id="stats" class="stats" role="region" aria-label="Rhyme stats" hidden></div>
     <div id="key" class="key" hidden></div>
-    <div id="devices" class="devices" role="group" aria-label="Repetition and wordplay" hidden></div>
+    <div id="devices" class="devices" role="group" aria-label="Repetition, similes and ad-libs" hidden></div>
     <div id="rhyme-tools" class="rhyme-tools" hidden>
       <label>Accent <select id="accent"></select></label>
       <label>for <select id="accent-scope"><option value="artist">this artist</option><option value="song">this song</option><option value="all">every song</option></select></label>
-      <p class="hint">Changes how words are pronounced when looking for rhymes. Each is named for a place where it is common, but rappers everywhere use many of these sounds. Most began in African American English.</p>
+      <p class="hint">Changes how words are pronounced when looking for rhymes. These sounds are part of rap in general, whoever is rapping. Many come from African American English, and some are shared with Southern or older New York speech. Each setting is named for a place where it is common.</p>
       <div id="accent-hint" class="accent-hint" role="status" hidden></div>
       <p id="rhyme-state" class="hint" role="status"></p>
       <details>
