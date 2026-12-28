@@ -112,7 +112,7 @@ The middle half of the same 45 songs, counted by `rhyme_stats.py`. The app shows
 | Lines with an end rhyme | 52% | 63% | 73% |
 | Internal rhymes per line | 0.23 | 0.32 | 0.45 |
 
-Rhyme density has no single definition. Here it is rhyming syllables divided by all syllables, as [RapPad](https://www.rappad.co/blueprints/faq) counts it. The DopeLearning paper ([Malmi and others 2016](https://doi.org/10.1145/2939672.2939679)) uses the same words for the average length of the longest rhyme at each word, so the two cannot be compared.
+Rhyme density has no single definition. Here it is rhyming syllables divided by all syllables, as [Hirjee and Brown (2010)](https://doi.org/10.18061/1811/48548) and [RapPad](https://www.rappad.co/blueprints/faq) define it. Totals still differ between tools, because each finds different rhymes. The DopeLearning paper ([Malmi and others 2016](https://doi.org/10.1145/2939672.2939679)) uses the same words for the average length of the longest rhyme at each word, so the two cannot be compared.
 
 ### Repetition and wordplay
 

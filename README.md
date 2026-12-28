@@ -195,7 +195,7 @@ The rhyme features follow published research where it exists. Each source is lis
 
 | Source | What it shaped |
 |---|---|
-| Hirjee, H., & Brown, D. (2010). Using automated rhyme detection to characterize rhyming style in rap music. *Empirical Musicology Review*, 5(4), 121–145. [doi:10.18061/1811/48548](https://doi.org/10.18061/1811/48548) | The kinds of rhyme the app looks for: slant, multisyllabic, mosaic, internal, and rhymes that link lines |
+| Hirjee, H., & Brown, D. (2010). Using automated rhyme detection to characterize rhyming style in rap music. *Empirical Musicology Review*, 5(4), 121–145. [doi:10.18061/1811/48548](https://doi.org/10.18061/1811/48548) | The kinds of rhyme the app looks for: slant, multisyllabic, mosaic, internal, and rhymes that link lines. Also rhyme density: rhyming syllables divided by all syllables |
 | Alim, H. S. (2003). On some serious next millennium rap ishhh: Pharoahe Monch, hip hop poetics, and the internal rhymes of *Internal Affairs*. *Journal of English Linguistics*, 31(1), 60–84. [doi:10.1177/0075424202250619](https://doi.org/10.1177/0075424202250619) | The terms chain, compound and bridge rhyme, as described by Hirjee and Brown |
 | Condit-Schultz, N. (2017). MCFlow: A digital corpus of rap transcriptions. *Empirical Musicology Review*, 11(2), 124–147. [doi:10.18061/emr.v11i2.4961](https://doi.org/10.18061/emr.v11i2.4961) | The answer key the rhymes were scored against. The [corpus](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow) states no licence, so none of it is in this repository |
 | Adams, K. (2009). On the metrical techniques of flow in rap music. *Music Theory Online*, 15(5). [doi:10.30535/mto.15.5.1](https://doi.org/10.30535/mto.15.5.1) | Counting lines and not bars, because phrases often run over the bar line |
@@ -207,7 +207,7 @@ The rhyme features follow published research where it exists. Each source is lis
 | Source | What it shaped |
 |---|---|
 | Carnegie Mellon University. [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict). Included under its [licence](dictionary/LICENSE) | How each word is said, in General American |
-| RapPad. [Introducing Blueprints](https://www.rappad.co/blueprints/faq) | The definition of rhyme density: rhyming syllables divided by all syllables |
+| RapPad. [Introducing Blueprints](https://www.rappad.co/blueprints/faq) | A second, public tool that counts rhyme density the same way |
 | Academy of American Poets. [Rondeau](https://poets.org/glossary/rondeau) | R as the sign for a refrain |
 | Wikipedia. [African-American Vernacular English](https://en.wikipedia.org/wiki/African-American_Vernacular_English), [New York City English](https://en.wikipedia.org/wiki/New_York_City_English), [Cot–caught merger](https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger), [Vowel changes before historic /r/](https://en.wikipedia.org/wiki/English-language_vowel_changes_before_historic_/r/) | The accent settings. These are general references, not research papers |
 | Wikipedia. [List of hip-hop genres](https://en.wikipedia.org/wiki/List_of_hip-hop_genres) | A check on the list of styles in the reference |
