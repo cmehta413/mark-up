@@ -90,7 +90,7 @@ Turn on **Show rhymes** and words that rhyme share a color, including slant, int
 
 <img alt="Rhyme stats: rhyme density, end rhymes, internal rhymes per line, rhyme patterns and lengths, and a chart through the song." src="docs/images/stats.jpg">
 
-It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. A dashed outline marks a **possible rhyme**, a close call to judge by ear. You can hide those, correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
+It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. A dashed outline marks a **possible rhyme**, a close call to judge by ear. You can hide those, correct any word or color, pick an accent, and choose how strict it is: fewer but surer rhymes, or more of them with more mistakes. [How far to trust it](#how-far-to-trust-the-rhymes)
 
 ### Spot repetition, similes and ad-libs
 
@@ -173,6 +173,7 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 | Shuffled words colored (lower is better) | 6.1% | 6.3% | 6.4% | 6.3% | |
 | Scholars' examples of poetic devices found | 51 of 113 | 75 of 113 | 75 of 113 | 75 of 113 | |
 
+- **1.4.0 scores the same as 1.3.0** on its default setting, so it has no column.
 - **Go by the last column for 1.3.0.** Every release learned from many of these verses, which flatters its scores, and 1.3.0 learned the most from them. The last column scores each artist with odds learned only from the others. For 1.1.0 and 1.2.0 the difference was under a point.
 - **It finds more with each release.** Right held steady up to 1.2.0 and rose in 1.3.0, mostly inside lines.
 - **On the 27 songs,** found is up 5.7 points since 1.0.0 and right is down 1.8. Inside lines both rose, from 73.3% / 64.2% to 75.6% / 70.5%. At line ends right fell from 92.2% to 87.8%, the result to watch. The cutoffs of 1.3.0 were chosen after seeing these songs.
@@ -243,11 +244,21 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 
 **New in 1.3.0, 28 Dec 2026.** Rhymes inside lines are judged with more to go on, such as how often a word is rhymed at all and whether nearby line endings share its sound. On artists it had not learned from, right inside lines rose from 70.5% to 72.1% and found from 50.3% to 51.1%. Counting possible rhymes, it now finds 60%. [Details](docs/rhyme-weak-points.md#rhymes-inside-lines)
 
+**New in 1.4.0, 28 Dec 2026.** You choose how strict the app is. On "Balanced", the default, it colors exactly what 1.3.0 did, so the 1.3.0 scores still apply. On artists it had not learned from:
+
+| How strict | Right | Found |
+|---|---|---|
+| Fewer, surer rhymes | 88.4% | 65.4% |
+| Balanced | 85.5% | 69.9% |
+| More rhymes, less sure | 81.9% | 73.5% |
+
+Most of the difference is inside lines. [Every version at each level](docs/rhyme-weak-points.md#how-strict-the-app-is-across-every-version)
+
 **Poetic devices.** Repetition, alliteration and similes were checked against lines that scholars print as examples. The app now finds nearly all of their repetition, but only 9 of 38 alliterations, because looser rules mostly mark luck. [Scores and sources](docs/rap-reference.md#checked-against-scholars-examples)
 
 **Compared with other methods.** Separate engines for each era did no better overall than one for all, and a rebuild of the best-known published method got far more wrong at the same reach. [Details](docs/rhyme-weak-points.md#would-another-engine-do-better)
 
-**Possible rhymes.** Close calls get a dashed outline, about 2 for every ten lines. They are not counted in the scores above, the rhyme scheme or the stats. The two researchers marked about 4 in 10 of them as rhymes. With them included, the app finds about 60% of rhymes inside lines instead of 51%, on artists it had not learned from.
+**Possible rhymes.** Close calls get a dashed outline, about 2 for every ten lines on Balanced. They are not counted in the scores above, the rhyme scheme or the stats. The two researchers marked about 4 in 10 of them as rhymes. With them included, the app finds about 60% of rhymes inside lines instead of 51%, on artists it had not learned from.
 
 **What the scores cannot tell you**
 

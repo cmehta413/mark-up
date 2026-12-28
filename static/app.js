@@ -779,8 +779,10 @@ function drawRhymeTools() {
   drawScheme(current?.at);
   $("rhyme-tools").hidden = !showRhymes;
   if (!rhymes) { $("rhyme-state").textContent = rhymeProblem || (lyrics ? "" : "Waiting for lyrics…"); return; }
-  $("accent").replaceChildren(...Object.entries(rhymes.accents).map(([id, name]) => { const o = el("option", "", name); o.value = id; return o; }));
-  $("accent").value = rhymes.accent;
+  for (const [id, names, now] of [["accent", rhymes.accents, rhymes.accent], ["strictness", rhymes.levels, rhymes.strictness]]) {
+    $(id).replaceChildren(...Object.entries(names).map(([value, name]) => { const o = el("option", "", name); o.value = value; return o; }));
+    $(id).value = now;
+  }
   const list = words => words.slice(0, 6).join(", ") + (words.length > 6 ? ` and ${words.length - 6} more` : "");
   $("rhyme-state").textContent = !lyrics.lines.length ? "There are no lyrics to check." : [
     "Words in the same color rhyme. Colors repeat further down the song.",
@@ -819,6 +821,10 @@ $("accent").onchange = $("accent-scope").onchange = async () => {
   catch (e) { alert(e.message); }
   await loadRhymes();
   if (saved) $("rhyme-state").textContent = saved + " " + $("rhyme-state").textContent;
+};
+$("strictness").onchange = async () => {
+  try { await api("/api/strictness", "PUT", { strictness: $("strictness").value }); } catch (e) { alert(e.message); }
+  await loadRhymes();
 };
 
 // The notes column starts right under the bar at the top, whatever the bar is showing.

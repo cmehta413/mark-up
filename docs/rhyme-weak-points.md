@@ -232,6 +232,114 @@ Searched on 28 December 2026. Most published expert markings are already used he
 
 **Not used:** RhymeMap's answer key, because an AI marked it, and it covers line ends only.
 
+### A second search
+
+*Also 28 December 2026, after 1.3.0. The engine has learned nothing from these.*
+
+| Source | What it offers | Use |
+|---|---|---|
+| [Regional Hip Hop](https://github.com/Computational-Cognitive-Musicology-Lab/Regional_Hip_Hop), from the lab behind MCFlow | 50 songs from five cities with stress and rhythm marked. Only one, "Bad and Boujee" (2016), has its rhymes filled in | One song to test on. The stress marks could be useful later |
+| [Oddekalv's 2022 thesis](https://www.uio.no/ritmo/english/people/postdoctoral-fellows/kjellaod/oddekalv-what-makes-the-shit-dope.pdf), University of Oslo | Short excerpts with chosen rhymes marked. Four checked here are of songs not in the other sets | Tests what is found, not what is right, as not every rhyme is marked |
+| [Bansal and others (2025)](https://arxiv.org/abs/2505.00035) | Mentions 200 hand-marked verses | None. No download was found, it does not say who marked them, and it is a preprint |
+| Theses by Waller and Duinker | Could not be opened | Duinker's 472 verses are still the best lead, by asking the author |
+
+**How each release does on them:**
+
+| | 1.0.0 | 1.1.0 | 1.2.0 | 1.3.0 |
+|---|---|---|---|---|
+| "Bad and Boujee", right | 23 of 26 | 24 of 29 | 28 of 33 | 30 of 34 |
+| "Bad and Boujee", found | 22 of 40 | 23 of 40 | 31 of 40 | 32 of 40 |
+| Four thesis excerpts, found | 45 of 75 | 46 of 75 | 48 of 75 | 48 of 75 |
+
+This is far too little to measure a release by, but it points the same way as the larger tests. The song's marks were probably made by a student in the lab, and the excerpts were copied from the thesis's pictures by an AI.
+
+## What predicts how a verse rhymes?
+
+*Added 28 Dec 2026. Nothing here is in the app yet.*
+
+Tested on the 124 MCFlow songs, which come with a year, a tempo and the beat each syllable falls on. Regions were assigned by hand from where the artists are from.
+
+| | 1979–86 | 1987–92 | 1993–96 | 1997–2003 | 2004–14 |
+|---|---|---|---|---|---|
+| Syllables that rhyme | 14% | 18% | 24% | 28% | 24% |
+| Rhymes that sit inside lines | 19% | 27% | 44% | 45% | 40% |
+| Rhymes of two or more syllables | 21% | 32% | 41% | 52% | 57% |
+| Lines in plain couplets | 70% | 68% | 59% | 36% | 36% |
+
+- **Era is the strongest predictor.** The rise in rhyme and the longer chains agree with what [Condit-Schultz (2017)](https://doi.org/10.18061/emr.v11i2.4961) reports from the same songs.
+- **Beat matters too.** At line ends, about 91% of stressed syllables on beat 4 rhyme, against 61% on beat 1. Inside lines the range is 7% to 36%.
+- **Longer lines hold more inside rhymes,** in any era.
+- **Tempo says little.** Slower songs have somewhat more rhymes inside lines, but most tempo differences disappear once the year is held fixed.
+- **Region shows no clear difference** once the year is held fixed and artists, not songs, are compared. With 124 songs, a small one could be missed. [Gilbers and others (2020)](https://doi.org/10.1177/0023830919881479) did find East and West Coast rap to differ, but in rhythm and melody.
+- **Genre was not tested,** as the songs carry no subgenre labels.
+
+**Would knowing them help the app?** The step that adds rhymes inside lines was relearned with each clue and tested on artists it had not seen. The score is average precision, where 1 is perfect.
+
+| Added clue | Score | Change (95% range) |
+|---|---|---|
+| None | 0.597 | |
+| Tempo | 0.593 | -0.018 to +0.006 |
+| Region | 0.594 | -0.021 to +0.009 |
+| **Year** | **0.636** | **+0.004 to +0.063** |
+| Year and beat | 0.641 | +0.011 to +0.070 |
+
+- **Year looked worth trying,** and years shuffled between songs gave no gain. But this tested one step, learned from MCFlow alone. The full test is below.
+- **Beat adds little beyond year,** and the app has no beat information to use.
+
+**The full test: the year does not beat 1.3.0, so it was left out.** All three steps were relearned from both researchers' verses with the year added, then the whole app was scored on artists it had not learned from. Each cell shows right / found.
+
+| 657 verses | 1.3.0 | With the year | With shuffled years |
+|---|---|---|---|
+| Inside lines | 72.1% / 51.1% | 72.0% / 51.0% | 72.2% / 50.7% |
+| All | 85.5% / 69.9% | 85.5% / 69.7% | 85.5% / 69.7% |
+
+- **No cutoff changed that.** A looser one found 0.3 points more and was right 0.4 points less often. A stricter one did the reverse.
+- **On the 27 songs marked by an AI** it was mixed: 83.1% / 78.6%, against 83.2% / 78.2%. The nine songs since 2015 improved from 81.3% to 86.0% right, and the 18 older ones fell from 84.0% to 82.0%. That is too few songs to act on.
+- **Why the first test misled.** With both researchers' verses to learn from, the same step scores 0.619 on MCFlow without the year and 0.627 with it. The year mostly says that older songs rhyme less inside lines. It does not help tell a real pair from a chance one within an era.
+- **Where the years came from.** MCFlow gives its own. For the second researcher's 265 verses, 84 came from the data and 181 were filled in from memory by an AI, so some may be off by a year or two.
+
+### Should newer and older songs be treated differently?
+
+*Also 28 Dec 2026. Tested because the newer songs above seemed to gain from the year. Nothing was adopted.*
+
+All scores are on artists the trees had not learned from, shown as right / found.
+
+| Era (songs) | 1.3.0 | With the year | 1.3.0, stricter | 1.3.0, looser |
+|---|---|---|---|---|
+| 1979–92 (46) | 87.4% / 80.8% | 88.8% / 78.9% | 89.3% / 79.9% | 85.5% / 81.6% |
+| 1993–96 (44) | 89.4% / 68.2% | 87.5% / 69.6% | 90.2% / 66.3% | 87.7% / 71.0% |
+| 1997–2003 (107) | 86.1% / 67.9% | 84.6% / 68.9% | 87.7% / 65.6% | 84.3% / 69.8% |
+| 2004–09 (90) | 83.8% / 70.2% | 84.0% / 69.7% | 85.3% / 68.2% | 82.1% / 71.9% |
+| 2010–18 (102) | 81.7% / 63.1% | 83.2% / 62.4% | 83.6% / 61.3% | 80.2% / 65.6% |
+| All | 85.5% / 69.9% | 85.5% / 69.7% | 87.1% / 68.0% | 83.8% / 71.8% |
+
+- **The year mostly works as a strictness dial.** It makes the app stricter on the oldest and newest songs and looser on those from 1993 to 2003.
+- **The gain on nine recent songs was small in number:** seven fewer wrong links, in three songs. Simply being stricter gives the same 86% right there, but finds a little less (74.5% against 77.8%).
+- **Using the year's trees only in the eras where they help** made no reliable difference. Whether it came out slightly ahead or behind depended on how much being right counts against finding more.
+- **Separate trees for songs before and since 1997** did no better: 85.0% / 69.9%. Each set has fewer songs to learn from.
+- **A strictness for each era,** chosen on some artists and scored on others, beat one strictness for all by 0.1 to 0.2 points of balance between right and found. That is too little to depend on looking up every song's year, which reissues can get wrong.
+
+### How strict the app is, across every version
+
+*28 Dec 2026. The app now has a **How strict** setting: fewer, balanced or more. It adds 0.1 to the odds a rhyme needs, leaves them alone, or takes 0.1 away. Balanced is what 1.3.0 does.*
+
+The same shift was applied to all four releases. Scores are right / found on 657 verses from 389 songs. Those for 1.3.0 are on artists it had not learned from.
+
+| Version | More | Balanced | Fewer |
+|---|---|---|---|
+| 1.0.0 | 81.2% / 68.2% | 84.9% / 65.6% | 87.6% / 62.6% |
+| 1.1.0 | 81.0% / 71.8% | 84.8% / 68.5% | 87.5% / 64.8% |
+| 1.2.0 | 81.2% / 72.9% | 84.9% / 69.6% | 87.6% / 65.8% |
+| 1.3.0 | 81.9% / 73.5% | 85.5% / 69.9% | 88.4% / 65.4% |
+
+- **Each step trades one for the other.** In 1.3.0, "fewer" is right 2.9 points more often and finds 4.5 points less. "More" finds 3.6 points more and is right 3.6 points less often.
+- **Almost all of it happens inside lines.** There, 1.3.0 goes from 67.0% / 57.5% to 76.2% / 43.1%. At line ends it only moves from 92.5% / 85.5% to 94.2% / 82.0%.
+- **The newer versions are better, not just looser.** 1.3.0 set halfway to "fewer" (+0.05) is right more often than 1.0.0 (87.1% against 84.9%) and still finds more (68.0% against 65.6%).
+- **Chance links follow it.** With the words shuffled, 1.3.0 colors 8.4%, 6.6% and 5.0% of them on more, balanced and fewer.
+- **The separate 27-song check agrees.** For 1.3.0: 78.8% / 80.9%, 83.2% / 78.2% and 88.4% / 76.0%.
+
+The dashed "possible" rhymes start from the same odds on every setting, so "fewer" shows more of them: about 3.0 in ten lines, against 2.1 on balanced and 1.2 on more. The figure of 4 in 10 being real was measured on balanced only.
+
 ## Signs of how well a song will go
 
 | What the app can see | Lowest third of verses | Middle | Highest third |

@@ -16,6 +16,8 @@ ODDS = DICTIONARY.with_name("odds.json.gz")
 ACCENTS = {"standard": "General American", "southern": "Southern (“ride” like “rahd”)",
            "new_york": "New York, r-dropping (“door” like “doh”)", "st_louis": "St. Louis and Memphis (“there” like “thurr”)"}
 
+STRICTNESS = {"fewer": ("Fewer, surer rhymes", .1), "balanced": ("Balanced", 0), "more": ("More rhymes, less sure", -.1)}  # how far each moves SURE, KEEP and WIDER
+
 VOWELS = {v: 1 << i for i, v in enumerate("AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW".split())}
 REDUCED = 1 << 15  # shared by weak "uh"-like syllables, so "batter" fits "batta"
 FUNCTION_WORDS = set("""a an the and or but nor of to in on at for with is it its it's i i'm i'll i'd i've you your you're
@@ -890,8 +892,9 @@ def _best_end(a, b):
 class _Groups:
     """Which rhyme group each syllable belongs to."""
 
-    def __init__(self, lines):
+    def __init__(self, lines, stricter=0):
         self.lines = lines
+        self.stricter = stricter  # added to the odds a rhyme needs
         self.owner = [[None] * len(l.syllables) for l in lines]
         self.spans = []   # [line, first, stop, group, sure]
         self.members = {}  # group: [span ids]
@@ -1471,7 +1474,7 @@ def _drop_doubtful(lines, groups):
             best[sid] = max(best.get(sid, 0), p)
     for sid, p in best.items():
         line, first, stop, group, _ = groups.spans[sid]
-        if p < KEEP and stop < len(lines[line].syllables) - 1:
+        if p < KEEP + groups.stricter and stop < len(lines[line].syllables) - 1:
             groups.members[group].remove(sid)
             groups.owner[line][first:stop] = [None] * (stop - first)
 
@@ -1508,7 +1511,7 @@ def _link_likely(lines, groups, least=None, sure=True):
     """Nearby rhymes the stricter rules leave out, where the clues together make a real one likely.
     With sure=False, the close calls: shown faintly, and never changing what the sure rhymes look like."""
     setting = _Setting(lines, groups)
-    odds, pairs, least = {}, [], least or SURE
+    odds, pairs, least = {}, [], least or SURE + groups.stricter
     for a, b, one, two, crowd, thick in list(_near_pairs(lines, groups)):
         owned = (one != {None}) + (two != {None})
         if owned == 2 or len(one) > 1 or len(two) > 1:
@@ -1600,10 +1603,10 @@ def _wide_clues(lines, groups, a, b, one, two, crowd, thick):
 
 def _link_wide(lines, groups):
     """Rhymes between syllables the stricter steps never look at, kept only when the clues make a real one likely."""
-    setting, pairs = _Setting(lines, groups), []
+    setting, pairs, least = _Setting(lines, groups), [], WIDER + groups.stricter
     for a, b, one, two, crowd, thick in list(_wide_pairs(lines, groups)):
-        p = _odds("wide", _wide_clues(lines, groups, a, b, one, two, crowd, thick) + (_fit(lines, a, b),) + setting.clues(a, b), WIDER)
-        if p >= WIDER:
+        p = _odds("wide", _wide_clues(lines, groups, a, b, one, two, crowd, thick) + (_fit(lines, a, b),) + setting.clues(a, b), least)
+        if p >= least:
             pairs.append((-p, a, b))
     for _, a, b in sorted(pairs):
         one, two = (groups.owner[i][k] for i, k, _ in (a, b))
@@ -1652,15 +1655,17 @@ def _link_possible(lines, others, groups):
                 groups.add(group, line, *cover, sure=False)
 
 
-def analyse(lines, accent="standard", corrections=None):
+def analyse(lines, accent="standard", corrections=None, strictness="balanced"):
     """Rhyme spans, guessed words and unknown words for a list of lyric lines. See docs/markup-plan.md."""
     if accent not in ACCENTS:
         raise ValueError(f"unknown accent: {accent}")
+    if strictness not in STRICTNESS:
+        raise ValueError(f"unknown strictness: {strictness}")
     speaker = _Speaker(corrections)
     parsed = [_Line(text or "", speaker, accent) for text in lines]
     real = [i for i, line in enumerate(parsed) if line.syllables]  # blank lines do not add distance
     used = [parsed[i] for i in real]
-    groups = _Groups(used)
+    groups = _Groups(used, STRICTNESS[strictness][1])
     _link_ends(used, groups)
     _link_phrases(used, groups)
     _split_at_small_words(used, groups)

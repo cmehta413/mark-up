@@ -74,8 +74,10 @@
       <label>Accent <select id="accent"></select></label>
       <label>for <select id="accent-scope"><option value="artist">this artist</option><option value="song">this song</option><option value="all">every song</option></select></label>
       <p class="hint">Changes how words are pronounced when looking for rhymes. These sounds are part of rap in general, whoever is rapping. Many come from African American English, and some are shared with Southern or older New York speech. Each setting is named for a place where it is common.</p>
+      <label>How strict <select id="strictness"></select></label>
+      <p class="hint">For every song. “Fewer” leaves out rhymes the app is less sure of. “More” finds more of them and gets more wrong.</p>
       <label><input type="checkbox" id="maybe-on"> Show possible rhymes, in a dashed outline</label>
-      <p class="hint">Close calls. Experts marked about 4 in 10 of them as rhymes, so treat them as a prompt to listen.</p>
+      <p class="hint">Close calls. With “How strict” on Balanced, experts marked about 4 in 10 of them as rhymes, so treat them as a prompt to listen.</p>
       <div id="accent-hint" class="accent-hint" role="status" hidden></div>
       <p id="rhyme-state" class="hint" role="status"></p>
       <details>
