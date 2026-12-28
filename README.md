@@ -161,7 +161,23 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 
 **In short:** on verses it had never been tested on, about 81% of the rhymes it colors match a researcher's marks, and it finds about 64% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
-**The test used for each version.** Music researcher Nathaniel Condit-Schultz marked the rhymes in 124 charting rap songs from 1979 to 2014 ([MCFlow](#sources)). Mark Up's rules were chosen on 59 of them and scored on the other 65.
+**How the releases compare.** All three were run again on 28 Dec 2026 on the same material. Each cell shows right / found.
+
+| Test | 1.0.0 | 1.1.0 | 1.2.0 |
+|---|---|---|---|
+| Ohriner's 265 verses | 81.3% / 63.6% | 81.1% / 66.6% | 81.1% / **67.7%** |
+| Condit-Schultz's 124 songs | 87.8% / 67.2% | 87.9% / 70.0% | 88.1% / **71.1%** |
+| Both, at the ends of lines | 93.7% / 77.9% | 93.4% / 82.2% | 93.4% / **83.4%** |
+| Both, inside lines | 70.8% / 49.1% | 70.6% / 50.1% | 70.8% / **51.1%** |
+| 27 songs marked by an AI | 85.0% / 72.5% | 83.9% / 74.3% | 83.8% / **75.6%** |
+| Shuffled words colored (lower is better) | 6.1% | 6.3% | 6.4% |
+| Scholars' examples of poetic devices found | 51 of 113 | 75 of 113 | 75 of 113 |
+
+- **It finds more with each release, and right has held steady** on both researchers' marks. Most of the gain is at line ends.
+- **These are not fresh tests.** The versions learned from many of these verses. On artists left out of the learning, the gains were nearly the same ([1.1.0](docs/rhyme-weak-points.md#learning-from-each-miss), [1.2.0](docs/rhyme-weak-points.md#how-likely-each-pronunciation-is)).
+- **No version learned from the 27 songs.** There the rise in found since 1.0.0 is more than chance, and the 1.2-point fall in right could be chance.
+
+**The test used up to 1.0.0.** Music researcher Nathaniel Condit-Schultz marked the rhymes in 124 charting rap songs from 1979 to 2014 ([MCFlow](#sources)). Mark Up's rules were chosen on 59 of them and scored on the other 65.
 
 | Version | Right: colored rhymes the researcher also marked | Found: the researcher's rhymes that were colored |
 |---|---|---|
@@ -221,7 +237,7 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 
 **Why it misses rhymes.** A [study of its mistakes](docs/rhyme-weak-points.md) points mostly to things lyrics do not show: which syllables were stressed and how words were pronounced. More songs to learn from would probably not help much, and experts disagree on many of the same rhymes.
 
-**New in 1.1.0, 28 Dec 2026.** Tracing each miss showed kinds of rhyme the app never compared, such as "house / out" at line ends and "matrix / naked". It now weighs them. On artists those weights had not learned from, rhymes found rose from 66% to 68%, with 85% right before and after. The tables above are for 1.0.0. [Details](docs/rhyme-weak-points.md#learning-from-each-miss)
+**New in 1.1.0, 28 Dec 2026.** Tracing each miss showed kinds of rhyme the app never compared, such as "house / out" at line ends and "matrix / naked". It now weighs them. On artists those weights had not learned from, rhymes found rose from 66% to 68%, with 85% right before and after. The tables above that name no version are for 1.0.0. [Details](docs/rhyme-weak-points.md#learning-from-each-miss)
 
 **New in 1.2.0, 28 Dec 2026.** The app weighs how likely each way of saying a word is, such as "ten" as "tin", from the pronunciations Condit-Schultz wrote down. On Ohriner's verses, whose pronunciations it did not learn from, rhymes found rose from 66.6% to 67.7%, with 81% right before and after. [Details](docs/rhyme-weak-points.md#how-likely-each-pronunciation-is)
 
