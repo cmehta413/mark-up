@@ -392,7 +392,7 @@ class Store:
         """All annotated songs with their markup, for export."""
         songs = self.search()
         with self._db() as db:
-            marked = [r["uri"] for r in db.execute("SELECT uri FROM marks WHERE style<>'rhyme' GROUP BY uri ORDER BY MAX(updated_at) DESC")]
+            marked = [r["uri"] for r in db.execute("SELECT uri FROM marks GROUP BY uri ORDER BY MAX(updated_at) DESC")]
         known = {s["uri"] for s in songs}
         songs += [{**self.song(u), "notes": [], "song_note": ""} for u in marked if u not in known]
         for song in songs:

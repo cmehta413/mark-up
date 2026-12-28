@@ -145,13 +145,13 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .sound { border: 2px solid var(--ink); border-radius: var(--rough); }
 .question { border-bottom: 3px dashed var(--muted); }
 
-.margins { position: sticky; top: 150px; flex: 1 1 290px; min-width: 0; max-width: 560px; }
+.margins { position: sticky; top: calc(var(--bar, 138px) + 12px); flex: 1 1 290px; min-width: 0; max-width: 560px; }
 .margins > h2 { font-size: 44px; }
 .pens { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
 .pen { min-height: 40px; padding: 2px 10px; border: 2px dashed transparent; background: none; font-size: 17px; }
 .pen:hover { border-color: var(--muted); background: none; }
 .pen[aria-pressed=true] { border: 2px solid var(--ink); background: var(--panel); }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items: start; gap: 34px 24px; max-height: calc(100vh - 290px); overflow: hidden auto; padding: 24px 14px 30px; margin-inline: -14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items: start; gap: 34px 24px; max-height: calc(100vh - var(--bar, 138px) - 152px); overflow: hidden auto; padding: 24px 14px 30px; margin-inline: -14px; }
 .card { position: relative; min-width: 0; padding: 22px 18px 16px; border: 2px solid var(--ink); border-radius: var(--rough); background: var(--panel); transform: rotate(-.5deg); }
 .card.even { background: var(--even); transform: rotate(.5deg); }
 .card.even::after { transform: rotate(4deg); }
@@ -290,7 +290,3 @@ fieldset .penned { margin: 0; padding: 1px 8px; }
 .letter.on { border-color: var(--accent); background: var(--now); }
 .scheme .hint { flex: 1 1 280px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media (max-width: 700px) { .letter { padding: 0 4px; } .scheme .hint { flex-basis: 100%; } }
-@media (min-width: 861px) {
-  .player:has(#scheme:not([hidden])) ~ main .margins { top: 198px; }
-  .player:has(#scheme:not([hidden])) ~ main .cards { max-height: calc(100vh - 338px); }
-}

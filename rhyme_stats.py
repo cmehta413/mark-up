@@ -2,7 +2,7 @@
 from store import cut
 
 # The middle half of 45 mostly 1990s and 2000s rap songs, measured with this same code (see docs/rap-reference.md).
-TYPICAL = {"density": (.13, .21), "endings": (.52, .73), "inside": (.23, .47)}
+TYPICAL = {"density": (.13, .21), "endings": (.52, .73), "inside": (.23, .45)}
 
 
 def with_marks(lines, spans, marks):
@@ -27,9 +27,9 @@ def with_marks(lines, spans, marks):
                 out[-1]["end"] = k + 1
             elif cell:
                 out.append({"line": i, "start": k, "end": k + 1, "group": cell[0]})
-    size = {}
-    for s in out:
-        size[s["group"]] = size.get(s["group"], 0) + 1
+    size = {}  # one rhyme cut in two by a mark still counts once
+    for group, n in {cell for row in cells for cell in row if cell}:
+        size[group] = size.get(group, 0) + 1
     return [s for s in out if size[s["group"]] > 1]
 
 
@@ -106,7 +106,7 @@ def stats(lines, beats, spans):
 
 def scheme(lines, beats, spans):
     """Rhymes in standard notation, passage by passage: A, B, C… in order of appearance. `row` spells out every rhyme in a
-    line, so "skating … town … down … relating" is ABBA, and ends in x if the ending rhymes with nothing in the passage.
+    line, so "skating … town … down … relating" is ABBA, and ends in x if the ending rhymes with nothing in the song.
     `letter` is the line's end rhyme alone, x if no other ending in the passage shares it. A passage ends where no end rhyme crosses: at a gap in the lyrics, or once
     it is eight lines long. Sixteen lines is the limit."""
     ending = {}
@@ -133,12 +133,11 @@ def scheme(lines, beats, spans):
     for passage in passages:
         groups, letters = [ending.get(i) for i in passage], {}
         inside = {i: sorted((s for s in spans if s["line"] == i), key=lambda s: s["start"]) for i in passage}
-        heard = [s["group"] for i in passage for s in inside[i]]
         found = []
         for i, g in zip(passage, groups):
             row = [{"letter": _letter(letters.setdefault(s["group"], len(letters))), "group": s["group"]}
-                   for s in inside[i] if heard.count(s["group"]) > 1]
-            if g is None or heard.count(g) < 2:
+                   for s in inside[i]]
+            if g is None:
                 row.append({"letter": "x", "group": None})
             paired = g is not None and groups.count(g) > 1
             found.append({"line": i, "letter": _letter(letters[g]) if paired else "x", "row": row, "group": g if paired else None,

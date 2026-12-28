@@ -34,6 +34,7 @@ FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascrip
          "/fonts/shantell-sans-ext.woff2": ("fonts/shantell-sans-ext.woff2", "font/woff2")}
 MISSING_RETRY = 7 * 86400
 HOMETOWN_RETRY = 90 * 86400
+UNREACHABLE_RETRY = 600
 
 
 def as_browsers_count(spans, lines):
@@ -70,6 +71,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get("Host") not in hosts or (origin and origin not in {"http://" + h for h in hosts}):
                 return self.reply({"error": "Blocked"}, 403)
             url = urllib.parse.urlsplit(self.path)
+            if url.path.startswith("/api/") and self.headers.get("Sec-Fetch-Site") == "cross-site":
+                return self.reply({"error": "Blocked"}, 403)
             query = dict(urllib.parse.parse_qsl(url.query))
             data = {}
             if self.command != "GET":
@@ -142,11 +145,11 @@ class Handler(BaseHTTPRequestHandler):
                 if data.get("accent") not in rhymes.ACCENTS:
                     raise ValueError("Unknown accent")
                 s.store.set_accent(data.get("uri"), data.get("scope"), data["accent"])
-                self.reply({"ok": True})
+                self.reply({"ok": True, "used": s.store.rhyme_settings(data["uri"])["accent"]})  # an artist's own accent outranks "every song"
             case ("PUT", "/api/correction"):
                 word = str(data.get("word") or "").strip().lower().replace("’", "'")
                 sounds = " ".join(str(data.get("sounds_like") or "").lower().replace("’", "'").split())
-                if not re.fullmatch(r"[^\W\d_](?:[^\W\d_]|['*_-])*", word):
+                if not re.fullmatch(r"['$]?[^\W_](?:[^\W_]|['*_$-])*", word):
                     raise ValueError("Correct one word at a time")
                 if sounds and not rhymes.can_say(sounds):
                     raise ValueError("Use ordinary words for how it sounds, like “more” or “ten sin”")
@@ -244,7 +247,8 @@ class Handler(BaseHTTPRequestHandler):
         return [l["text"] for l in lyrics.to_lines(saved["synced"], saved["plain"])[1]] if saved else []
 
     def accent_hint(self, uri):
-        """Where the artist is from and what that accent would change here. Nothing once an accent has been chosen."""
+        """Where the artist is from and what that accent would change here. Nothing once an accent has been chosen.
+        Answers at once: while MusicBrainz is being asked it says "looking", and the page asks again."""
         store = self.server.store
         song = store.song(uri)
         if not song:
@@ -252,13 +256,9 @@ class Handler(BaseHTTPRequestHandler):
         artist = (song["artist"] or "").strip()
         if not artist or not uri.startswith("spotify:track:") or store.accent_chosen(uri):
             return {}
-        home = store.hometown(artist)
-        if not home or time.time() - home["fetched_at"] > HOMETOWN_RETRY:
-            try:
-                store.save_hometown(artist, self.server.find_hometown(artist))
-            except hometown.Unreachable:
-                return {}
-            home = store.hometown(artist)
+        home = known_hometown(store, artist)
+        if not home:
+            return {"looking": True} if look_up(self.server, artist) else {}
         if not home["accent"]:
             return {}
         lines, words = self.lines_of(uri), store.rhyme_settings(uri)["corrections"]
@@ -300,6 +300,35 @@ class Handler(BaseHTTPRequestHandler):
         return {"status": saved["status"], "timed": timed, "lines": lines}
 
 
+def known_hometown(store, artist):
+    home = store.hometown(artist)
+    return home if home and time.time() - home["fetched_at"] < HOMETOWN_RETRY else None
+
+
+def look_up(server, artist):
+    """Asks for a hometown in the background, one artist at a time. True while any lookup is running, False during the
+    pause after MusicBrainz could not be reached."""
+    if time.time() < server.lookups_paused_until:
+        return False
+    if not server.looking.acquire(blocking=False):
+        return True
+
+    def work():
+        try:
+            if not known_hometown(server.store, artist):
+                server.store.save_hometown(artist, server.find_hometown(artist))
+        except hometown.Unreachable:
+            server.lookups_paused_until = time.time() + UNREACHABLE_RETRY
+        except Exception:
+            traceback.print_exc()
+            server.lookups_paused_until = time.time() + UNREACHABLE_RETRY
+        finally:
+            server.looking.release()
+
+    threading.Thread(target=work, daemon=True).start()
+    return True
+
+
 def make_server(data_dir, port=PORT, player=None, fetch_lyrics=lyrics.fetch, find_hometown=hometown.find):
     data_dir = pathlib.Path(data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -311,6 +340,7 @@ def make_server(data_dir, port=PORT, player=None, fetch_lyrics=lyrics.fetch, fin
     server.player = player or Player()
     server.fetch_lyrics = fetch_lyrics
     server.find_hometown = find_hometown
+    server.looking, server.lookups_paused_until = threading.Lock(), 0
     server.last_track = None
     return server
 

@@ -49,7 +49,7 @@ async function poll() {
   } catch (e) {
     if (started === epoch && !pending) now = { state: "problem", error: e.message };
   }
-  if (isLive()) follow = true; // a song opened by hand is followed again once it plays
+  if (isLive() && wanted === song.uri) follow = true; // a song opened by hand is followed again once it plays
   if (taking && now.track && now.track.uri !== taking.uri) finishTaking(); // the song ended: keep what was marked
   if (follow && !draft && !busyReading() && now.track && now.track.uri !== wanted) await show(now.track.uri);
   status();
@@ -110,10 +110,10 @@ async function show(uri) {
     ({ song, notes, marks, color_labels: labels } = got);
     fillSongNote(got.song_note);
   } catch (e) {
-    if (wanted === uri) { wanted = null; $("message").textContent = e.message; }
+    if (wanted === uri) { wanted = song?.uri ?? null; $("message").textContent = e.message; }
     return;
   }
-  $("accent-hint").hidden = true; hinted = null;
+  dropHint(); hinted = null;
   lyrics = rhymes = devices = traced = null; stats = undefined; heard = -1; lyricsProblem = rhymeProblem = ""; stopTaking(); userScrolled = 0;
   shownAt = 0; $("clock").textContent = "0:00";
   arrive();
@@ -186,10 +186,21 @@ function lineNames(covered) {
   return a === b ? `line ${a}` : `lines ${a}–${b}`;
 }
 
+// Rhymes the user's own marks have left with a single word, which then rhymes with nothing.
+let lonely = new Set();
+function findLonely(lines) {
+  const own = marks.filter(m => m.style === "rhyme").map(m => ({ ...m, line: findLine(m, lines) })), left = new Map();
+  for (const s of rhymes?.spans || []) {
+    let from = s.start; // how far this word is covered by marks
+    for (const m of own.filter(m => m.line === s.line).sort((a, b) => a.start - b.start)) if (m.start <= from) from = Math.max(from, m.end);
+    left.set(s.group, (left.get(s.group) || 0) + (from < s.end ? 1 : 0));
+  }
+  lonely = new Set([...left].filter(([, n]) => n < 2).map(([group]) => group));
+}
 // Splits a line into pieces wherever a highlight, underline or rhyme begins or ends.
 function paintLine(text, i, lines) {
   const here = marks.filter(m => findLine(m, lines) === i);
-  const auto = rhymes ? rhymes.spans.filter(s => s.line === i) : [];
+  const auto = rhymes ? rhymes.spans.filter(s => s.line === i && !lonely.has(s.group)) : [];
   const used = devicesOn(i);
   const cuts = [...new Set([0, text.length, ...[...here, ...auto, ...used].flatMap(m => [m.start, m.end])])].sort((a, b) => a - b);
   const pieces = [];
@@ -281,6 +292,7 @@ const lineNumber = i => lyrics.lines.slice(0, i + 1).filter(l => l.text).length;
 
 function render() {
   const lines = lyrics?.lines || [], items = [], byLine = new Map();
+  findLonely(lines);
   const shown = notes.filter(n => n.kind !== "section" && (shownPen === "all" || n.pen === shownPen));
   for (const n of shown.filter(n => n.kind === "lyric")) {
     noteLines(n, lines).forEach((i, k) => byLine.set(i, [...(byLine.get(i) || []), { id: n.id, pen: n.pen, first: !k }]));
@@ -618,6 +630,7 @@ function light(found, near) {
   const groups = found.map(d => String(d.group)), tip = $("tip");
   for (const s of $("sheet").querySelectorAll(".dv")) s.classList.toggle("lit", s.dataset.devices.split(" ").some(g => groups.includes(g)));
   tip.hidden = !found.length;
+  explained = found.length ? { found, near } : null;
   if (!found.length) return;
   tip.replaceChildren(...found.map(d => {
     const [name, what] = explain(d), p = el("p");
@@ -629,7 +642,7 @@ function light(found, near) {
   tip.style.setProperty("left", Math.max(8, Math.min(at.left, document.documentElement.clientWidth - box.width - 8)) + "px");
   tip.style.setProperty("top", (above > $("player").getBoundingClientRect().bottom ? above : row.bottom + 4) + "px");
 }
-let pointed = null;
+let pointed = null, explained = null;
 $("sheet").addEventListener("pointerover", e => {
   if (e.target.closest(".tag")) return void (pointed = null);
   const word = e.buttons || picked || !getSelection().isCollapsed ? null : e.target.closest(".dv");
@@ -639,7 +652,11 @@ $("sheet").addEventListener("pointerover", e => {
   light(word ? devicesOn(line).filter((d, k, all) => ids.includes(String(d.group)) && all.findIndex(o => o.group === d.group) === k) : [], word);
 });
 for (const what of ["pointerleave", "pointerdown"]) $("sheet").addEventListener(what, e => { if (!e.target.closest?.(".tag")) { pointed = null; light([]); } });
-addEventListener("scroll", () => { if (!$("tip").hidden) { pointed = null; light([]); } }, { passive: true });
+addEventListener("scroll", () => {
+  if ($("tip").hidden) return;
+  if (explained.near === document.activeElement) return light(explained.found, explained.near); // reached with the keyboard: keep it, and keep up
+  pointed = null; light([]);
+}, { passive: true });
 
 // The rhymes around the line being heard, one cell a line: A, B, C in order of appearance, x for an ending that rhymes with nothing near.
 function drawScheme(at) {
@@ -647,8 +664,25 @@ function drawScheme(at) {
   $("scheme").hidden = !passages.length;
   if (!passages.length) return;
   const passage = passages.findLast(p => p[0].line <= from) || passages[0], k = passage.findIndex(p => p.line === at), here = passage[k];
-  $("letters").replaceChildren(...passage.map((p, i) => {
-    const b = el("button", "letter" + (i === k ? " on" : p.line > from ? " ahead" : "")), text = lyrics.lines[p.line].text;
+  if (passage !== drawn) drawPassage(passage);
+  [...$("letters").children].forEach((b, i) => {
+    b.className = "letter" + (i === k ? " on" : passage[i].line > from ? " ahead" : "");
+    if (i === k) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+  });
+  const on = $("letters").children[Math.max(k, 0)]; // a busy passage is wider than the strip: keep this line in the middle
+  $("letters").scrollLeft = on.offsetLeft - $("letters").offsetLeft - ($("letters").clientWidth - on.offsetWidth) / 2;
+  const row = here?.row.map(r => r.letter).join("");
+  $("scheme-says").textContent = !here ? "Each box is one line. The same letter means the same rhyme." : here.group == null
+    ? row === "x" ? "x: no rhyme found for this line." : row.endsWith("x") ? "x: this line’s ending rhymes with nothing." : "The ending rhymes, but not with another ending near this line."
+    : `${schemeName(passage.map(p => p.letter), k)}: ` + [here, ...passage.filter(p => p.letter === here.letter && p !== here)].map(p => p.word)
+      .filter((w, i, all) => w && all.findIndex(x => x.toLowerCase() === w.toLowerCase()) === i).slice(0, 4).map(w => `“${w}”`).join(", ");
+}
+let drawn = null; // the passage in the strip: its boxes stay put while the lines go by, so the keyboard keeps its place
+function drawPassage(passage) {
+  const typing = $("letters").contains(document.activeElement);
+  drawn = passage;
+  $("letters").replaceChildren(...passage.map(p => {
+    const b = el("button", "letter"), text = lyrics.lines[p.line].text;
     b.append(...p.row.map(r => {
       const s = el("span", r.group == null ? "" : "rh rh" + (typeof r.group === "number" ? r.group % 8 + 1 : r.group.slice(3)), r.letter);
       s.onpointerenter = () => trace(r.group);
@@ -656,18 +690,11 @@ function drawScheme(at) {
     }));
     b.title = text;
     b.setAttribute("aria-label", `${b.textContent}, line ${lineNumber(p.line)}: ${text}`);
-    if (i === k) b.setAttribute("aria-current", "true");
     b.onclick = () => jump(lyrics.lines[p.line].ms);
     b.onpointerleave = () => trace(null);
     return b;
   }));
-  const on = $("letters").children[Math.max(k, 0)]; // a busy passage is wider than the strip: keep this line in the middle
-  $("letters").scrollLeft = on.offsetLeft - $("letters").offsetLeft - ($("letters").clientWidth - on.offsetWidth) / 2;
-  const row = here?.row.map(r => r.letter).join("");
-  $("scheme-says").textContent = !here ? "Each box is one line. The same letter means the same rhyme." : here.group == null
-    ? row === "x" ? "x: no rhyme found near this line." : row.endsWith("x") ? "x: this line’s ending has no rhyme nearby." : "The ending rhymes inside the lines, not with another ending."
-    : `${schemeName(passage.map(p => p.letter), k)}: ` + [here, ...passage.filter(p => p.letter === here.letter && p !== here)].map(p => p.word)
-      .filter((w, i, all) => w && all.findIndex(x => x.toLowerCase() === w.toLowerCase()) === i).slice(0, 4).map(w => `“${w}”`).join(", ");
+  if (typing) $("letters").firstChild.focus({ preventScroll: true });
 }
 function schemeName(letters, k) {
   const a = letters[k], enclosed = (i, j) => letters[i] && letters[i] !== "x" && letters[i] === letters[j];
@@ -704,18 +731,22 @@ async function loadRhymes() {
   render(); drawRhymeTools();
   suggestAccent(uri);
 }
-// Where the artist was born is a hint, never applied by itself. The lookup can be slow, so nothing waits for it.
-let hinted = null;
-async function suggestAccent(uri) {
-  if (hinted === uri || !rhymes) return;
+// Where the artist was born is a hint, never applied by itself. Looking it up can take a while, so the page asks now and then.
+let hinted = null, hintTimer = 0;
+function dropHint() { clearTimeout(hintTimer); hintTimer = 0; $("accent-hint").hidden = true; }
+async function suggestAccent(uri, tries = 12) {
+  if (!rhymes || tries === 12 && hinted === uri) return;
+  dropHint();
   hinted = uri;
-  $("accent-hint").hidden = true;
+  const mine = hintTimer = setTimeout(() => {}, 0); // choosing an accent or changing song clears this
   let hint = {};
-  try { hint = await api("/api/accent-hint?uri=" + encodeURIComponent(uri)); } catch { hinted = null; }
-  if (song?.uri !== uri || !hint.accent) return;
+  try { hint = await api("/api/accent-hint?uri=" + encodeURIComponent(uri)); } catch { return; }
+  if (hintTimer !== mine || song?.uri !== uri || !showRhymes) return;
+  if (hint.looking && tries > 1) return void (hintTimer = setTimeout(() => suggestAccent(uri, tries - 1), 3000));
+  if (!hint.accent) return;
   const name = hint.name.replace(/ \(.*/, ""), pick = async accent => {
     try { await api("/api/accent", "PUT", { uri, scope: "artist", accent }); } catch (e) { return alert(e.message); }
-    $("accent-hint").hidden = true;
+    dropHint();
     if (song.uri === uri) loadRhymes();
   };
   const said = el("p", "", `${hint.artist} ${hint.place}, says MusicBrainz. ` + (hint.more > 0
@@ -763,13 +794,20 @@ $("correction").onsubmit = async e => {
   }
 };
 $("accent").onchange = $("accent-scope").onchange = async () => {
-  $("accent-hint").hidden = true;
+  dropHint();
   let saved = "";
-  try { await api("/api/accent", "PUT", { uri: song.uri, scope: $("accent-scope").value, accent: $("accent").value }); saved = `Accent saved for ${$("accent-scope").selectedOptions[0].text}.`; }
+  try {
+    const { used } = await api("/api/accent", "PUT", { uri: song.uri, scope: $("accent-scope").value, accent: $("accent").value });
+    saved = `Accent saved for ${$("accent-scope").selectedOptions[0].text}.`;
+    if (used !== $("accent").value) saved += ` ${song.artist || "This artist"} keeps the accent you chose for them: ${rhymes?.accents[used] || used}.`;
+  }
   catch (e) { alert(e.message); }
   await loadRhymes();
   if (saved) $("rhyme-state").textContent = saved + " " + $("rhyme-state").textContent;
 };
+
+// The notes column starts right under the bar at the top, whatever the bar is showing.
+new ResizeObserver(() => document.documentElement.style.setProperty("--bar", $("player").offsetHeight + "px")).observe($("player"));
 
 // ---- writing notes ----
 function parseClock(text) {
@@ -809,10 +847,14 @@ function compose(next) {
   $("problem").textContent = "";
   $("composer").hidden = false;
   $("body").focus({ preventScroll: true });
-  const shown = rows.find(r => r.line && r.at === covered[0])?.node.getBoundingClientRect();
-  const top = $("player").getBoundingClientRect().bottom, floor = $("composer").getBoundingClientRect().top;
-  if (shown && (shown.bottom > floor || shown.top < top)) { autoScroll = performance.now() + 500; scrollBy(0, shown.top - top - Math.max(8, (floor - top - shown.height) / 2)); }
+  clearOfForm(covered[0]);
+  setTimeout(() => { if (draft) clearOfForm(covered[0]); }, 350); // a scroll that was still gliding can undo the first move
   status();
+}
+function clearOfForm(at) {
+  const shown = rows.find(r => r.line && r.at === at)?.node.getBoundingClientRect();
+  const top = $("player").getBoundingClientRect().bottom, floor = $("composer").getBoundingClientRect().top;
+  if (shown && (shown.bottom > floor || shown.top < top)) { autoScroll = performance.now() + 500; scrollBy({ top: shown.top - top - Math.max(8, (floor - top - shown.height) / 2), behavior: "instant" }); }
 }
 // After a note is saved or dropped, the keyboard goes back to the line it was about.
 function returnTo(line) { ($("sheet").querySelector(`[data-line="${line}"]`) || $("take")).focus({ preventScroll: true, focusVisible: false }); }
@@ -993,9 +1035,12 @@ async function openSong(picked, note) {
   if (unsaved() && !confirm("Discard the note you are writing?")) return;
   if (!letGo()) return;
   if (draft) closeComposer();
-  try { await api("/api/songs", "POST", picked); }
-  catch (e) { $("message").textContent = e.message; return; }
+  const before = [follow, wanted];
   follow = picked.uri === now.track?.uri;
+  wanted = picked.uri; // from here on, the song that is playing must not take the page back
+  try { await api("/api/songs", "POST", picked); }
+  catch (e) { [follow, wanted] = before; $("message").textContent = e.message; return; }
+  if (wanted !== picked.uri) return; // another song was opened meanwhile
   closePanels();
   revealing = note ?? null;
   await show(picked.uri);

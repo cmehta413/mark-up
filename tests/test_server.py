@@ -1,4 +1,5 @@
-import http.client, json, tempfile, threading, unittest
+import http.client, json, tempfile, threading, time, unittest
+import hometown
 import lyrics
 from server import make_server
 
@@ -17,7 +18,7 @@ class Api(unittest.TestCase):
             self.fetches += 1
             if self.down: raise lyrics.LyricsError("down")
             return {"status": "found", "synced": "[00:01.00]hi", "plain": None}
-        self.srv = make_server(d.name, 0, FakePlayer(), fetch, lambda artist: {"place": "Houston, Texas", "accent": "southern"})
+        self.srv = make_server(d.name, 0, FakePlayer(), fetch, lambda artist: {"place": "was born in Houston, Texas", "accent": "southern"})
         threading.Thread(target=self.srv.serve_forever, kwargs={"poll_interval": .01}, daemon=True).start()
         self.addCleanup(self.srv.server_close); self.addCleanup(self.srv.shutdown)
 
@@ -34,15 +35,77 @@ class Api(unittest.TestCase):
         self.assertEqual((put("F**k"), put("f--k"), put("two words"), put("**")), (200, 200, 400, 400))
         self.assertEqual(self.srv.store.rhyme_settings(uri)["corrections"]["f**k"], "duck")
 
+    def hint(self, uri):
+        """The page asks again while a lookup is running."""
+        for _ in range(200):
+            got = json.loads(self.call("GET", "/api/accent-hint?uri=" + uri)[1])
+            if not got.get("looking"):
+                return got
+            time.sleep(.01)
+        self.fail("still looking")
+
+    def song(self):
+        return json.loads(self.call("GET", "/api/now")[1])["track"]["uri"]
+
     def test_accent_is_suggested_until_one_is_chosen(self):
-        uri = json.loads(self.call("GET", "/api/now")[1])["track"]["uri"]
-        ask = lambda: json.loads(self.call("GET", "/api/accent-hint?uri=" + uri)[1])
-        got = ask()
-        self.assertEqual((got["place"], got["accent"]), ("Houston, Texas", "southern"))
-        self.srv.find_hometown = None  # asked once, then remembered
-        self.assertEqual(ask(), got)
+        uri = self.song()
+        got = self.hint(uri)
+        self.assertEqual((got["place"], got["accent"]), ("was born in Houston, Texas", "southern"))
+        self.srv.find_hometown = None  # remembered, not asked again
+        self.assertEqual(self.hint(uri), got)
         self.assertEqual(self.call("PUT", "/api/accent", {"uri": uri, "scope": "artist", "accent": "standard"})[0], 200)
-        self.assertEqual(ask(), {})
+        self.assertEqual(self.hint(uri), {})
+
+    def test_slow_hometown_lookup_holds_nothing_up(self):
+        """One lookup at a time, answered at once, and no suggestion after the listener has chosen."""
+        uri, asked, go = self.song(), [], threading.Event()
+        self.addCleanup(go.set)
+        def slow(artist):
+            asked.append(artist); go.wait(5)
+            return {"place": "was born in Houston, Texas", "accent": "southern"}
+        self.srv.find_hometown = slow
+        self.srv.store.save_song({**TRACK, "uri": "spotify:track:other", "artist": "Someone else"})
+        start = time.monotonic()
+        for u in (uri, uri, "spotify:track:other"):
+            self.assertEqual(json.loads(self.call("GET", "/api/accent-hint?uri=" + u)[1]), {"looking": True})
+        self.assertLess(time.monotonic() - start, 2)
+        self.assertEqual(asked, ["Ar"])
+        self.call("PUT", "/api/accent", {"uri": uri, "scope": "song", "accent": "new_york"})
+        go.set()
+        self.assertEqual(self.hint(uri), {})
+
+    def test_unreachable_musicbrainz_is_left_alone_for_a_while(self):
+        uri, asked = self.song(), []
+        def down(artist):
+            asked.append(artist); raise hometown.Unreachable()
+        self.srv.find_hometown = down
+        self.assertEqual((self.hint(uri), self.hint(uri), asked), ({}, {}, ["Ar"]))
+        self.assertIsNone(self.srv.store.hometown("Ar"))  # not mistaken for "not listed"
+        self.srv.lookups_paused_until = 0
+        self.hint(uri)
+        self.assertEqual(len(asked), 2)
+
+    def test_every_song_leaves_an_artists_own_accent(self):
+        uri = self.song()
+        put = lambda scope, accent: json.loads(self.call("PUT", "/api/accent", {"uri": uri, "scope": scope, "accent": accent})[1])["used"]
+        self.assertEqual((put("all", "new_york"), put("artist", "southern"), put("all", "new_york")), ("new_york", "southern", "southern"))
+
+    def test_words_that_can_be_corrected(self):
+        uri = self.song()
+        put = lambda word: self.call("PUT", "/api/correction", {"uri": uri, "scope": "song", "word": word, "sounds_like": "duck"})[0]
+        for word in ("24", "5th", "'cause", "$hort", "a$ap", "runnin'"):
+            self.assertEqual(put(word), 200, word)
+        for word in ("$", "'", "--", "a b", ""):
+            self.assertEqual(put(word), 400, word)
+
+    def test_marks_after_an_emoji_use_browser_positions(self):
+        self.srv.fetch_lyrics = lambda song: {"status": "found", "synced": None, "plain": "\U0001F525 cold like a stone\nplain words"}
+        uri = self.song(); self.call("GET", "/api/lyrics?uri=" + uri)
+        spans = json.loads(self.call("GET", "/api/devices?uri=" + uri)[1])["spans"]
+        text = "\U0001F525 cold like a stone".encode("utf-16-le")
+        got = [text[2 * s["start"]:2 * s["end"]].decode("utf-16-le", "replace") for s in spans]
+        self.assertTrue(got and all(g == g.strip() and "\ufffd" not in g and g[0].isalpha() for g in got), got)
+        self.assertTrue(any(g.endswith(("a", "stone")) for g in got), got)
 
     def test_note_flow(self):
         self.call("GET", "/api/now")
@@ -94,6 +157,9 @@ class Api(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/player", {"action": "toggle"}, Origin="http://evil.com")[0], 403)
         self.assertEqual(self.call("POST", "/api/player", {}, **{"Content-Type": "text/plain"})[0], 415)
         self.assertEqual(self.srv.player.calls, [])
+        self.assertEqual(self.call("GET", "/api/now", **{"Sec-Fetch-Site": "cross-site"})[0], 403)
+        self.assertEqual(self.call("GET", "/api/now", **{"Sec-Fetch-Site": "same-origin"})[0], 200)
+        self.assertEqual(self.call("GET", "/", **{"Sec-Fetch-Site": "cross-site"})[0], 200)  # following a link to the app
 
     def test_bad_requests(self):
         self.assertEqual(self.call("GET", "/../store.py")[0], 404)

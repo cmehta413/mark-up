@@ -30,6 +30,15 @@ class Hometown(unittest.TestCase):
         self.assertIsNone(find("Future", ("Future", "Danish pop duo", "h"), ("Future Kid", "US rapper", "h")))
         self.assertEqual(find("Future", ("Future", "Danish pop duo", "o"), ("Future", "US rapper", "h"))["accent"], "southern")
 
+    def test_rap_inside_another_word_does_not_count(self):
+        for about in ("Danish photographer", "biography author", "trapeze artist"):
+            self.assertIsNone(find("Someone", ("Someone", about, "h")), about)
+        for about in ("rapper", "Hip-Hop producer", "UK drill MC"):
+            self.assertIsNotNone(find("Someone", ("Someone", about, "h")), about)
+
+    def test_weak_match_is_ignored(self):
+        self.assertIsNone(hometown.find("Someone", lambda path, **_: {"artists": [{"name": "Someone", "score": 60, "disambiguation": "rapper", "begin-area": area("s")}]}))
+
     def test_nothing_listed(self):
         self.assertIsNone(find("Someone"))
         self.assertIsNone(find("Someone", ("Someone", "US rapper", None)))

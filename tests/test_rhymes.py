@@ -404,6 +404,36 @@ class DenseVerses(Base):
         got = self.groups("the hammer and the grammar came apart", "nobody knew the reason why")
         self.assertEqual(got["hammer"], got["grammar"])
 
+    def test_single_words_that_rhyme_get_a_block_each(self):
+        lines = ["Mister Baker, paper maker, never was a faker", "Candy taker, city shaker, neighbor to the Quaker"]
+        spans = run(*lines)["spans"]
+        self.assertEqual([lines[x["line"]][x["start"]:x["end"]] for x in spans], ["Baker", "paper", "maker", "faker", "taker", "shaker", "neighbor", "Quaker"])
+        self.assertEqual(len({x["group"] for x in spans}), 1)
+
+    def test_open_ending_does_not_match_a_closed_one(self):
+        for a, b in (("pocket", "water"), ("ticket", "bitter"), ("limit", "dinner")):
+            self.assertEqual(self.groups(f"the {a} fell behind the chair tonight", f"we saw the {b} by the old gray house"), {}, a)
+
+    def test_two_syllable_words_in_the_middle_of_two_lines(self):
+        """Only the rule for two-syllable words finds this pair."""
+        got = self.groups("my classic on a pencil", "my stencil on a plastic")
+        self.assertEqual(got.get("classic"), got["plastic"])
+        self.assertNotEqual(got["classic"], got["pencil"])
+
+    def test_one_sound_started_twice_is_joined(self):
+        """Only joining groups gives these four one color."""
+        got = self.groups("my winter moon on a river tune", "my river tune on a winter moon", "he took the baker to a river tune")
+        self.assertEqual(got["moon"], got["tune"])
+
+    def test_dollar_signs_and_numbers(self):
+        got = self.groups("he was the $hort one at the port")
+        self.assertEqual(got["$hort"], got["port"])
+        fix = lambda word, like, text: rhymes._Speaker({word: like}).say(text)[0]
+        self.assertEqual(fix("24", "door", "24"), rhymes._known("door"))
+        self.assertEqual(fix("'cause", "door", "'cause"), rhymes._known("door"))
+        self.assertNotEqual(fix("'cause", "door", "cause"), rhymes._known("door"))
+        self.assertEqual(fix("runnin", "door", "runnin'"), rhymes._known("door"))
+
     def test_two_syllable_words_need_like_consonants(self):
         self.assertEqual(self.groups("the wedding was a message for the town"), {})
 

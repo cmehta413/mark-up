@@ -57,9 +57,9 @@ The link, bridge, compound, chain and multisyllabic categories follow [Hirjee an
 
 ## Accent features that can create or break a rhyme
 
-Most of these are features of African American English across the country, with the region showing where they are strongest. Sources: Wikipedia on [African American Vernacular English](https://en.wikipedia.org/wiki/African-American_Vernacular_English), [New York City English](https://en.wikipedia.org/wiki/New_York_City_English), the [cot–caught merger](https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger) and [vowels before r](https://en.wikipedia.org/wiki/English-language_vowel_changes_before_historic_/r/).
+These pronunciations belong to rap in general: rappers from many places and backgrounds use them, often on purpose to make a rhyme land. Most began in African American English, as did rap itself, so the table credits where each sound comes from in everyday speech. That is its origin, not a limit on who uses it. The region shows where it is strongest. Sources: Wikipedia on [African American Vernacular English](https://en.wikipedia.org/wiki/African-American_Vernacular_English), [New York City English](https://en.wikipedia.org/wiki/New_York_City_English), the [cot–caught merger](https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger) and [vowels before r](https://en.wikipedia.org/wiki/English-language_vowel_changes_before_historic_/r/).
 
-| Feature | Who has it | Effect | In the app |
+| Feature | Where it comes from in everyday speech | Effect | In the app |
 |---|---|---|---|
 | /aɪ/ said as one vowel | African American English and the South; usually not before p, t, k, f, s | "ride" moves toward "rod" | Southern |
 | "pin" and "pen" merged | African American English and the South | "ten" matches "tin" | Southern |
@@ -105,9 +105,9 @@ The middle half of the same 45 songs, counted by `rhyme_stats.py`. The app shows
 
 | | Lower quarter | Middle | Upper quarter |
 |---|---|---|---|
-| Syllables that rhyme (rhyme density) | 13% | 17% | 21% |
+| Syllables that rhyme (rhyme density) | 13% | 16% | 21% |
 | Lines with an end rhyme | 52% | 63% | 73% |
-| Internal rhymes per line | 0.23 | 0.33 | 0.47 |
+| Internal rhymes per line | 0.23 | 0.32 | 0.45 |
 
 Rhyme density has no single definition. Here it is rhyming syllables divided by all syllables, as [RapPad](https://www.rappad.co/blueprints/faq) counts it. The [DopeLearning paper](https://arxiv.org/abs/1505.04771) uses the same words for the average length of the longest rhyme at each word, so the two cannot be compared.
 
@@ -141,19 +141,19 @@ The app can say where an artist was born (or a group formed) ([MusicBrainz](http
 
 | 65 sealed songs | Colored rhymes that are right | Rhymes found |
 |---|---|---|
-| All | 88% (3,362 of 3,815) | 63% (3,326 of 5,314) |
+| All | 88% (3,323 of 3,777) | 62% (3,316 of 5,314) |
 | Line endings | 96% | 76% |
-| Inside lines | 75% | 45% |
-| Multisyllabic | | 70% |
+| Inside lines | 74% | 44% |
+| Multisyllabic | | 69% |
 | 1979 to 1986 (6 songs) | 83% | 74% |
-| 1987 to 1992 (11) | 94% | 74% |
+| 1987 to 1992 (11) | 93% | 74% |
 | 1993 to 1996 (11) | 86% | 61% |
-| 1997 to 2003 (18) | 89% | 59% |
+| 1997 to 2003 (18) | 89% | 58% |
 | 2004 to 2014 (19) | 87% | 55% |
 
 - **How it was counted.** A colored rhyme is right if it shares MCFlow's rhyme letter with one of its partners within three lines. A rhyme is found if the engine links it to any of its partners that close. Rhymes MCFlow marks as doubtful are skipped. MCFlow has bars, not lyric lines, so lines were cut at the pause nearest each bar line.
 - **What improved.** Slant endings and pairs inside lines raised rhymes found from 55% to 61%, while rhymes that are right went from 89% to 88%.
-- **Dense verses.** Rules added after auditing 15 songs known for dense rhyme split a phrase where two or more small words separate two rhymes, and join groups that turn out to be one sound. Rhymes found rose from 62% to 63% with 88% still right. A stricter count of every linked pair fell from 81% to 79% right, while pairs found rose from 38% to 40%. Those verses still have about four in ten rhymes unmarked, mostly inside lines. That audit also read some songs that may be among the sealed ones, so these figures are slightly less independent than before.
+- **Dense verses.** Rules added after auditing 15 songs known for dense rhyme split a phrase where two or more small words separate two rhymes, and join groups that turn out to be one sound. Words that each rhyme on their own ("baker, paper maker") get a block each. Rhymes found stayed at 62% and right at 88%. A stricter count of every linked pair fell from 81% to 79% right, while pairs found rose from 38% to 39%. Those verses still have about four in ten rhymes unmarked, mostly inside lines. That audit also read some songs that may be among the sealed ones, so these figures are slightly less independent than before.
 - **The pair rule.** Two single words are linked on their own only if both end in a consonant ("walk", "talk"). Such pairs were right far more often than pairs ending in an open vowel ("me", "be"), which meet by chance.
-- **Rhyme density.** The app counts 17% of syllables where MCFlow marks 24%, but the two agree well on which songs are dense (correlation 0.81).
+- **Rhyme density.** The app counts 17% of syllables where MCFlow marks 24%, but the two agree well on which songs are dense (correlation 0.82).
 - **Limits.** One researcher's reading of hit songs, nothing after 2014, and only the General American setting was tested. The corpus has no stated licence, so it was used for private testing only: none of it is in this repository.

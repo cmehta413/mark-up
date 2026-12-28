@@ -7,8 +7,8 @@ from functools import lru_cache
 from pathlib import Path
 
 DICTIONARY = Path(__file__).with_name("dictionary") / "cmudict.gz"
-# Pronunciation only, so "accent" and not "dialect". Named for a place, but most of these sounds are also heard across
-# African American English; sources are in docs/rap-reference.md.
+# Pronunciation only, so "accent" and not "dialect". Named for a place, but these sounds are part of rap in general, whoever
+# is rapping. Most began in African American English; sources are in docs/rap-reference.md.
 ACCENTS = {"standard": "General American", "southern": "Southern (“ride” like “rahd”)",
            "new_york": "New York, r-dropping (“door” like “doh”)", "st_louis": "St. Louis and Memphis (“there” like “thurr”)"}
 
@@ -385,6 +385,11 @@ def _clean(text):
     return "".join(out), at
 
 
+def _dollars(text):
+    """"$hort" and "ca$h" are written with an S in disguise; "$20" is not."""
+    return re.sub(r"\$(?=[^\W\d_])|(?<=[^\W\d_])\$", "s", text)
+
+
 class _Speaker:
     """Pronounces words with one song's corrections."""
 
@@ -393,14 +398,21 @@ class _Speaker:
         for word, like in (corrections or {}).items():
             parts = [_pronounce(w)[0] for w, _, _ in self.tokens(str(like))]
             if parts and all(parts):
-                self.fixed[_clean(str(word))[0].strip("'")] = (sum((p[0] for p in parts), ()),) if len(parts) > 1 else parts[0]
+                says = (sum((p[0] for p in parts), ()),) if len(parts) > 1 else parts[0]
+                word = _clean(_dollars(str(word)))[0]
+                self.fixed[word] = says
+                if word[:1] != "'":  # "'cause" is not "cause", but "runnin" is "runnin'"
+                    self.fixed[word.strip("'")] = says
+
+    def _corrected(self, word):
+        return self.fixed.get(word) or self.fixed.get(word.strip("'"))
 
     def whole(self, word):
-        return word.strip("'") in self.fixed or bool(_known(word))
+        return bool(self._corrected(word) or _known(word))
 
     def say(self, word):
         masked = _MASKED.fullmatch(word)
-        fixed = self.fixed.get((_clean(word)[0] if masked else word).strip("'"))
+        fixed = self._corrected(_clean(word)[0] if masked else word)
         if masked and not fixed:
             return (), False
         options, guessed = (fixed, False) if fixed else _pronounce(word)
@@ -408,6 +420,7 @@ class _Speaker:
 
     def tokens(self, text):
         """(word, start, end); hyphenated words split unless known whole."""
+        text = _dollars(text)
         masked = {i: m for m in _MASKED.finditer(text) for i in range(*m.span())}
         for m in _TOKEN.finditer(text):
             hidden = masked.get(m.start())
@@ -961,53 +974,6 @@ def _link_phrases(lines, groups):
                 groups.widen(sid, first)
 
 
-def _split_phrases(lines, groups):
-    """When long phrases share only their ending with the rest of their group, what comes before is a rhyme of its own:
-    "sipping on a cold river / tipping with a gold sliver" beside "told, shiver" is "sipping / tipping" plus the rest."""
-    def inner(line, first, stop):  # without the small words around it
-        words = lines[line].syllables
-        while first < stop and words[stop - 1].word in FUNCTION_WORDS:
-            stop -= 1
-        while first < stop and words[first].word in FUNCTION_WORDS:
-            first += 1
-        return line, first, stop
-
-    def rhyme(a, b):
-        x, y = (lines[line].syllables[first:stop] for line, first, stop in (a, b))
-        n = min(len(x), len(y))
-        pairs = list(zip(x[-n:], y[-n:])) if n else []
-        return (abs(a[0] - b[0]) <= 3 and bool(pairs) and all(p.mask & q.mask for p, q in pairs)
-                and any(_anchor(p, q) for p, q in pairs) and _consonants(*pairs[-1]) >= .5)
-
-    for ids in list(groups.members.values()):
-        spans = [groups.spans[i] for i in ids]
-        sizes = [stop - first for _, first, stop, _, _ in spans]
-        parts = []
-        for span, size in zip(spans, sizes):
-            line, first, stop = span[:3]
-            short = [n for n in sizes if n <= size - 2]
-            if not short:
-                continue
-            cut = stop - max(short, key=lambda n: (short.count(n), n))
-            while cut > first and not lines[line].syllables[cut].first:
-                cut -= 1
-            part = inner(line, first, cut)
-            if part[1] < part[2]:
-                parts.append((part, span, cut))
-        while parts:
-            alike = [parts[0]] + [p for p in parts[1:] if rhyme(parts[0][0], p[0])]
-            parts = [p for p in parts if p not in alike]
-            home = next((o[3] for part, _, _ in alike for o in groups.spans
-                         if o[3] != alike[0][1][3] and abs(o[0] - part[0]) <= 1 and rhyme(part, tuple(o[:3]))), None)
-            if home is None and len(alike) < 2:
-                continue
-            home = groups.new() if home is None else home
-            for (line, first, stop), span, cut in alike:
-                groups.owner[line][span[1]:cut] = [None] * (cut - span[1])
-                span[1] = cut
-                groups.add(home, line, first, stop)
-
-
 def _carries(s):
     return s.last and s.stress == 1 and s.mask and s.word not in FUNCTION_WORDS
 
@@ -1103,6 +1069,32 @@ def _split_at_small_words(lines, groups):
                 leads = [x for x in leads if x not in alike]
 
 
+def _split_repeats(lines, groups):
+    """"Paper maker" beside "city shaker, neighbor" is one rhyme a word, so each word that rhymes with the last gets its own."""
+    for sid, (line, first, stop, group, sure) in enumerate(list(groups.spans)):
+        words = lines[line].syllables
+        starts = [k for k in range(first, stop) if k == first or words[k].first]
+        parts = [(a, b) for a, b in zip(starts, starts[1:] + [stop]) if words[a].word not in FUNCTION_WORDS]
+        if len(parts) < 2 or parts[-1][1] != stop:
+            continue
+        end = words[parts[-1][0]:stop]
+
+        def rhymes_with_end(part):
+            for n, (p, q) in enumerate(zip(words[part[0]:part[1]][::-1], end[::-1]), 1):
+                if not p.mask & q.mask:
+                    return False
+                if _anchor(p, q):
+                    return _consonants(words[part[1] - 1], end[-1]) >= (.8 if n == 1 else .5)
+            return False
+
+        if all(map(rhymes_with_end, parts[:-1])):
+            groups.owner[line][first:stop] = [None] * (stop - first)
+            groups.spans[sid][1] = parts[-1][0]
+            groups.owner[line][parts[-1][0]:stop] = [sid] * (stop - parts[-1][0])
+            for a, b in parts[:-1]:
+                groups.add(group, line, a, b, sure)
+
+
 def _merge_groups(lines, groups):
     """One sound that was started twice becomes one group: "action / passion" beside "caption / backs son"."""
     def full(span):  # with the rest of its first word, as in "[re]action"
@@ -1165,7 +1157,7 @@ def _link_falling(lines, groups):
     def like(a, b):
         (i, k), (j, m) = a, b
         p, q, x, y = lines[i].syllables[k], lines[j].syllables[m], lines[i].syllables[k + 1], lines[j].syllables[m + 1]
-        return (_anchor(p, q) and x.mask & y.mask and _coda(p.mid, q.mid) >= .4 and _consonants(x, y) >= .4)
+        return (_anchor(p, q) and x.mask & y.mask and _coda(p.mid, q.mid) >= .4 and _consonants(x, y) > .4)
 
     tails = [[] for _ in lines]
     for line, first, stop, group, _ in groups.spans:
@@ -1242,8 +1234,8 @@ def analyse(lines, accent="standard", corrections=None):
     groups = _Groups(used)
     _link_ends(used, groups)
     _link_phrases(used, groups)
-    _split_phrases(used, groups)
     _split_at_small_words(used, groups)
+    _split_repeats(used, groups)
     _merge_groups(used, groups)
     _link_falling(used, groups)
     _link_singles(used, groups)
