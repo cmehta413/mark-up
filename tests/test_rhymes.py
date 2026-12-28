@@ -140,6 +140,14 @@ class EndRhymes(Base):
 
 
 class Internal(Base):
+    def test_lookalike_letters_from_lyric_sites(self):
+        """Some lyrics hide Cyrillic letters that look Latin, such as the last one in "me"."""
+        self.assertEqual(rhymes._clean("m\u0435")[0], "me")
+        self.assertEqual(rhymes._clean("\u043c\u0435\u043d\u044f")[0], "\u043c\u0435\u043d\u044f")  # a Russian word stays Russian
+        spans = lambda first: [(s["line"], s["start"], s["end"]) for s in rhymes.analyse([first, "sit by the sea"])["spans"]]
+        self.assertEqual(len(spans("talk to me")), 2)
+        self.assertEqual(spans("talk to m\u0435"), spans("talk to me"))
+
     def test_multi_syllable_inside_line(self):
         lines = ["the baker met a faker by the river"]
         self.assertEqual(pieces(rhymes.analyse(lines), lines), {0: [(0, "baker"), (0, "faker")]})

@@ -178,11 +178,25 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 - **Trust line endings most.** Inside a line, about one colored rhyme in four is not one the researcher marked, and more than half of theirs are missed.
 - **Newer songs are harder.** It finds 74% of rhymes in songs from before 1993 and 55% in songs from 2004 to 2014.
 
+**A second check, on 27 new songs**
+
+These run from 1984 to today, and include drill, melodic rap and two UK artists, which the first test lacks. Nobody has published rhyme markings for them, so Claude, the AI that helped build this app, marked the rhymes in one verse of each before seeing the app's answers. That makes it a useful check but a weaker one than a researcher's. The songs were picked to cover eras and styles, not at random.
+
+| 28 Dec 2026 | Right | Found |
+|---|---|---|
+| 27 new songs, 374 lines | 86% | 69% |
+| At the ends of lines | 94% | 76% |
+| Inside lines | 73% | 60% |
+| 9 of them from 2015 on | 82% | 65% |
+
+- **How reliable that marking is.** On six verses the researcher had already marked, Claude's marks agreed with 94% right and 86% found. Two careful readers differ, so 100% is not the target.
+- **Where the app does worst.** On three dense Kendrick Lamar passages charted by Wadsworth and Needle ([2022](#sources)), only 63% was right and 31% found. They also count repeated phrases, alliteration and looser vowel matches, which the app leaves out, but it does miss a lot in verses like these.
+
 **What the scores cannot tell you**
 
-- They compare with one researcher's reading. Listeners can fairly disagree about a rhyme.
-- The 65 songs have been scored more than once, so they are no longer a fresh test. A new one is under way.
-- Nothing after 2014 is covered, nor any song outside the charts, and only the General American accent was scored.
+- Each score compares with one reader's marks. Listeners can fairly disagree about a rhyme.
+- The 65 songs have been scored more than once, so they are no longer a fresh test.
+- The researcher's songs are all chart hits from before 2015. Newer songs rest on the second check alone. Only the General American accent was scored.
 - The app reads written lyrics. It cannot hear a word bent to fit, or where the beat falls.
 
 The [reference](docs/rap-reference.md#scored-against-a-researchers-answer-key) has the counting rules, scores by era, and trials that did not help.
@@ -200,6 +214,7 @@ Claims about rhyme, flow and pronunciation rest on peer-reviewed papers. Each is
 | Condit-Schultz, N. (2017). MCFlow: A digital corpus of rap transcriptions. *Empirical Musicology Review*, 11(2), 124–147. [doi](https://doi.org/10.18061/emr.v11i2.4961) § | The answer key the rhymes were scored against |
 | Katz, J. (2015). Hip-hop rhymes reiterate phonological typology. *Lingua*, 160, 54–73. [doi](https://doi.org/10.1016/j.lingua.2015.03.005) ‡ | Background on near rhymes in rap |
 | Adams, K. (2009). On the metrical techniques of flow in rap music. *Music Theory Online*, 15(5). [doi](https://doi.org/10.30535/mto.15.5.1) | Counting lines and not bars, and the styles of flow, which Adams takes from A. Krims, *Rap Music and the Poetics of Identity* (Cambridge University Press, 2000) |
+| Wadsworth, B. K., & Needle, S. (2022). Rhyme, metrical tension, and formal ambiguity in Kendrick Lamar's flow. *Intégral*, 35. [article](https://theory.esm.rochester.edu/integral/35-2022/wadsworth-and-needle/) | Three charted passages used as a second answer key |
 | Malmi, E., Takala, P., Toivonen, H., Raiko, T., & Gionis, A. (2016). DopeLearning: A computational approach to rap lyrics generation. *Proceedings of KDD '16*, 195–204. [doi](https://doi.org/10.1145/2939672.2939679) | A rival meaning of "rhyme density", noted so the two are not confused |
 
 **Accents**

@@ -373,8 +373,14 @@ _MARKS = "\u0300-\u036f"
 _TOKEN = re.compile(rf"[’‘ʼ`´′＇']?[^\W_][\w{_MARKS}]*(?:[’‘ʼ`´′＇'\-‐‑&][^\W_][\w{_MARKS}]*)*[’‘ʼ`´′＇']?")
 
 
+# Cyrillic letters that look like Latin ones. Some lyric sites swap them in.
+_LOOKALIKES = str.maketrans("асеорхуіјѕАВСЕНІЈКМОРЅТХ", "aceopxyijsABCEHIJKMOPSTX")
+
+
 def _clean(text):
     """Plain lower-case letters, with each one's position in the original text."""
+    if not text.isascii() and re.search("[a-z]", text, re.I):  # only in words that also have Latin letters
+        text = text.translate(_LOOKALIKES)
     out, at = [], []
     for i, c in enumerate(text):
         c = _APOSTROPHES.get(c, "-" if c in "‐‑" else c)
