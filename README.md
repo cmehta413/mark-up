@@ -223,7 +223,7 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 
 **New in 1.1.0, 28 Dec 2026.** Tracing each miss showed kinds of rhyme the app never compared, such as "house / out" at line ends and "matrix / naked". It now weighs them. On artists those weights had not learned from, rhymes found rose from 66% to 68%, with 85% right before and after. The tables above are for 1.0.0. [Details](docs/rhyme-weak-points.md#learning-from-each-miss)
 
-**Coming in the next version.** The app weighs how likely each way of saying a word is, such as "ten" as "tin", from the pronunciations Condit-Schultz wrote down. On Ohriner's verses, whose pronunciations it did not learn from, rhymes found rose from 66.6% to 67.7%, with 81% right before and after. [Details](docs/rhyme-weak-points.md#how-likely-each-pronunciation-is)
+**New in 1.2.0, 28 Dec 2026.** The app weighs how likely each way of saying a word is, such as "ten" as "tin", from the pronunciations Condit-Schultz wrote down. On Ohriner's verses, whose pronunciations it did not learn from, rhymes found rose from 66.6% to 67.7%, with 81% right before and after. [Details](docs/rhyme-weak-points.md#how-likely-each-pronunciation-is)
 
 **Poetic devices.** Repetition, alliteration and similes were checked against lines that scholars print as examples. The app now finds nearly all of their repetition, but only 9 of 38 alliterations, because looser rules mostly mark luck. [Scores and sources](docs/rap-reference.md#checked-against-scholars-examples)
 

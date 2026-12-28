@@ -109,7 +109,7 @@ The first and fourth groups were blind spots: those pairs were never weighed at 
 
 ## Does spelling cause misses?
 
-*Measured 28 Dec 2026, after 1.1.0.*
+*Measured 28 Dec 2026, released in 1.2.0.*
 
 **Unusual spellings cause few misses.** The table covers rhymes at line ends in both researchers' songs.
 
@@ -129,7 +129,7 @@ Having the app say up to 7,000 words another way ("-ing" as "-in'", "-er" as "-a
 
 ## How likely each pronunciation is
 
-*Added 28 Dec 2026, after 1.1.0.*
+*Added 28 Dec 2026, released in 1.2.0.*
 
 Text cannot say how a word was rapped, so the app now weighs the possibilities:
 
@@ -140,7 +140,7 @@ Text cannot say how a word was rapped, so the app now weighs the possibilities:
 
 It replaces a first version that listed 22 words and treated both ways of saying them as equal.
 
-| Test | 1.1.0 | 22 words | Odds |
+| Test | 1.1.0 | 22 words (never released) | 1.2.0 |
 |---|---|---|---|
 | Ohriner's 265 verses, right | 81.1% | 81.0% | 81.1% |
 | Ohriner's 265 verses, found | 66.6% | 66.9% | **67.7%** |
