@@ -107,6 +107,29 @@ The first and fourth groups were blind spots: those pairs were never weighed at 
 - **The cost.** Shuffled lyrics, where rhymes are luck, get 6.5% of words colored, up from 6.2%.
 - **What is left.** Most of the gain is at line ends. The largest remaining group is inside lines, where the app did compare the pair and the clues pointed the wrong way.
 
+## The search for more marked rap
+
+Searched on 28 December 2026. Most published expert markings are already used here.
+
+**One more expert source.** Jonah Katz posted [rhyme data for seven songs](http://hdl.handle.net/1811/81125) alongside a [2017 commentary](https://doi.org/10.18061/emr.v12i1-2.5926). It has 852 entries giving the sounds that rhyme, not full lyrics, so it cannot score whole verses. It can check the sound rules. None of it was used to build the engine. The article could not be opened, so the layout was worked out from the file: a blank distance was read as the start of a new set of rhymes.
+
+| 536 neighboring rhymes | Line ends (114) | Elsewhere (422) |
+|---|---|---|
+| Same vowel, same closing sounds | 64% | 42% |
+| Same vowel, close or partly alike | 28% | 35% |
+| Same vowel, different closing sounds | 5% | 21% |
+| Different vowels | 3% | 3% |
+
+- **It supports weighing rhymes that close on other sounds,** mostly inside lines, where they are one in five.
+- **It supports the short "i" and "ee" rule.** That pair makes up 10 of the 15 rhymes with different vowels.
+- **It shows how much the vowel matters:** 97% of these rhymes share one, against 10% of random pairs from the same song.
+
+**Expert sources that offer no usable marks:** Hirjee's 2010 thesis tested five hand-marked songs but does not include the marks, and the theses by Waller and Oddekalv were not found to offer a data file. Waller's could not be opened.
+
+**Fan markings.** The YouTube channel [Spited](https://www.youtube.com/@Spited) has about 500 videos with rhymes colored syllable by syllable. By title, 14 are songs the two researchers also marked, two of them ("Lose Yourself" and "The Way I Am") marked by both. Those shared songs can show how far fan markings agree with experts before any are relied on. This has not been measured yet.
+
+**Not used:** RhymeMap's answer key, because an AI marked it, and it covers line ends only.
+
 ## Signs of how well a song will go
 
 | What the app can see | Lowest third of verses | Middle | Highest third |
