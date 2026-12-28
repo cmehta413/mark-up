@@ -169,7 +169,7 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 | 27 Dec 2026: more rhymes inside lines | 88.3% | 61.4% |
 | 27 Dec 2026: dense verses | 88.1% | 62.6% |
 | 28 Dec 2026: fixes to words and endings | 88.0% | 62.4% |
-| **28 Dec 2026: weighs several clues (current)** | **88.2%** | **66.5%** |
+| **1.0.0, 28 Dec 2026: weighs several clues (current)** | **88.2%** | **66.5%** |
 
 **Where it is strong and weak**
 
@@ -218,6 +218,8 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 
 - **How reliable that marking is.** On six verses the researcher had already marked, Claude's marks agreed with 94% right and 86% found. Two careful readers differ, so 100% is not the target.
 - **Where the app does worst.** On three dense Kendrick Lamar passages charted by Wadsworth and Needle ([2022](#sources)), only 72% was right and 31% found. They also count repeated phrases, alliteration and looser vowel matches, which the app leaves out, but it does miss a lot in verses like these.
+
+**Why it misses rhymes.** A [study of its mistakes](docs/rhyme-weak-points.md) points mostly to things lyrics do not show: which syllables were stressed and how words were pronounced. More songs to learn from would probably not help much, and experts disagree on many of the same rhymes.
 
 **What the scores cannot tell you**
 
