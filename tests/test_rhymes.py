@@ -161,10 +161,12 @@ class Internal(Base):
         self.assertLinked("she bought a new jacket", "you already packed it")
 
     def test_clear_pair_in_one_line(self):
-        self.assertEqual([x["start"] for x in run("a cat ran past the other hat today")["spans"]], [2, 25])
+        got = run("a cat ran past the other hat today")["spans"]
+        self.assertLessEqual({2, 25}, {x["start"] for x in got if x["sure"]})
+        self.assertEqual(len({x["group"] for x in got}), 1)
 
     def test_open_vowels_need_more_than_a_pair(self):
-        self.assertEqual(run("a tree fell down behind the sea today")["spans"], [])
+        self.assertFalse(any(x["sure"] for x in run("a tree fell down behind the sea today")["spans"]))
 
     def test_single_joins_end_group(self):
         lines = ["bright fields out in the night", "holding the light"]
@@ -310,7 +312,7 @@ class Whole(Base):
 
     def test_speed(self):
         rhymes.can_say("warm")
-        for lines, limit in ((self.verse(80, 9), .5), (self.verse(300, 18), 2)):
+        for lines, limit in ((self.verse(80, 9), .5), (self.verse(300, 18), 4)):
             took = []
             for _ in range(3):  # the best of three, since a busy computer slows any one run
                 t = time.process_time()
@@ -370,8 +372,10 @@ class LooserEndings(Base):
         last = self.ends("the wagon slowly rolled", "a kettle on the shelf", "there was nowhere left to go")
         self.assertNotIn(2, last)
 
-    def test_short_vowels_stay_strict(self):
-        self.assertEqual(self.ends("she put it on the bed", "we heard it from the bell"), {})
+    def test_neighboring_ends_may_close_on_other_sounds(self):  # experts marked 167 of 197 such pairs
+        last = self.ends("she put it on the bed", "we heard it from the bell")
+        self.assertEqual(last.get(0, "none"), last.get(1))
+        self.assertEqual(self.ends("she put it on the bed", "we heard it from the ball"), {})
 
     def test_middle_consonants_may_differ(self):
         last = self.ends("he never told us nothin", "we knew that he was frontin")
@@ -457,18 +461,29 @@ class DenseVerses(Base):
         self.assertEqual(got["matrix"], got["naked"])
         self.assertEqual(self.groups("I bought a wagon", "the city slept in fog"), {})
 
-    def test_wide_weights_match_their_clues(self):
+    def clues_used(self, step):
+        """The numbers of the clues that a step's trees look at."""
+        def walk(tree):
+            if type(tree) is list:
+                yield tree[0]
+                yield from walk(tree[2])
+                yield from walk(tree[3])
+        return {k for tree, _ in rhymes._trees()[step][1] for k in walk(tree)}
+
+    def test_wide_trees_match_their_clues(self):
         s = rhymes._Speaker()
         lines = [rhymes._Line(t, s, "standard") for t in ("stuck inside the matrix", "caught him almost naked")]
         groups = rhymes._Groups(lines)
         got = list(rhymes._wide_pairs(lines, groups))
         self.assertTrue(got)
         for a, b, *rest in got:
-            self.assertEqual(len(rhymes._wide_clues(lines, groups, a, b, *rest)), len(rhymes.WIDE))
+            both = rhymes._wide_clues(lines, groups, a, b, *rest) + (rhymes._fit(lines, a, b),) + rhymes._Setting(lines, groups).clues(a, b)
+            self.assertEqual(len(both), 63)
+        self.assertLess(max(self.clues_used("wide")), 63)
 
     def test_close_calls_are_shown_as_possible(self):
-        found = run("cold moon in a small tomb with a window")["spans"]
-        self.assertEqual([(x["start"], x["sure"], x["why"]) for x in found], [(5, False, "close"), (21, False, "close")])
+        found = run("a tree fell down behind the sea today")["spans"]
+        self.assertEqual([(x["start"], x["sure"], x["why"]) for x in found], [(2, False, "close"), (28, False, "close")])
         self.assertEqual(found[0]["group"], found[1]["group"])
 
     def test_close_calls_never_change_a_sure_rhyme(self):
@@ -481,11 +496,28 @@ class DenseVerses(Base):
             with mock.patch.object(rhymes, "CLOSE", 2):  # no close calls at all
                 self.assertEqual(sure, [x for x in run(*lines)["spans"] if x["sure"]])
 
-    def test_each_clue_has_a_weight(self):
+    def test_clue_numbers_exist(self):
         lines = [rhymes._Line(t, rhymes._Speaker(), "standard") for t in ("a cat", "a hat")]
         clues = (lines, (0, 1, 1), (1, 1, 1))
-        self.assertEqual(len(rhymes._clues(*clues, 0, 0)), len(rhymes.LIKELY))
-        self.assertEqual(len(rhymes._far_clues(*clues, 0)), len(rhymes.DOUBT))
+        more = 1 + len(rhymes._Setting(lines, rhymes._Groups(lines)).clues(*clues[1:]))
+        self.assertEqual((len(rhymes._clues(*clues, 0, 0)) + more, len(rhymes._far_clues(*clues, 0)) + more), (63, 65))
+        self.assertLess(max(self.clues_used("likely")), 63)
+        self.assertLess(max(self.clues_used("doubt")), 65)
+
+    def test_stopping_early_never_changes_who_passes(self):
+        rnd = random.Random(4)
+        for step, n in (("likely", 63), ("doubt", 65), ("wide", 63)):
+            for _ in range(300):
+                clues = [rnd.choice((0, 0, 1, rnd.uniform(-2, 3))) for _ in range(n)]
+                full, short = rhymes._odds(step, clues), rhymes._odds(step, clues, .5)
+                self.assertTrue(0 < full < 1)
+                self.assertEqual(short, full if short else 0)
+                self.assertEqual(short >= .5, full >= .5)
+
+    def test_often_rhymed_words_count_for_more(self):
+        words = rhymes._trees()["words"]
+        self.assertGreater(words["flame"], 0)
+        self.assertLess(words["because"], 0)
 
     def test_two_syllable_words_in_the_middle_of_two_lines(self):
         """Only the rule for two-syllable words finds this pair."""

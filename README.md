@@ -241,11 +241,13 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 
 **New in 1.2.0, 28 Dec 2026.** The app weighs how likely each way of saying a word is, such as "ten" as "tin", from the pronunciations Condit-Schultz wrote down. On Ohriner's verses, whose pronunciations it did not learn from, rhymes found rose from 66.6% to 67.7%, with 81% right before and after. [Details](docs/rhyme-weak-points.md#how-likely-each-pronunciation-is)
 
+**Coming in the next version.** Rhymes inside lines are judged with more to go on, such as how often a word is rhymed at all and whether nearby line endings share its sound. On artists it had not learned from, right inside lines rose from 70.5% to 72.1% and found from 50.3% to 51.1%. Counting possible rhymes, it now finds 60%. [Details](docs/rhyme-weak-points.md#rhymes-inside-lines)
+
 **Poetic devices.** Repetition, alliteration and similes were checked against lines that scholars print as examples. The app now finds nearly all of their repetition, but only 9 of 38 alliterations, because looser rules mostly mark luck. [Scores and sources](docs/rap-reference.md#checked-against-scholars-examples)
 
 **Compared with other methods.** Separate engines for each era did no better overall than one for all, and a rebuild of the best-known published method got far more wrong at the same reach. [Details](docs/rhyme-weak-points.md#would-another-engine-do-better)
 
-**Possible rhymes.** Close calls get a dashed outline, about 1.5 for every ten lines. They are not counted in the scores above, the rhyme scheme or the stats. The two researchers marked about 4 in 10 of them as rhymes. With them included, the app finds about 55% of rhymes inside lines instead of 50%, measured on verses it partly learned from.
+**Possible rhymes.** Close calls get a dashed outline, about 2 for every ten lines. They are not counted in the scores above, the rhyme scheme or the stats. The two researchers marked about 4 in 10 of them as rhymes. With them included, the app finds about 60% of rhymes inside lines instead of 51%, on artists it had not learned from.
 
 **What the scores cannot tell you**
 

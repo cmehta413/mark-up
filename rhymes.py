@@ -1,5 +1,6 @@
 """Find rhymes in rap lyrics from a pronunciation dictionary, slang and spelling rules. No network."""
 import gzip
+import json
 import math
 import re
 import threading
@@ -9,6 +10,7 @@ from pathlib import Path
 
 DICTIONARY = Path(__file__).with_name("dictionary") / "cmudict.gz"
 SPOKEN = DICTIONARY.with_name("spoken.txt")
+ODDS = DICTIONARY.with_name("odds.json.gz")
 # Pronunciation only, so "accent" and not "dialect". Named for a place, but these sounds are part of rap in general, whoever
 # is rapping. Many come from African American English, some are shared with Southern or New York speech; sources are in docs/rap-reference.md.
 ACCENTS = {"standard": "General American", "southern": "Southern (“ride” like “rahd”)",
@@ -379,6 +381,7 @@ _TOKEN = re.compile(rf"[’‘ʼ`´′＇']?[^\W_][\w{_MARKS}]*(?:[’‘ʼ`´�
 _LOOKALIKES = str.maketrans("асеорхуіјѕАВСЕНІЈКМОРЅТХ", "aceopxyijsABCEHIJKMOPSTX")
 
 
+@lru_cache(20000)
 def _clean(text):
     """Plain lower-case letters, with each one's position in the original text."""
     if not text.isascii() and re.search("[a-z]", text, re.I):  # only in words that also have Latin letters
@@ -390,7 +393,7 @@ def _clean(text):
             if not unicodedata.combining(x) and (x.isalnum() or x in "'-&"):
                 out.append(x)
                 at.append(i)
-    return "".join(out), at
+    return "".join(out), tuple(at)
 
 
 def _dollars(text):
@@ -821,7 +824,7 @@ def _end_match(a, b):
 class _Line:
     def __init__(self, text, speaker, accent):
         self.words, self.guessed, self.unknown = [], [], []
-        self.syllables, self.readings = [], []
+        self.syllables, self.readings, self.beat = [], [], None
         shown = re.sub(r"\[[^\]]*\]", lambda m: " " * len(m[0]), text)
         aside = [False] * (len(shown) + 1)
         for m in re.finditer(r"\([^)]*\)?|\*[^*]+\*", shown):
@@ -850,6 +853,7 @@ class _Line:
             if not aside[start]:
                 outside = len(self.syllables)
                 self.last_alternates = alternates
+        self.beat = next((s for s in reversed(self.syllables[-3:]) if s.stress >= 1 and s.mask), None)  # the last strong one
         stop = outside or len(self.syllables)
         if not stop or self.syllables[stop - 1] is _UNKNOWN:
             return
@@ -1278,18 +1282,109 @@ def _link_falling(lines, groups):
 
 
 # How likely two nearby stretches are to be a rhyme, learned from the marks of two music researchers: MCFlow and the data
-# behind Ohriner's "Flow". Each weight goes with one clue from _clues. docs/rap-reference.md says how they were learned.
-LIKELY = (-2.38, -.32, .61, .36, .88, .12, 1.65, -.63, -.47, .34, -.33, -.38, .16, .02, 1.11, .66, .76, -.71, -1.36,
-    0, -.06, -.38, .31, 0, .30, .45, .20, .46, .54, .35, -.17, .03, -.05, -.38, -.77, .17, -.13, -.69, 1.06, .30,
-    -.25, -.08, .39, -.12, 0, .66)
-DOUBT = (-1.56, -.47, -.27, .99, 1.13, -.10, 1.04, -1.07, -.92, .15, -.23, -.44, 0, .07, 1.32, 1.18, .35, .35, -.02,
-    -.13, -.56, -.29, -.12, 0, -.10, .45, -.21, .05, 0, .44, 0, .60, .58, .23, .07, .62, .73, .07, .79, .49, .08, .42,
-    .92, .64, -.22, .93, -.42, -.63)
-SURE, KEEP, BLEND, CLOSE = .45, .52, .5, .3  # link from these odds, keep a link from these, how well a third member must fit, and show as possible
+# behind Ohriner's "Flow". The odds file holds three sets of 100 small decision trees that weigh the clues below, and how
+# often each word is rhymed inside a line. docs/rhyme-weak-points.md says how they were learned. No lyrics are in it.
+SURE, KEEP, BLEND, CLOSE = .5, .6, .5, .3  # link from these odds, keep a link from these, how well a third member must fit, and show as possible
+_learned = None
 
 
-def _odds(weights, clues, fit=0):
-    return 1 / (1 + math.exp(-sum(w * c for w, c in zip(weights, clues)) - fit))
+def _reach(tree, pick):
+    """The most (max) or least (min) a tree can add."""
+    return pick(_reach(tree[2], pick), _reach(tree[3], pick)) if type(tree) is list else tree
+
+
+def _trees():
+    """{"likely", "doubt", "wide": (start, [(tree, the most the later ones can add)]), "words": {word: how much likelier to be rhymed than most}}"""
+    global _learned
+    if _learned is None:
+        with gzip.open(ODDS, "rt", encoding="utf-8") as f:
+            found = json.load(f)
+        for step in ("likely", "doubt", "wide"):
+            start, trees = found[step]
+            trees.sort(key=lambda t: _reach(t, min) - _reach(t, max))  # the ones that say most go first
+            rest = [0]  # the most that the trees still to come could add
+            for tree in reversed(trees):
+                rest.append(rest[-1] + _reach(tree, max))
+            found[step] = start, list(zip(trees, rest[-2::-1]))
+        _learned = found
+    return _learned
+
+
+
+
+def _odds(step, clues, least=0):
+    """Each tree is a number, or [clue, cut, tree below the cut, tree from the cut up]. Odds sure to end below least come back as 0."""
+    total, trees = _trees()[step]
+    floor = math.log(least / (1 - least)) if least else -math.inf
+    for tree, rest in trees:
+        while type(tree) is list:
+            tree = tree[3 if clues[tree[0]] >= tree[1] else 2]
+        total += tree
+        if total + rest < floor:
+            return 0
+    return 1 / (1 + math.exp(-total))
+
+
+class _Setting:
+    """What the words and the lines around two stretches say about them rhyming. Made afresh for each step, as rhymes are added."""
+
+    def __init__(self, lines, groups):
+        self.lines, self.groups, self.common = lines, groups, {}
+        self.words = _trees()["words"]
+        self.strong = [[s for s in line.syllables if s.stress >= 1] for line in lines]
+        self.inside = [{groups.spans[o][3] for o in row[:-2] if o is not None} for row in groups.owner]
+
+    def _like(self, first, stop, vowel):
+        """(strong syllables with this vowel, strong syllables) in some lines."""
+        key = first, stop, vowel
+        if key not in self.common:
+            strong = [s for line in self.strong[first:stop] for s in line]
+            self.common[key] = sum(bool(s.mask & vowel) for s in strong), len(strong)
+        return self.common[key]
+
+    def clues(self, a, b):
+        (i, k, n), (j, m, _) = a, b
+        x, y, owner = self.lines[i].syllables, self.lines[j].syllables, self.groups.owner
+        p, q = x[k], y[m]
+        vowel = p.mask & q.mask & ~REDUCED
+        words = [self.words.get(s.word, 0) for s in (p, q)]
+        first, stop, own, near = max(0, i - 1), min(len(self.lines), j + 2), 0, 0
+        for r in range(first, stop):
+            s = self.lines[r].beat
+            if s is not None and s is not p and s is not q and s.mask & vowel:
+                if r in (i, j):
+                    own += 1
+                else:
+                    near += 1
+        match = weighed = 0  # do the syllables on either side line up too?
+        for d in (-4, -3, -2, -1, n, n + 1, n + 2, n + 3):
+            if 0 <= k + d < len(x) and 0 <= m + d < len(y) and (i != j or k + d < m or d >= n):
+                s, t = x[k + d], y[m + d]
+                if s.stress and t.stress:
+                    weighed += 1
+                    match += bool(s.mask & t.mask & ~REDUCED) and not _same_word(s.word, t.word)
+        like, strong = self._like(first, stop, vowel)
+        for s in (p, q):
+            if s.stress >= 1:
+                like, strong = like - bool(s.mask & vowel), strong - 1
+        one, two = owner[i][k], owner[j][m]
+        home, fits, at_end = one if one is not None else two, [], False
+        if home is not None:
+            line, new = (j, q) if one is not None else (i, p)
+            for sid in self.groups.members[self.groups.spans[home][3]]:
+                r, start, end = self.groups.spans[sid][:3]
+                if sid != home and abs(r - line) <= 2:
+                    fits.append(max((_consonants(s, new) for s in self.lines[r].syllables[start:end] if s.mask & new.mask), default=-.5))
+                    at_end |= end >= len(self.lines[r].syllables) - 1
+        return (
+            *words, min(words), own / 2, near / 2,  # how often the words are rhymed, and the line endings nearby
+            match / 2, match / weighed if weighed else 0, 0 if i == j else max(0, 1 - abs(k / len(x) - m / len(y)) * 4),  # place in the line
+            like / max(1, strong) * 4,  # how common the vowel is here
+            sum(fits) / len(fits) - .5 if fits else 0, at_end,  # the rhyme it would join
+            0 if i == j else min(3, len(self.inside[i] & self.inside[j])) / 3,
+            p.first and q.first and x[k + n - 1].last and y[m + n - 1].last,  # whole words
+            any(o is not None for o in owner[i][k + n:k + n + 2]), any(o is not None for o in owner[i][max(0, k - 2):k]),
+            (p.first and x[k].last) == (q.first and y[m].last))
 
 
 def _clues(lines, a, b, owned, crowd, thick=0):
@@ -1368,9 +1463,10 @@ def _held(lines, groups):
 
 def _drop_doubtful(lines, groups):
     """Undo links inside lines that the clues speak against. Matches of four or more syllables are too rarely chance to doubt."""
+    setting = _Setting(lines, groups)
     best = {}
     for s, t, a, b in _held(lines, groups):
-        p = 1 if a[2] > 3 else _odds(DOUBT, _far_clues(lines, a, b, len(groups.members[groups.spans[s][3]])), _fit(lines, a, b))
+        p = 1 if a[2] > 3 else _odds("doubt", _far_clues(lines, a, b, len(groups.members[groups.spans[s][3]])) + (_fit(lines, a, b),) + setting.clues(a, b))
         for sid in (s, t):
             best[sid] = max(best.get(sid, 0), p)
     for sid, p in best.items():
@@ -1411,12 +1507,13 @@ def _near_pairs(lines, groups):
 def _link_likely(lines, groups, least=None, sure=True):
     """Nearby rhymes the stricter rules leave out, where the clues together make a real one likely.
     With sure=False, the close calls: shown faintly, and never changing what the sure rhymes look like."""
+    setting = _Setting(lines, groups)
     odds, pairs, least = {}, [], least or SURE
     for a, b, one, two, crowd, thick in list(_near_pairs(lines, groups)):
         owned = (one != {None}) + (two != {None})
         if owned == 2 or len(one) > 1 or len(two) > 1:
             continue
-        p = odds[a[:2], b[:2]] = _odds(LIKELY, _clues(lines, a, b, owned, crowd, thick), _fit(lines, a, b))
+        p = odds[a[:2], b[:2]] = _odds("likely", _clues(lines, a, b, owned, crowd, thick) + (_fit(lines, a, b),) + setting.clues(a, b))
         if p >= least:
             pairs.append((-p, a, b))
     for _, a, b in sorted(pairs):
@@ -1445,9 +1542,6 @@ def _link_likely(lines, groups, least=None, sure=True):
                     groups.close.add(sid)
 
 
-WIDE = (-2.66, .07, .33, 1.32, .24, .13, -.35, .06, .08, -.22, -.30, .07, .47, 2.73, .81, .05, .44, .57, -.05, .10,
-    -.69, .27, 0, -.24, .46, .45, .28, .72, .27, 0, .49, -.29, .18, -1.22, 0, .46, .34, -.73, -.39, .21, -.82, -.38,
-    .42, 1.73, -.25, 1.05)
 WIDER = .6  # stricter than SURE, as these pairs are real less often
 
 
@@ -1506,9 +1600,9 @@ def _wide_clues(lines, groups, a, b, one, two, crowd, thick):
 
 def _link_wide(lines, groups):
     """Rhymes between syllables the stricter steps never look at, kept only when the clues make a real one likely."""
-    odds, pairs = {}, []
+    setting, pairs = _Setting(lines, groups), []
     for a, b, one, two, crowd, thick in list(_wide_pairs(lines, groups)):
-        p = odds[a[:2], b[:2]] = _odds(WIDE, _wide_clues(lines, groups, a, b, one, two, crowd, thick), _fit(lines, a, b))
+        p = _odds("wide", _wide_clues(lines, groups, a, b, one, two, crowd, thick) + (_fit(lines, a, b),) + setting.clues(a, b), WIDER)
         if p >= WIDER:
             pairs.append((-p, a, b))
     for _, a, b in sorted(pairs):
