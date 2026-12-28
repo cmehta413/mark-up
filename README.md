@@ -90,7 +90,7 @@ Turn on **Show rhymes** and words that rhyme share a color, including slant, int
 
 <img alt="Rhyme stats: rhyme density, end rhymes, internal rhymes per line, rhyme patterns and lengths, and a chart through the song." src="docs/images/stats.jpg">
 
-It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. You can correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
+It is a good guide, not the last word: most rhymes it colors are right, but it misses around four in ten. You can correct any word or color, and pick an accent. [How far to trust it](#how-far-to-trust-the-rhymes)
 
 ### Spot repetition, similes and ad-libs
 
@@ -159,7 +159,9 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 
 *Work in progress. Every version is scored the same way, so changes for better or worse show up here.*
 
-**The test.** Music researcher Nathaniel Condit-Schultz marked the rhymes in 124 charting rap songs from 1979 to 2014 ([MCFlow](#sources)). Mark Up's rules were chosen on 59 of them and scored on the other 65.
+**In short:** on verses it had never been tested on, about 80% of the rhymes it colors match a researcher's marks, and it finds about 59% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
+
+**The test used for each version.** Music researcher Nathaniel Condit-Schultz marked the rhymes in 124 charting rap songs from 1979 to 2014 ([MCFlow](#sources)). Mark Up's rules were chosen on 59 of them and scored on the other 65.
 
 | Version | Right: colored rhymes the researcher also marked | Found: the researcher's rhymes that were colored |
 |---|---|---|
@@ -178,9 +180,32 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 - **Trust line endings most.** Inside a line, about one colored rhyme in four is not one the researcher marked, and more than half of theirs are missed.
 - **Newer songs are harder.** It finds 74% of rhymes in songs from before 1993 and 55% in songs from 2004 to 2014.
 
-**A second check, on 27 new songs**
+**A fresh test, by a second researcher**
 
-These run from 1984 to today, and include drill, melodic rap and two UK artists, which the first test lacks. Nobody has published rhyme markings for them, so Claude, the AI that helped build this app, marked the rhymes in one verse of each before seeing the app's answers. That makes it a useful check but a weaker one than a researcher's. The songs were picked to cover eras and styles, not at random.
+Mitchell Ohriner marked the rhymes in about 300 verses for the book [*Flow*](#sources). Songs used in any earlier test were left out, the rules were written down first, and the app was scored once on 142 verses. Another 123 are being kept unscored for the next version.
+
+| 28 Dec 2026 | Right | Found |
+|---|---|---|
+| 142 verses, 2,406 lines | 80% | 59% |
+| At the ends of lines | 92% | 73% |
+| Inside lines | 64% | 43% |
+| 98 verses by the five artists Ohriner studied most | 81% | 60% |
+| 44 verses by other artists | 74% | 55% |
+
+Resampling the verses gives a range of 77% to 82% right and 56% to 62% found. This is lower than the first test. Songs that had never been used, a different researcher and counting unstressed syllables could all play a part.
+
+**How far two researchers agree.** Eight verses were marked by both Ohriner and Condit-Schultz. With Condit-Schultz's marks as the answer key:
+
+| 8 verses | Right | Found |
+|---|---|---|
+| Ohriner | 78% | 79% |
+| Mark Up | 81% | 47% |
+
+So what the app colors holds up about as well as a second expert's marks, but it misses far more. Eight verses is a small sample.
+
+**A third check, on 27 newer and older songs**
+
+These run from 1984 to today, and include drill, melodic rap and two UK artists, which the researchers' sets mostly lack. Nobody has published rhyme markings for them, so Claude, the AI that helped build this app, marked the rhymes in one verse of each before seeing the app's answers. That makes it a useful check but a weaker one than a researcher's. The songs were picked to cover eras and styles, not at random.
 
 | 28 Dec 2026 | Right | Found |
 |---|---|---|
@@ -195,15 +220,15 @@ These run from 1984 to today, and include drill, melodic rap and two UK artists,
 **What the scores cannot tell you**
 
 - Each score compares with one reader's marks. Listeners can fairly disagree about a rhyme.
-- The 65 songs have been scored more than once, so they are no longer a fresh test.
-- The researcher's songs are all chart hits from before 2015. Newer songs rest on the second check alone. Only the General American accent was scored.
+- The 65 songs have been scored more than once, so they are no longer a fresh test. The 142 are now used up too.
+- Condit-Schultz's songs are chart hits from before 2015, and Ohriner's include few newer ones. Newer songs rest mostly on the third check. Only the General American accent was scored.
 - The app reads written lyrics. It cannot hear a word bent to fit, or where the beat falls.
 
 The [reference](docs/rap-reference.md#scored-against-a-researchers-answer-key) has the counting rules, scores by era, and trials that did not help.
 
 ## Sources
 
-Claims about rhyme, flow and pronunciation rest on peer-reviewed papers. Each is listed with what it decided in the app.
+Claims about rhyme, flow and pronunciation rest on peer-reviewed papers and two university press books. Each is listed with what it decided in the app.
 
 **Rhyme and flow**
 
@@ -214,6 +239,7 @@ Claims about rhyme, flow and pronunciation rest on peer-reviewed papers. Each is
 | Condit-Schultz, N. (2017). MCFlow: A digital corpus of rap transcriptions. *Empirical Musicology Review*, 11(2), 124–147. [doi](https://doi.org/10.18061/emr.v11i2.4961) § | The answer key the rhymes were scored against |
 | Katz, J. (2015). Hip-hop rhymes reiterate phonological typology. *Lingua*, 160, 54–73. [doi](https://doi.org/10.1016/j.lingua.2015.03.005) ‡ | Background on near rhymes in rap |
 | Adams, K. (2009). On the metrical techniques of flow in rap music. *Music Theory Online*, 15(5). [doi](https://doi.org/10.30535/mto.15.5.1) | Counting lines and not bars, and the styles of flow, which Adams takes from A. Krims, *Rap Music and the Poetics of Identity* (Cambridge University Press, 2000) |
+| Ohriner, M. (2019). *Flow: The Rhythmic Voice in Rap Music*. Oxford University Press. [doi](https://doi.org/10.1093/oso/9780190670412.001.0001) § | The fresh test, from the book's [data](https://github.com/mohriner/flowBook) |
 | Wadsworth, B. K., & Needle, S. (2022). Rhyme, metrical tension, and formal ambiguity in Kendrick Lamar's flow. *Intégral*, 35. [article](https://theory.esm.rochester.edu/integral/35-2022/wadsworth-and-needle/) | Three charted passages used as a second answer key |
 | Malmi, E., Takala, P., Toivonen, H., Raiko, T., & Gionis, A. (2016). DopeLearning: A computational approach to rap lyrics generation. *Proceedings of KDD '16*, 195–204. [doi](https://doi.org/10.1145/2939672.2939679) | A rival meaning of "rhyme density", noted so the two are not confused |
 
@@ -236,7 +262,7 @@ Claims about rhyme, flow and pronunciation rest on peer-reviewed papers. Each is
 | Dubremetz, M., & Nivre, J. (2018). Rhetorical figure detection: Chiasmus, epanaphora, epiphora. *Frontiers in Digital Humanities*, 5, 10. [doi](https://doi.org/10.3389/fdigh.2018.00010) | Finding repeated openings and endings, and why many repeats mean nothing |
 | Wallmark, Z. (2022). Analyzing vocables in rap: A case study of Megan Thee Stallion. *Music Theory Online*, 28(2). [doi](https://doi.org/10.30535/mto.28.2.10) | What an ad-lib is |
 
-† Only the abstract was read. ‡ Not read directly: Alim is used as described by Hirjee and Brown, and Katz as described by later work. § The [corpus](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow) was used; the paper was not read. It states no licence, so none of its data is in this repository. The rest were read in full or in the parts relied on.
+† Only the abstract was read. ‡ Not read directly: Alim is used as described by Hirjee and Brown, and Katz as described by later work. § The data was used; the paper or book was not read. Neither [MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow) nor Ohriner's data states a licence, so none of either is in this repository. The rest were read in full or in the parts relied on.
 
 **Not backed by a paper yet**
 
