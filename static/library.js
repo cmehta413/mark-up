@@ -145,7 +145,7 @@ export function initLibrary({ root, openSong }) {
           el("label", { htmlFor: "lib-redirect", textContent: "Add this exact redirect address to the app:" }),
           el("div", { className: "lib-row" }, redirect, copy), copied),
         el("li", {}, "Copy the app's Client ID and paste it below. The Client Secret isn't needed.", form)),
-      back && el("button", { type: "button", className: "lib-link", textContent: "Keep the current Client ID", onclick: back }),
+      back && el("button", { type: "button", className: "act lib-link", textContent: "Keep the current Client ID", onclick: back }),
     );
     if (back) client.focus();
   }
@@ -156,7 +156,7 @@ export function initLibrary({ root, openSong }) {
       el("p", { textContent: "Your Client ID is saved. Sign in to Spotify to see your liked songs and playlists." }),
       el("a", { href: "/api/library/login", className: "lib-button lib-primary", textContent: "Connect Spotify" }),
       el("button", {
-        type: "button", className: "lib-link", textContent: "Use a different Client ID",
+        type: "button", className: "act lib-link", textContent: "Use a different Client ID",
         onclick: () => drawSetup(status, "", () => {
           drawConnect(status);
           root.querySelector(".lib-link").focus();

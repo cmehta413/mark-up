@@ -30,8 +30,9 @@ body { margin: 0; overflow-x: clip; background: url(/grain.svg) var(--bg); color
 button, input, textarea, select { font: inherit; color: inherit; }
 h1, h2 { margin: 0; font-family: var(--title); font-weight: 700; line-height: 1.2; transform: rotate(-1deg); transform-origin: left center; }
 h2 { font-size: 30px; text-transform: lowercase; }
-a { color: var(--accent); text-decoration: underline wavy 1px; text-underline-offset: 4px; }
-a:hover { color: var(--ink); }
+/* Links go somewhere: a thin straight line that firms up. Small buttons (.act) do something: a light outline. */
+a, .textlink { color: var(--accent); text-decoration: underline 1px color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 4px; }
+a:hover, .textlink:hover { color: var(--ink); text-decoration-color: currentColor; }
 :focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
 /* Buttons stay level with even corners; only paper, cards and headings sit crooked. */
 button { padding: 5px 16px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); cursor: pointer; }
@@ -43,8 +44,11 @@ label:has(> input[type=checkbox]), label:has(> input[type=radio]) { display: inl
 ::placeholder { color: var(--muted); opacity: 1; }
 .primary, .big { background: var(--sand); }
 .danger { margin-left: auto; color: var(--danger); }
-.textlink { padding: 2px 0; border: 0; border-radius: 0; background: none; color: var(--accent); text-align: left; text-decoration: underline wavy 1px; text-underline-offset: 4px; }
+.textlink { padding: 2px 0; border: 0; border-radius: 0; background: none; color: var(--accent); text-align: left; }
 .textlink:hover, .on .textlink { background: none; color: var(--ink); }
+.textlink:disabled { text-decoration: none; }
+.act { min-height: 30px; padding: 2px 11px; border: 1px solid var(--muted); background: transparent; font: 14px/1.3 var(--ui); white-space: nowrap; }
+.act:hover { border-color: var(--ink); background: var(--kraft); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .top, .player, main, .banner { max-width: 1440px; margin-inline: auto; padding-inline: clamp(16px, 6vw, 88px); }
@@ -118,7 +122,7 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .row.lyric.on::before { background: var(--accent); clip-path: polygon(0 45%, 62% 38%, 52% 4%, 100% 50%, 55% 98%, 63% 62%, 2% 60%); }
 .sheet .time, .sheet .count { user-select: none; -webkit-user-select: none; }
 .time { padding: 0; border: 0; border-radius: 0; background: none; font-size: 14px; text-align: right; }
-.time:hover { background: none; color: var(--accent); text-decoration: underline wavy 1px; }
+.time:hover { background: none; color: var(--accent); text-decoration: underline 1px; text-underline-offset: 4px; }
 .row.lyric.on .time { color: var(--accent); font-weight: 700; }
 .row.lyric.on .count { padding-right: 12px; }
 .line { justify-self: start; min-height: 44px; padding: 7px 6px; cursor: text; font: 20px/1.5 var(--lyric); overflow-wrap: anywhere; }
@@ -128,7 +132,7 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .row.taken, .row.taken.on, .row.picked, .row.picked.on { background: var(--hl1); }
 .row.taken .count, .row.taken .time { color: var(--ink); }
 .count { padding: 4px 0; border: 0; border-radius: 0; background: none; color: var(--accent); font-size: 14px; white-space: nowrap; text-align: left; }
-.count:hover { background: none; color: var(--ink); text-decoration: underline wavy 1px; text-underline-offset: 4px; }
+.count:hover { background: none; color: var(--ink); text-decoration: underline 1px; text-underline-offset: 4px; }
 .gap { height: 32px; padding-top: 5px; }
 .gap.on::before { content: ""; display: block; width: 26px; height: 20px; background: var(--accent); clip-path: polygon(0 45%, 62% 38%, 52% 4%, 100% 50%, 55% 98%, 63% 62%, 2% 60%); }
 .head-row { padding-top: 18px; }
@@ -159,9 +163,8 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .card.found { animation: found 1.6s ease-out; }
 @keyframes found { 0%, 60% { box-shadow: 0 0 0 5px var(--accent); } 100% { box-shadow: 0 0 0 5px transparent; } }
 .card.on .meaning { background: var(--panel); }
-.card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-bottom: 4px; }
+.card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 4px; }
 .card .textlink { min-height: 30px; font-size: 15px; }
-.card-top .textlink { white-space: nowrap; }
 .card-top .penned { margin: 0 auto 0 -4px; }
 .card p { margin: 6px 0 4px; font-size: 18px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .none { margin: 0; font-size: 18px; color: var(--muted); grid-column: 1 / -1; }

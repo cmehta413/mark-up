@@ -234,9 +234,14 @@ function paintLine(text, i, lines) {
 }
 
 const PENS = ["meaning", "rhyme", "sound", "question"];
-function textLink(text, action, says) {
+function smallButton(text, action, says) {
+  const b = el("button", "act", text);
+  b.setAttribute("aria-label", says);
+  b.onclick = action;
+  return b;
+}
+function textLink(text, action) {
   const b = el("button", "textlink", text);
-  if (says) b.setAttribute("aria-label", says);
   b.onclick = action;
   return b;
 }
@@ -255,8 +260,8 @@ function drawCards(shown, lineOf) {
   const order = n => n.start_ms ?? (lineOf(n) < 0 ? Infinity : 1e9 + lineOf(n));
   cards = [...shown].sort((a, b) => order(a) - order(b) || a.id - b.id).map((note, k) => {
     const covered = noteLines(note, lyrics?.lines || []), line = covered[0] ?? -1, card = el("article", "card" + (k % 2 ? " even" : "")), top = el("div", "card-top");
-    top.append(el("span", "penned " + note.pen, note.pen), textLink("edit", () => compose({ ...note }), "Edit this note"),
-      textLink("tear off", () => tearOff(note), "Tear off this note"));
+    top.append(el("span", "penned " + note.pen, note.pen), smallButton("Edit", () => compose({ ...note }), "Edit this note"),
+      smallButton("Tear off", () => tearOff(note), "Tear off this note"));
     const words = (note.line_text || "").split(" ");
     const where = note.kind !== "lyric" ? clock(note.start_ms) + (note.end_ms != null ? "–" + clock(note.end_ms) : "")
       : (line < 0 ? "" : lineNames(covered) + ": ") + words.slice(0, 4).join(" ") + (words.length > 4 ? "…" : "");

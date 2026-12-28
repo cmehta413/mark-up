@@ -190,7 +190,7 @@ export function initCollections({ root, playAt }) {
           const made = await api("/api/collections", "POST", { name: wanted });
           if (current()) openCollection(made.id);
         },
-      }), button("Add a shared collection", () => canLeave() && openImport(), "col-link"), status, list);
+      }), button("Add a shared collection", () => canLeave() && openImport(), "act"), status, list);
     draft = { dirty: () => name.value.trim() !== "" };
 
     async function load() {
@@ -233,7 +233,7 @@ export function initCollections({ root, playAt }) {
       code.value = await file.files[0].text();
     });
     draw(
-      button("All collections", () => canLeave() && openList(), "col-link"),
+      button("All collections", () => canLeave() && openList(), "act"),
       el("h3", { className: "col-title", textContent: "Add a shared collection" }),
       savingForm({
         saveText: "Add collection",
@@ -255,7 +255,7 @@ export function initCollections({ root, playAt }) {
   // ---- One collection ----
 
   async function openCollection(id, showId, failure = "") {
-    const back = () => button("All collections", () => canLeave() && openList(), "col-link");
+    const back = () => button("All collections", () => canLeave() && openList(), "act");
     const mine = draw(back(), el("p", { className: "col-muted", role: "status", textContent: "Loading collection…" }));
     let collection;
     try {

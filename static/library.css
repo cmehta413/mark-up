@@ -25,10 +25,7 @@
 .lib-button:hover { border-color: var(--muted); }
 .lib-primary { background: var(--sand); }
 
-.lib-link {
-  align-self: flex-start; padding: 4px 0; font: inherit; color: var(--accent);
-  background: none; border: 0; text-decoration: underline wavy 1px; cursor: pointer;
-}
+.lib-link { align-self: flex-start; min-height: 36px; padding-inline: 14px; }
 
 .lib-steps { display: flex; flex-direction: column; gap: 12px; margin: 0; padding-left: 1.4em; }
 .lib-steps .lib-row { margin-top: 4px; }
