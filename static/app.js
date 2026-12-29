@@ -214,7 +214,10 @@ function paintLine(text, i, lines) {
     if (marker !== inked) {
       inked = marker;
       stroke = marker ? el("span", "stroke hl" + marker.color) : null;
-      if (stroke) pieces.push(stroke);
+      if (stroke) {
+        pieces.push(stroke);
+        stroke.style.borderImageSource = `url(/strokes/${marker.color}-${(i + marker.start) % 3}.webp)`; // three hands, so no two in a row look stamped
+      }
       if (stroke && labels[marker.color]) stroke.title = labels[marker.color];
     }
     const put = piece => stroke ? stroke.append(piece) : pieces.push(piece);

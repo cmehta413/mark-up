@@ -202,8 +202,9 @@ body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none
 .ul { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
 .ul1 { text-decoration-color: var(--ul1); } .ul2 { text-decoration-color: var(--ul2); } .ul3 { text-decoration-color: var(--ul3); } .ul4 { text-decoration-color: var(--ul4); } .ul5 { text-decoration-color: var(--ul5); }
 .rh { font-weight: 700; }
-/* A highlight is a solid marker stroke, taller than the words. A rhyme is an outlined bubble, and keeps its own paper inside a stroke. */
-.stroke { padding: 6px 3px; margin-inline: -1px; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* A highlight is a marker stroke (static/strokes, made from docs/stroke.svg): the slanted, inky ends keep their size and the middle stretches to fit. A rhyme is an outlined bubble. */
+.stroke { padding: 6px 2px; border: 0 solid transparent; border-image: none 0 40 fill / 0 15px / 1px 8px stretch; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.line .stroke { background: none; }
 .line:has(.stroke) { line-height: 1.9; }
 /* Every rhyme sits in its own tinted block, so two in a row read as two. */
 .line .rh { background: color-mix(in srgb, currentColor 11%, transparent); }
@@ -221,7 +222,7 @@ body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none
 .row .line .rh.maybe.begins { border-left-width: 1.5px; }
 .row .line .rh.maybe.ends { border-right-width: 1.5px; }
 .row .line .rh.maybe { background: none; }
-.row .line .stroke .rh { background: var(--panel); }
+.row .line .stroke .rh { background: color-mix(in srgb, var(--panel) 75%, transparent); }
 .toolbar { box-shadow: var(--lift); position: absolute; z-index: 3; display: grid; gap: 8px; width: max-content; max-width: calc(100vw - 16px); padding: 14px 18px; background: var(--panel); border: 1.5px solid var(--edge); border-radius: var(--box); }
 .toolbar div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .toolbar .kind { width: 74px; font-size: 14px; color: var(--muted); }

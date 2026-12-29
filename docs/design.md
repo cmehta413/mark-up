@@ -19,7 +19,7 @@
 
 ## Look
 From the Claude Design canvas: paper, pencil and tape, with four pens for notes. The first colors were kraft brown, then sage in 1.5.0; since 1.6.0
-they are tea green, chosen from ten samples. There is one look, with no separate dark mode. The lyric sheet is the warm cream of Europe's laid paper, chosen from six papers. Boxes sit level with soft, even corners, and headings and labels start with a capital. A highlight is a solid marker stroke; a rhyme is an outlined bubble. The Spotify logo stays plain black or white, as its guidelines ask on colored backgrounds. Departures: album art replaces the
+they are tea green, chosen from ten samples. There is one look, with no separate dark mode. The lyric sheet is the warm cream of Europe's laid paper, chosen from six papers. Boxes sit level with soft, even corners, and headings and labels start with a capital. A highlight looks like real highlighter ink, drawn (not copied) after photos on Wikimedia Commons, chiefly "Highlighter pen -photocopied text-9Mar2009" and "Artful highlighter pens drawing on paper": slanted chisel ends, darker ink where the pen starts and stops, faint streaks, paper grain and dry patches on one edge; a rhyme is an outlined bubble. The Spotify logo stays plain black or white, as its guidelines ask on colored backgrounds. Departures: album art replaces the
 sketch and, like the Spotify logo, stays straight and uncovered (Spotify's rules); song titles keep their own capitals;
 lyrics and notes each sit under their own bar, with a divider to resize them, and notes are written at the side so the lyrics
 stay in view (at the bottom in narrow windows). Explanations stay in Settings, closed at first.
