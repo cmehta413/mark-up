@@ -165,7 +165,7 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 
 *Work in progress. Every version is scored the same way, so changes for better or worse show up here.*
 
-**In short, for 1.5.0:** on artists it had not learned from, about 86% of the rhymes it colors match a researcher's marks, and it finds about 70% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
+**In short, for 1.5.0 and 1.6.0, which find rhymes the same way:** on artists it had not learned from, about 86% of the rhymes it colors match a researcher's marks, and it finds about 70% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
 **How the releases compare.** All were run on the same material on 28 and 29 Dec 2026. Each cell shows right / found.
 

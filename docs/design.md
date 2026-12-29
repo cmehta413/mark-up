@@ -18,7 +18,7 @@
 3. Spicetify/Chrome extension: lives inside Spotify, but breaks when Spotify updates.
 
 ## Look
-From the Claude Design canvas: paper, pencil and tape, with four pens for notes. The first colors were kraft brown; since 1.5.0
+From the Claude Design canvas: paper, pencil and tape, with four pens for notes. The first colors were kraft brown, then sage in 1.5.0; since 1.6.0
 they are tea green, chosen from ten samples. There is one look, with no separate dark mode. The lyric sheet is the warm cream of Europe's laid paper, chosen from six papers. The Spotify logo stays plain black or white, as its guidelines ask on colored backgrounds. Departures: album art replaces the
 sketch and, like the Spotify logo, stays straight and uncovered (Spotify's rules); song titles keep their own capitals;
 lyrics and notes each sit under their own bar, with a divider to resize them, and notes are written at the side so the lyrics
