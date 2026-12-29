@@ -20,7 +20,6 @@
       </picture>
       <a id="open-spotify">Open Spotify</a>
     </div>
-    <button id="add-note" class="big" hidden>Start a note</button>
   </div>
   <div id="scrap" class="scrap" hidden><img id="art" class="art" alt=""></div>
   <nav>
@@ -57,29 +56,31 @@
 
 <main>
   <div class="page">
-  <section id="song-tools" class="song-tools" hidden>
-    <label for="song-note">Song note</label>
-    <textarea id="song-note" rows="2" placeholder="Anything about the whole song"></textarea>
-    <p id="song-note-state" class="hint" role="status"></p>
-    <div class="view">
-      <label><input type="checkbox" id="rhymes-on"> Show rhymes</label>
-      <label><input type="checkbox" id="devices-on"> Show repetition, similes and ad-libs</label>
+  <div id="lyrics-bar" class="bar" hidden>
+    <h2>Lyrics</h2>
+    <label><input type="checkbox" id="rhymes-on"> Show rhymes</label>
+    <label title="Repetition, similes and ad-libs"><input type="checkbox" id="devices-on"> Show wordplay</label>
+    <span class="bar-end">
       <button id="open-stats" aria-expanded="false" aria-controls="stats">Rhyme stats</button>
-      <button id="open-key" aria-expanded="false" aria-controls="key">Name your highlight colors</button>
-    </div>
-    <div id="stats" class="stats" role="region" aria-label="Rhyme stats" hidden></div>
-    <div id="key" class="key" hidden></div>
-    <div id="devices" class="devices" role="group" aria-label="Repetition, similes and ad-libs" hidden></div>
+      <button id="open-settings" aria-expanded="false" aria-controls="settings">Settings</button>
+    </span>
+  </div>
+  <section id="settings" class="settings" aria-label="Settings" hidden>
+    <h3>Rhymes</h3>
+    <p id="rhymes-off" class="hint">Turn on “Show rhymes” to choose an accent and how strict to be.</p>
     <div id="rhyme-tools" class="rhyme-tools" hidden>
+      <div id="accent-hint" class="accent-hint" role="status" hidden></div>
       <label>Accent <select id="accent"></select></label>
       <label>for <select id="accent-scope"><option value="artist">this artist</option><option value="song">this song</option><option value="all">every song</option></select></label>
-      <p class="hint">Changes how words are pronounced when looking for rhymes. These sounds are part of rap in general, whoever is rapping. Many come from African American English, and some are shared with Southern or older New York speech. Each setting is named for a place where it is common.</p>
       <label>How strict <select id="strictness"></select></label>
-      <p class="hint">For every song. “Fewer” leaves out rhymes the app is less sure of. “More” finds more of them and gets more wrong.</p>
       <label><input type="checkbox" id="maybe-on"> Show possible rhymes, in a dashed outline</label>
-      <p class="hint">Close calls. With “How strict” on Balanced, experts marked about 4 in 10 of them as rhymes, so treat them as a prompt to listen.</p>
-      <div id="accent-hint" class="accent-hint" role="status" hidden></div>
-      <p id="rhyme-state" class="hint" role="status"></p>
+      <details>
+        <summary>What these do</summary>
+        <p class="hint">Accent: how words are said when looking for rhymes. These sounds are part of rap in general, whoever is rapping. Many come from African American English, and some are shared with Southern or older New York speech. Each setting is named for a place where it is common.</p>
+        <p class="hint">How strict, for every song: “Fewer” leaves out rhymes the app is less sure of. “More” finds more of them and gets more wrong.</p>
+        <p class="hint">Possible rhymes are close calls. With “How strict” on Balanced, experts marked about 4 in 10 of them as rhymes, so treat them as a prompt to listen.</p>
+        <p id="rhyme-state" class="hint" role="status"></p>
+      </details>
       <details>
         <summary>Correct how a word sounds</summary>
         <form id="correction">
@@ -90,17 +91,26 @@
         </form>
         <ul id="corrections" class="corrections"></ul>
       </details>
+      <p id="rhyme-said" class="hint" role="status"></p>
     </div>
+    <h3>Wordplay</h3>
+    <p id="devices-off" class="hint">Turn on “Show wordplay” to see and choose the kinds found in this song.</p>
+    <div id="devices" class="devices" role="group" aria-label="Repetition, similes and ad-libs" hidden></div>
+    <h3>Your highlight colors</h3>
+    <div id="key" class="key"></div>
   </section>
+  <div id="stats" class="stats" role="region" aria-label="Rhyme stats" hidden></div>
+  <p id="rhyme-problem" class="hint" role="status"></p>
   <p id="message" class="message" role="status">Connecting to Spotify…</p>
   <button id="retry" hidden>Look for lyrics again</button>
   <p id="how" class="hint how" hidden>Click a line to write a note. Select words to highlight, underline or pair them.</p>
   <div id="paper" class="paper" hidden><ol id="sheet" class="sheet"></ol></div>
   </div>
+  <div id="divider" class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the notes" aria-controls="margins" title="Drag to resize. Double-click to reset." hidden></div>
   <section id="margins" class="margins" aria-labelledby="margins-title" hidden>
-    <div class="margins-head">
-      <h2 id="margins-title">In the margins</h2>
-      <button id="fold-notes" aria-expanded="true">Minimize</button>
+    <div class="bar">
+      <h2 id="margins-title">Notes</h2>
+      <button id="fold-notes" class="bar-end" aria-expanded="true">Minimize</button>
     </div>
     <form id="composer" class="composer" aria-label="Write a note" hidden>
       <div class="composer-in">
@@ -134,6 +144,11 @@
         </div>
       </div>
     </form>
+    <div class="song-note">
+      <label class="sr" for="song-note">Song note</label>
+      <textarea id="song-note" rows="1" placeholder="A note about the whole song"></textarea>
+      <p id="song-note-state" class="hint" role="status"></p>
+    </div>
     <div id="pens" class="pens" role="group" aria-label="Show notes by pen"></div>
     <div id="cards" class="cards"></div>
   </section>

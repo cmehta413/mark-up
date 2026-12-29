@@ -95,7 +95,8 @@ function status() {
   $("banner-go").hidden = !elsewhere || !!draft;
   $("toggle").textContent = isLive() && now.state === "playing" ? "Pause" : "Play";
   $("back15").disabled = $("ahead15").disabled = !isLive();
-  for (const b of [$("take"), $("add-note")]) {
+  {
+    const b = $("take");
     b.disabled = !taking && (!isLive() || !!draft);
     b.title = draft ? "Finish the note you are writing first" : isLive() || taking ? "Highlights each line as it plays until you finish. Shortcut: N" : "Play this song to start a note";
   }
@@ -130,7 +131,7 @@ async function show(uri) {
   document.title = song.name + " – Mark Up";
   $("length").textContent = clock(song.duration_ms);
   $("timeline").setAttribute("aria-valuemax", song.duration_ms);
-  $("player").hidden = $("song-tools").hidden = $("margins").hidden = $("add-note").hidden = false;
+  $("player").hidden = $("lyrics-bar").hidden = $("divider").hidden = $("margins").hidden = false;
   drawKey(); drawRhymeTools(); drawDevices(); showStats();
   autoScroll = performance.now() + 500;
   window.scrollTo(0, 0);
@@ -288,6 +289,8 @@ let folded = localStorage.getItem("notes-folded") === "on";
 function drawFold() {
   const small = folded && !(draft && wide.matches), n = notes.filter(n => n.kind !== "section").length;
   $("margins").classList.toggle("folded", small);
+  $("divider").classList.toggle("sr", small);
+  $("divider").inert = small;
   $("margins").classList.toggle("writing", !!draft);
   $("fold-notes").textContent = small ? `Show notes (${n})` : "Minimize";
   $("fold-notes").setAttribute("aria-expanded", !small);
@@ -295,6 +298,37 @@ function drawFold() {
 function fold(on) { folded = on; localStorage.setItem("notes-folded", on ? "on" : "off"); drawFold(); }
 $("fold-notes").onclick = () => keepPlace(() => fold(!folded));
 wide.onchange = drawFold;
+// The bar between the lyrics and the notes. Dragged far enough to the right, it minimizes the notes.
+const USUAL = 36, clampWidth = w => Math.min(60, Math.max(24, w));
+let notesWidth = clampWidth(+localStorage.getItem("notes-width") || USUAL);
+function setNotesWidth(w, keep = true) {
+  notesWidth = clampWidth(w);
+  document.documentElement.style.setProperty("--notes", notesWidth);
+  $("divider").setAttribute("aria-valuemin", 24); $("divider").setAttribute("aria-valuemax", 60);
+  $("divider").setAttribute("aria-valuenow", Math.round(notesWidth));
+  if (keep) localStorage.setItem("notes-width", notesWidth);
+}
+setNotesWidth(notesWidth, false);
+$("divider").onpointerdown = e => {
+  if (e.button) return;
+  const bar = $("divider"), box = bar.parentElement, style = getComputedStyle(box);
+  const right = box.getBoundingClientRect().right - parseFloat(style.paddingRight), all = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const grip = e.clientX - $("margins").getBoundingClientRect().left;
+  const before = notesWidth;
+  let wanted = before;
+  bar.setPointerCapture(e.pointerId); bar.classList.add("held"); document.body.classList.add("resizing");
+  bar.onpointermove = m => { wanted = 100 * (right - m.clientX + grip) / all; keepPlace(() => setNotesWidth(wanted)); };
+  bar.onlostpointercapture = () => {
+    bar.onpointermove = bar.onlostpointercapture = null;
+    bar.classList.remove("held"); document.body.classList.remove("resizing");
+    if (wanted < 14 && !draft) keepPlace(() => { setNotesWidth(before); fold(true); });
+  };
+};
+$("divider").ondblclick = () => keepPlace(() => setNotesWidth(USUAL));
+$("divider").onkeydown = e => {
+  const by = { ArrowLeft: 2, ArrowRight: -2 }[e.key];
+  if (by) { e.preventDefault(); keepPlace(() => setNotesWidth(notesWidth + by)); }
+};
 // Lines wrap differently when the column comes or goes. Keep the one being read where it is.
 function keepPlace(change, at) {
   const top = $("player").getBoundingClientRect().bottom, seen = r => r.line && r.node.getBoundingClientRect();
@@ -352,7 +386,7 @@ function render() {
     if (tags.length) { const box = el("div", "tags"); box.append(...tags); li.append(box); }
     if (begin.length) {
       const c = el("button", "count", begin.length === 1 ? "1 note" : begin.length + " notes");
-      c.title = "Show in the margins";
+      c.title = "Show this note";
       c.onclick = () => showNote(begin[0].id, false);
       li.append(c);
     }
@@ -370,7 +404,7 @@ function render() {
   if (lyrics && !lyrics.timed) items.sort((a, b) => !!a.line - !!b.line);
   rows = items;
   $("paper").hidden = !items.length;
-  $("how").hidden = !lines.some(l => l.text);
+  $("how").hidden = !lines.some(l => l.text) || notes.length + marks.length > 0; // only until it has been done once
   $("sheet").replaceChildren(...items.map(it => it.node));
   trace(traced); pointed = null; light([]);
 
@@ -454,7 +488,7 @@ addEventListener("keydown", e => {
 
 // ---- marking lyrics ----
 const busyReading = () => !$("toolbar").hidden ||
-  document.activeElement?.matches("#song-tools :is(textarea, select, input:not([type=checkbox]))");
+  document.activeElement?.matches("#song-note, #settings :is(select, input:not([type=checkbox]))");
 let picked = null; // the selected stretches of lyrics
 
 function readSelection() {
@@ -547,9 +581,10 @@ function drawKey() {
     return label;
   }));
 }
-$("open-key").onclick = () => {
-  $("key").hidden = !$("key").hidden;
-  $("open-key").setAttribute("aria-expanded", !$("key").hidden);
+// Everything that needs explaining lives in here, closed until it is wanted.
+$("open-settings").onclick = () => {
+  $("settings").hidden = !$("settings").hidden;
+  $("open-settings").setAttribute("aria-expanded", !$("settings").hidden);
 };
 
 // ---- the note about the whole song ----
@@ -628,6 +663,7 @@ const devicesOn = i => devices ? devices.spans.filter(d => d.line === i && !hidd
 // The key: every kind found in this song, how it is drawn, and a switch for it.
 function drawDevices(problem = "") {
   $("devices").hidden = !showDevices;
+  $("devices-off").hidden = showDevices;
   if (!devices) return $("devices").replaceChildren(el("p", "hint", problem || lyricsProblem || "Looking…"));
   const rows = Object.entries(devices.kinds).flatMap(([kind, [sign, name, what]]) => {
     const n = new Set(devices.spans.filter(d => d.kind === kind).map(d => d.group)).size;
@@ -772,7 +808,9 @@ async function loadRhymes() {
 }
 // Where the artist was born is a hint, never applied by itself. Looking it up can take a while, so the page asks now and then.
 let hinted = null, hintTimer = 0;
-function dropHint() { clearTimeout(hintTimer); hintTimer = 0; $("accent-hint").hidden = true; }
+function dropHint() { clearTimeout(hintTimer); hintTimer = 0; showHint(false); }
+// The suggestion waits in the settings, so their button says there is one.
+function showHint(on, useful = false) { $("accent-hint").hidden = !on; $("open-settings").textContent = on && useful ? "Settings (1 suggestion)" : "Settings"; }
 async function suggestAccent(uri, tries = 12) {
   if (!rhymes || tries === 12 && hinted === uri) return;
   dropHint();
@@ -797,12 +835,14 @@ async function suggestAccent(uri, tries = 12) {
     yes.onclick = () => pick(hint.accent); no.onclick = () => pick("standard");
     $("accent-hint").append(yes, no);
   }
-  $("accent-hint").hidden = false;
+  showHint(true, hint.more > 0);
 }
 function drawRhymeTools() {
   drawScheme(current?.at);
   $("rhyme-tools").hidden = !showRhymes;
-  if (!rhymes) { $("rhyme-state").textContent = rhymeProblem || (lyrics ? "" : "Waiting for lyrics…"); return; }
+  $("rhymes-off").hidden = showRhymes;
+  $("rhyme-problem").textContent = showRhymes ? rhymeProblem : "";
+  if (!rhymes) { $("rhyme-state").textContent = ""; return; }
   for (const [id, names, now] of [["accent", rhymes.accents, rhymes.accent], ["strictness", rhymes.levels, rhymes.strictness]]) {
     $(id).replaceChildren(...Object.entries(names).map(([value, name]) => { const o = el("option", "", name); o.value = value; return o; }));
     $(id).value = now;
@@ -823,14 +863,14 @@ function drawRhymeTools() {
 }
 async function correct(scope, word, sounds_like) {
   try { await api("/api/correction", "PUT", { uri: song.uri, scope, word, sounds_like }); await loadRhymes(); return true; }
-  catch (e) { $("rhyme-state").textContent = e.message; }
+  catch (e) { $("rhyme-said").textContent = e.message; }
 }
 $("correction").onsubmit = async e => {
   e.preventDefault();
-  if (!$("sounds").value.trim()) { $("rhyme-state").textContent = "Say what it sounds like."; return; }
+  if (!$("sounds").value.trim()) { $("rhyme-said").textContent = "Say what it sounds like."; return; }
   const word = $("word").value.trim().toLowerCase();
   if (await correct($("word-scope").value, $("word").value, $("sounds").value)) {
-    if (!lyrics?.lines.some(l => l.text.toLowerCase().replace(/’/g, "'").includes(word.replace(/’/g, "'")))) $("rhyme-state").textContent = `Saved, but “${word}” isn’t in this song.`;
+    if (!lyrics?.lines.some(l => l.text.toLowerCase().replace(/’/g, "'").includes(word.replace(/’/g, "'")))) $("rhyme-said").textContent = `Saved, but “${word}” isn’t in this song.`;
     $("word").value = $("sounds").value = ""; $("word").focus();
   }
 };
@@ -844,7 +884,7 @@ $("accent").onchange = $("accent-scope").onchange = async () => {
   }
   catch (e) { alert(e.message); }
   await loadRhymes();
-  if (saved) $("rhyme-state").textContent = saved + " " + $("rhyme-state").textContent;
+  $("rhyme-said").textContent = saved;
 };
 $("strictness").onchange = async () => {
   try { await api("/api/strictness", "PUT", { strictness: $("strictness").value }); } catch (e) { alert(e.message); }
@@ -913,6 +953,10 @@ function clearOfForm(at) {
   const shown = rows.find(r => r.line && r.at === at)?.node.getBoundingClientRect();
   const top = $("player").getBoundingClientRect().bottom, floor = wide.matches ? innerHeight : $("composer").getBoundingClientRect().top;
   if (shown && (shown.bottom > floor || shown.top < top)) { autoScroll = performance.now() + 500; scrollBy({ top: shown.top - top - Math.max(8, (floor - top - shown.height) / 2), behavior: "instant" }); }
+  // Under the song's name the form can reach past the window: move up until its buttons show, but keep the line in view.
+  const under = wide.matches ? $("composer").getBoundingClientRect().bottom + 12 - innerHeight : 0;
+  const room = (rows.find(r => r.line && r.at === at)?.node.getBoundingClientRect().top ?? Infinity) - top - 8;
+  if (under > 0 && room > 0) { autoScroll = performance.now() + 500; scrollBy({ top: Math.min(under, room), behavior: "instant" }); }
 }
 // After a note is saved or dropped, the keyboard goes back to the line it was about.
 function returnTo(line) { ($("sheet").querySelector(`[data-line="${line}"]`) || $("take")).focus({ preventScroll: true, focusVisible: false }); }
@@ -1009,7 +1053,7 @@ function showTaking(at) {
   const covered = takenLines(), bars = covered.length;
   for (const r of rows) if (r.line) r.node.classList.toggle("taken", covered.includes(r.at));
   const label = "Finish note" + (bars ? ` (${bars} ${bars === 1 ? "line" : "lines"})` : "");
-  for (const id of ["take", "add-note"]) if ($(id).textContent !== label) $(id).textContent = label;
+  if ($("take").textContent !== label) $("take").textContent = label;
   $("take").classList.add("primary");
   $("untake").hidden = false;
   const [a, b] = [taking.from, taking.at].sort((x, y) => x - y);
@@ -1020,7 +1064,7 @@ function stopTaking() {
   if (!taking) return;
   taking = null;
   for (const r of rows) r.node.classList.remove("taken");
-  $("take").textContent = $("add-note").textContent = "Start a note";
+  $("take").textContent = "Start a note";
   $("take").classList.remove("primary");
   $("untake").hidden = $("range").hidden = true;
 }
@@ -1036,7 +1080,6 @@ function finishTaking() {
 }
 $("take").onclick = take;
 $("untake").onclick = () => { stopTaking(); $("take").focus(); };
-$("add-note").onclick = take;
 
 // ---- timeline: click to jump, drag to select a stretch ----
 let drag = null;

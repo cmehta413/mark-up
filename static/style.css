@@ -42,7 +42,7 @@ input:not([type=checkbox], [type=radio]), textarea, select { padding: 7px 14px; 
 input[type=checkbox], input[type=radio] { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
 label:has(> input[type=checkbox]), label:has(> input[type=radio]) { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
 ::placeholder { color: var(--muted); opacity: 1; }
-.primary, .big { background: var(--sand); }
+.primary { background: var(--sand); }
 .danger { margin-left: auto; color: var(--danger); }
 .textlink { padding: 2px 0; border: 0; border-radius: 0; background: none; color: var(--accent); text-align: left; }
 .textlink:hover, .on .textlink { background: none; color: var(--ink); }
@@ -52,22 +52,21 @@ label:has(> input[type=checkbox]), label:has(> input[type=radio]) { display: inl
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .top, .player, main, .banner { max-width: 1440px; margin-inline: auto; padding-inline: clamp(16px, 6vw, 88px); }
-.top { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; padding-top: 28px; }
-nav { order: -1; flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-.title { flex: 1 1 320px; min-width: 0; }
-h1 { font-size: clamp(48px, 9vw, 112px); line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
-h1.long { font-size: clamp(40px, 6vw, 76px); }
-h1.longer { font-size: clamp(32px, 4vw, 50px); }
-.title p { margin: 10px 0 0; font-size: clamp(18px, 1.8vw, 22px); color: var(--muted); }
-.credit { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
-.credit img { display: block; width: 90px; height: auto; margin: 6px 0; }
-.big { min-height: 48px; margin-top: 18px; padding: 10px 28px; font-size: 20px; }
-.scrap { position: relative; isolation: isolate; flex: none; padding: 26px; }
+/* The header stays short, so the lyrics are on screen as soon as the page opens. */
+.top { position: relative; display: flex; align-items: center; gap: 12px 28px; padding-top: 18px; }
+nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-left: auto; }
+.title { flex: 1 1 280px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+h1 { flex-basis: 100%; font-size: clamp(34px, 4.4vw, 58px); line-height: 1.1; text-wrap: balance; overflow-wrap: anywhere; }
+h1.long { font-size: clamp(30px, 3.4vw, 46px); }
+h1.longer { font-size: clamp(26px, 2.6vw, 36px); }
+.title p { margin: 4px 0 0; font-size: 18px; color: var(--muted); }
+.credit { display: flex; align-items: center; gap: 14px; }
+.credit img { display: block; width: 76px; height: auto; margin: 6px 0; }
+.scrap { position: relative; isolation: isolate; order: -1; flex: none; padding: 9px; }
 .scrap::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--sand); transform: rotate(3deg); }
-.scrap::after, .paper::after, .card::after { content: ""; position: absolute; top: -13px; left: 38%; width: 96px; height: 26px; background: var(--kraft); opacity: .85; transform: rotate(-4deg);
+.paper::after, .card::after { content: ""; position: absolute; top: -13px; left: 38%; width: 96px; height: 26px; background: var(--kraft); opacity: .85; transform: rotate(-4deg);
   clip-path: polygon(0 0, 4% 25%, 0 50%, 4% 75%, 0 100%, 100% 100%, 96% 75%, 100% 50%, 96% 25%, 100% 0); }
-.scrap::after { z-index: -1; }
-.art { display: block; width: 200px; height: 200px; object-fit: contain; border-radius: 4px; }
+.art { display: block; width: 88px; height: 88px; object-fit: contain; border-radius: 4px; }
 .banner { margin: 0 0 12px; padding: 0; }
 
 .player { position: sticky; top: 0; z-index: 2; padding-block: 18px 12px; }
@@ -85,14 +84,29 @@ h1.longer { font-size: clamp(32px, 4vw, 50px); }
 .clock, .time { font-variant-numeric: tabular-nums; color: var(--muted); }
 .spacer { flex: 1; }
 
-main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(36px, 4vw, 56px); padding-block: 28px 45vh; }
-.page { flex: 1.6 1 420px; min-width: 0; }
+main { display: flex; align-items: flex-start; padding-block: 16px 45vh; }
+.page { flex: 1 1 0; min-width: 0; }
+/* Each half of the page is headed by a bar that names it and holds its controls. */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; min-height: 54px; margin-bottom: 14px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 6px; background: var(--sand); }
+.bar h2 { margin-right: 4px; }
+.bar button { padding-inline: 12px; }
+.bar button[aria-expanded=true]:not(.bar-end) { background: var(--kraft); }
+.bar-end { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+/* The bar between the halves: drag it to give either one more room. */
+.divider { position: relative; flex: 0 0 48px; align-self: stretch; cursor: col-resize; touch-action: none; }
+.divider::before { content: ""; position: absolute; inset: 0 auto 0 calc(50% + 2px); border-left: 2px solid var(--ink); }
+.divider::after { content: ""; position: sticky; display: block; top: calc(50vh + var(--bar, 138px) / 2 - 32px); width: 14px; height: 64px; margin-left: calc(50% - 4px); border: 2px solid var(--ink); border-radius: 6px; background: linear-gradient(90deg, transparent 3px, var(--ink) 3px 4px, transparent 4px 6px, var(--ink) 6px 7px, transparent 7px) center / 100% 28px no-repeat var(--sand); }
+.divider:hover::after, .divider.held::after { background-color: var(--kraft); }
+.divider:focus-visible { outline: none; }
+.divider:focus-visible::after { outline: 2px dashed var(--ink); outline-offset: 3px; }
+body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none; }
 .message { margin: 0 0 14px; font-size: 17px; color: var(--muted); }
 .message:empty { display: none; }
-.song-tools { display: grid; gap: 8px; margin-bottom: 40px; }
-.song-tools > label { color: var(--muted); }
-.song-tools textarea { width: 100%; resize: vertical; }
-.view, .rhyme-tools, .rhyme-tools form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.settings { display: grid; gap: 8px; margin-bottom: 14px; padding: 16px 18px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); }
+.settings h3 { margin: 0; font: 700 20px/1.2 var(--title); }
+.settings > h3:not(:first-child) { margin-top: 10px; }
+.rhyme-tools, .rhyme-tools form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.rhyme-tools details .hint { margin-top: 6px; }
 .rhyme-tools details, .rhyme-tools .hint { flex-basis: 100%; }
 .rhyme-tools summary { cursor: pointer; }
 .rhyme-tools form { margin-top: 10px; }
@@ -106,15 +120,15 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .key input { min-width: 0; width: 100%; }
 .swatch { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 6px; }
 
-.paper { position: relative; isolation: isolate; padding: 40px clamp(10px, 2.4vw, 36px) 48px; background: var(--panel); border: 2px solid var(--ink); border-radius: var(--rough2); }
+.paper { position: relative; isolation: isolate; padding: 26px clamp(10px, 2.4vw, 36px) 48px; background: var(--panel); border: 2px solid var(--ink); border-radius: var(--rough2); }
 .paper::before { content: ""; position: absolute; z-index: -1; inset: 12px -10px -14px 12px; background: var(--kraft); transform: rotate(.3deg); }
 .paper { background: none; }
 .sheet { position: relative; margin: 0; padding: 0; list-style: none; }
-.sheet::before { content: ""; position: absolute; z-index: -1; inset: -40px calc(-1 * clamp(10px, 2.4vw, 36px)) -48px; background: var(--panel); border-radius: var(--rough2); }
+.sheet::before { content: ""; position: absolute; z-index: -1; inset: -26px calc(-1 * clamp(10px, 2.4vw, 36px)) -48px; background: var(--panel); border-radius: var(--rough2); }
 .row { display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) auto; column-gap: 14px; align-items: baseline; }
 /* Notebook paper: a rule under every line and one red margin rule. */
 .row, .gap { border-bottom: 1px solid var(--ruled); }
-.sheet::after { content: ""; position: absolute; inset: -40px auto -48px 89px; border-left: 2px solid var(--margin); }
+.sheet::after { content: ""; position: absolute; inset: -26px auto -48px 89px; border-left: 2px solid var(--margin); }
 .row::before { content: ""; align-self: center; width: 26px; height: 20px; }
 /* The line being heard: a band across the page, drawn without moving anything. */
 .row.lyric.on, .gap.on { position: relative; border-color: transparent; border-radius: var(--radius); background: var(--now); box-shadow: 0 0 0 3px var(--accent); }
@@ -127,7 +141,7 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .row.lyric.on .count { padding-right: 12px; }
 .line { justify-self: start; min-height: 44px; padding: 7px 6px; cursor: text; font: 20px/1.5 var(--lyric); overflow-wrap: anywhere; }
 .line:hover { background: color-mix(in srgb, var(--sand) 40%, transparent); border-radius: 4px; }
-.how { margin-bottom: 22px; }
+.how { margin: -4px 0 12px; }
 /* Bars being gathered into a note, like a highlighter dragged down the page. */
 .row.taken, .row.taken.on, .row.picked, .row.picked.on { background: var(--hl1); }
 .row.taken .count, .row.taken .time { color: var(--ink); }
@@ -149,17 +163,18 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .sound { border: 2px solid var(--ink); border-radius: var(--rough); }
 .question { border-bottom: 3px dashed var(--muted); }
 
-.margins { position: sticky; top: calc(var(--bar, 138px) + 12px); flex: 1 1 290px; min-width: 0; max-width: 560px; }
-.margins-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.margins-head h2 { font-size: 44px; }
+.margins { position: sticky; top: calc(var(--bar, 138px) + 12px); flex: 0 0 calc(var(--notes, 36) * 1%); min-width: 0; max-height: calc(100vh - var(--bar, 138px) - 24px); display: flex; flex-direction: column; }
+.margins > * { flex: none; }
 /* Minimized: only the button is left, and the lyrics take the room. */
-.margins.folded { flex: 0 0 auto; }
-.margins.folded > :not(.margins-head, .composer), .margins.folded #margins-title { display: none; }
-.pens { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
+.margins.folded { flex: 0 0 auto; margin-left: 28px; }
+.margins.folded > :not(.bar, .composer), .margins.folded #margins-title { display: none; }
+.margins.folded .bar { min-height: 0; margin: 0; padding: 0; border: 0; background: none; }
+.song-note textarea { display: block; width: 100%; max-height: 30vh; resize: vertical; field-sizing: content; font: 17px/1.4 var(--hand); }
+.pens { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; }
 .pen { min-height: 40px; padding: 2px 10px; border: 2px dashed transparent; background: none; font-size: 17px; }
 .pen:hover { border-color: var(--muted); background: none; }
 .pen[aria-pressed=true] { border: 2px solid var(--ink); background: var(--panel); }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items: start; gap: 34px 24px; max-height: calc(100vh - var(--bar, 138px) - 152px); overflow: hidden auto; padding: 24px 14px 30px; margin-inline: -14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items: start; gap: 34px 24px; flex: 0 1 auto; min-height: 0; overflow: hidden auto; padding: 24px 14px 30px; margin-inline: -14px; }
 .card { position: relative; min-width: 0; padding: 22px 18px 16px; border: 2px solid var(--ink); border-radius: var(--rough); background: var(--panel); transform: rotate(-.5deg); }
 .card.even { background: var(--even); transform: rotate(.5deg); }
 .card.even::after { transform: rotate(4deg); }
@@ -201,9 +216,9 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .swatch.rhsw { background: none; color: var(--c); font: 700 18px/1 var(--lyric); }
 
 /* A note is written in the margin, so the lyrics stay in view. Narrow windows have no margin, so there it sits at the bottom. */
-.composer { max-height: calc(100vh - var(--bar, 138px) - 92px); margin-top: 14px; overflow-y: auto; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.composer { flex: 0 1 auto; min-height: 0; overflow-y: auto; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
 .composer-in { padding: 16px 20px 20px; display: grid; gap: 10px; }
-.margins.writing > .pens, .margins.writing > .cards, .margins.writing #fold-notes { display: none; }
+.margins.writing > :is(.song-note, .pens, .cards), .margins.writing #fold-notes { display: none; }
 .about { margin: 0; font: 18px/1.4 var(--lyric); color: var(--muted); overflow-wrap: anywhere; }
 .times, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 #from-to { display: contents; }
@@ -227,17 +242,22 @@ legend { padding: 0; color: var(--muted); }
 .quote { font-family: var(--lyric); font-size: 16px; color: var(--muted); }
 .export { margin-top: 28px; }
 @media (max-width: 860px) {
-  .margins, .margins.folded { position: static; max-width: none; flex: 1 1 100%; }
+  main { flex-wrap: wrap; gap: 36px; }
+  .page { flex-basis: 100%; }
+  .divider { display: none; }
+  .margins, .margins.folded { position: static; max-height: none; margin: 0; flex: 1 1 100%; }
   .composer { position: fixed; inset: auto 0 0; z-index: 5; max-height: 100vh; margin: 0; border-width: 2px 0 0; border-radius: 0; }
   .composer-in { max-width: 900px; margin: auto; padding-inline: 24px; }
+  .margins.writing > .song-note { display: block; }
   .margins.writing > .pens { display: flex; }
   .margins.writing > .cards { display: grid; }
-  .margins.writing.folded > :is(.pens, .cards) { display: none; }
+  .margins.writing.folded > :is(.song-note, .pens, .cards) { display: none; }
   .cards { max-height: none; }
 }
 @media (max-width: 700px) {
-  .art { width: 130px; height: 130px; }
-  .scrap { padding: 18px; }
+  .top { flex-wrap: wrap; }
+  nav { order: 1; flex-basis: 100%; justify-content: flex-start; }
+  .art { width: 64px; height: 64px; }
   .gap.on::before { width: 16px; }
   .row.lyric.on::before { width: 16px; }
   .row.lyric.on::before, .gap.on::before { transform: none; margin-left: 2px; }
@@ -247,7 +267,7 @@ legend { padding: 0; color: var(--muted); }
   .line { font-size: 18px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card:hover, .primary:hover, .big:hover { animation: jitter .3s steps(2) infinite; }
+  .card:hover, .primary:hover { animation: jitter .3s steps(2) infinite; }
   @keyframes jitter { 0% { translate: 0 0; } 50% { translate: 1px -1px; } 100% { translate: -1px 1px; } }
 }
 
@@ -257,7 +277,7 @@ legend { padding: 0; color: var(--muted); }
 .sheet.tracing .rh { opacity: .5; }
 .sheet.tracing .rh.same { opacity: 1; border-color: currentColor; box-shadow: 0 0 0 1.5px currentColor; }
 
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 26px 36px; margin-top: 10px; padding: 22px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 26px 36px; margin-bottom: 14px; padding: 22px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); }
 .stats .wide, .figures { grid-column: 1 / -1; }
 .stats h3 { margin: 0 0 4px; font: 700 20px/1.2 var(--title); }
 .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
@@ -298,7 +318,7 @@ legend { padding: 0; color: var(--muted); }
 .accent-hint { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border: 2px dashed var(--rule); border-radius: 6px; font-size: 15px; }
 .accent-hint p { flex-basis: 100%; margin: 0; }
 .accent-hint button { font-size: 15px; }
-.devices { display: grid; gap: 4px; margin-top: 10px; }
+.devices { display: grid; gap: 4px; }
 .devices label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .devices .dv { font: 17px/1.6 var(--lyric); }
 
