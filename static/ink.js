@@ -132,12 +132,25 @@ export function makePicture(color, hand) {
 }
 
 // ---- wet ink that follows the cursor ----
+// Leaves out spaces at either end, as the saved highlight does.
+function trim(part, node) {
+  const words = part.toString(), before = document.createRange();
+  before.selectNodeContents(node); before.setEnd(part.startContainer, part.startOffset);
+  const from = before.toString().length + words.length - words.trimStart().length, to = from + words.trim().length;
+  if (words === words.trim() || from === to) return;
+  const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  for (let at = 0, t; t = walk.nextNode(); at += t.length) {
+    if (from >= at && from < at + t.length) part.setStart(t, from - at);
+    if (to > at && to <= at + t.length) { part.setEnd(t, to - at); break; }
+  }
+}
 // The rows of text a range covers inside one lyric line, as boxes on the screen.
 function rowsOf(range, node) {
   const part = document.createRange();
   part.selectNodeContents(node);
   if (node.contains(range.startContainer)) part.setStart(range.startContainer, range.startOffset);
   if (node.contains(range.endContainer)) part.setEnd(range.endContainer, range.endOffset);
+  trim(part, node);
   const rows = [];
   for (const r of part.getClientRects()) {
     if (r.width < 1) continue;
@@ -171,13 +184,13 @@ function readHand(rows, trail, seed, resting) {
   return (first.at > last.at ? "1" : "0") + (resting == null || seen.at(-1).t !== trail.at(-1).t ? 3 : digit(1 + resting / 90)) + wet.join("") + high(l) + high(r) + String(seed).padStart(3, "0");
 }
 
-let wetInk = null; // { trail, seeds, hands, color, range, lifted, drawn }
+let wetInk = null; // { dry, trail, seeds, hands, color, range, lifted, drawn }
 let glass = null;
 export const wetNow = () => wetInk;
 export const wetHand = line => wetInk?.hands.get(line);
 export function pressPen(e, color) {
   loadInk(color);
-  wetInk = { trail: [{ x: e.clientX, y: e.clientY + scrollY, t: e.timeStamp }], seeds: new Map(), hands: new Map(), color, range: null, lifted: 0, drawn: "" };
+  wetInk = { dry: false, trail: [{ x: e.clientX, y: e.clientY + scrollY, t: e.timeStamp }], seeds: new Map(), hands: new Map(), color, range: null, lifted: 0, drawn: "" };
   const follow = () => { if (!wetInk || wetInk.lifted) return; drawWet(); requestAnimationFrame(follow); };
   requestAnimationFrame(follow);
 }
@@ -187,6 +200,12 @@ export function movePen(e) {
 }
 export function liftPen(e) { if (wetInk && !wetInk.lifted) { wetInk.lifted = e.timeStamp; drawWet(); } }
 export function dipPen(color) { if (wetInk) { wetInk.color = color; loadInk(color).then(drawWet); } }
+// Is this point on a finished stroke that is not saved yet?
+export function onWetInk(x, y) {
+  if (!wetInk?.lifted || !wetInk.range || getSelection().isCollapsed) return false;
+  return [...document.querySelectorAll("#sheet .line")].some(node => wetInk.range.intersectsNode(node) &&
+    rowsOf(wetInk.range, node).some(r => x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 7 && y <= r.bottom + 7));
+}
 export function dryUp() {
   wetInk = null;
   document.documentElement.classList.remove("inking");
@@ -203,11 +222,14 @@ export function drawWet() {
     if (rows.length) lines.push([+node.dataset.line, rows]);
   }
   const resting = (wetInk.lifted || performance.now()) - trail.at(-1).t;
-  hands.clear();
+  const dry = wetInk.lifted && wetInk.dry; // once the pen is up, a stroke never changes again
+  if (!dry) hands.clear();
   for (const [line, rows] of lines) {
+    if (dry && hands.has(line)) continue;
     if (!seeds.has(line)) seeds.set(line, Math.floor(Math.random() * 1000));
     hands.set(line, readHand(rows, trail, seeds.get(line), resting));
   }
+  wetInk.dry = !!wetInk.lifted;
   const look = JSON.stringify([color, [...hands], lines, innerWidth, innerHeight, !!inks.get(color)?.strips]);
   if (look === wetInk.drawn) return; // nothing moved
   wetInk.drawn = look;

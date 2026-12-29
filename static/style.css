@@ -147,6 +147,7 @@ body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none
 .row.lyric.on .count { padding-right: 12px; }
 .line { justify-self: start; min-height: 44px; padding: 7px 6px; cursor: text; font: 20px/1.5 var(--lyric); overflow-wrap: anywhere; }
 .line:hover { background: color-mix(in srgb, var(--sand) 40%, transparent); border-radius: 4px; }
+:is(.inking .line, .line:has(.stroke)):hover { background: none; } /* a tint would show through the ink */
 .how { margin: -4px 0 12px; }
 /* Bars being gathered into a note, like a highlighter dragged down the page. */
 .row.taken { position: relative; }
@@ -203,7 +204,7 @@ body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none
 .ul1 { text-decoration-color: var(--ul1); } .ul2 { text-decoration-color: var(--ul2); } .ul3 { text-decoration-color: var(--ul3); } .ul4 { text-decoration-color: var(--ul4); } .ul5 { text-decoration-color: var(--ul5); }
 .rh { font-weight: 700; }
 /* A highlight is a marker stroke (static/strokes, made from docs/stroke.svg): the slanted, inky ends keep their size and the middle stretches to fit. A rhyme is an outlined bubble. */
-.stroke { padding: 6px 2px; border: 0 solid transparent; border-image: none 0 40 fill / 0 15px / 1px 8px stretch; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.stroke { padding: 6px 0; border: 0 solid transparent; border-image: none 0 40 fill / 0 15px / 1px 10px stretch; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .line .stroke { background: none; }
 .line:has(.stroke) { line-height: 1.9; }
 /* Every rhyme sits in its own tinted block, so two in a row read as two. */
@@ -292,6 +293,7 @@ legend { padding: 0; color: var(--muted); }
 .wet-ink[hidden] { display: none; }
 .inking .sheet ::selection { background: transparent; color: inherit; }
 .sheet ::selection { background: color-mix(in srgb, var(--accent) 45%, var(--panel)); color: var(--ink); }
+.sheet .stroke::selection, .sheet .stroke ::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); } /* the highlight stays in view */
 .sheet.tracing .rh { opacity: .5; }
 .sheet.tracing .rh.same { opacity: 1; border-color: currentColor; box-shadow: 0 0 0 1.5px currentColor; }
 

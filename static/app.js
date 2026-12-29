@@ -1,7 +1,7 @@
 import { initLibrary } from "/library.js";
 import { initCollections } from "/collections.js";
 import { drawStats } from "/stats.js";
-import { dipPen, drawWet, dryUp, liftPen, makePicture, movePen, picture, plainHand, pressPen, wetHand, wetNow } from "/ink.js";
+import { dipPen, drawWet, dryUp, liftPen, makePicture, movePen, onWetInk, picture, plainHand, pressPen, wetHand, wetNow } from "/ink.js";
 
 const $ = id => document.getElementById(id);
 const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
@@ -617,7 +617,13 @@ async function paint(style, color) {
   } catch (e) { alert(e.message); }
   if (inking && wetNow() === wet) dryUp(); // unless the next stroke has begun
 }
-$("sheet").addEventListener("pointerdown", e => { if (e.button === 0 && e.pointerType !== "touch" && lyrics?.lines?.length && !draft) pressPen(e, penColor()); });
+// A finished stroke stays as it was drawn: pressing or pulling on it does nothing to it. On a saved one, a pull only selects the words.
+$("sheet").addEventListener("mousedown", e => { if (e.button === 0 && !e.shiftKey && onWetInk(e.clientX, e.clientY)) e.preventDefault(); });
+$("sheet").addEventListener("dragstart", e => e.preventDefault());
+$("sheet").addEventListener("pointerdown", e => {
+  if (e.button !== 0 || e.pointerType === "touch" || !lyrics?.lines?.length || draft || onWetInk(e.clientX, e.clientY)) return;
+  if (e.target.closest?.(".stroke")) dryUp(); else pressPen(e, penColor());
+});
 document.addEventListener("pointermove", movePen);
 document.addEventListener("pointercancel", () => { if (!picked) dryUp(); });
 document.addEventListener("pointerup", liftPen);
