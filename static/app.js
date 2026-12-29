@@ -1,6 +1,7 @@
 import { initLibrary } from "/library.js";
 import { initCollections } from "/collections.js";
 import { drawStats } from "/stats.js";
+import { dipPen, drawWet, dryUp, liftPen, makePicture, movePen, picture, plainHand, pressPen, wetHand, wetNow } from "/ink.js";
 
 const $ = id => document.getElementById(id);
 const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
@@ -199,6 +200,13 @@ function findLonely(lines) {
   }
   lonely = new Set([...left].filter(([, n]) => n < 2).map(([group]) => group));
 }
+// Every mark has a stroke of its own. Until its picture is drawn, a ready-made one stands in.
+function inkStroke(stroke, { id, color, hand }) {
+  hand ||= plainHand(id);
+  const show = url => { stroke.style.borderImageSource = `url(${url})`; }, own = picture(color, hand);
+  show(own || `/strokes/${color}-${id % 3}.webp`);
+  if (!own) makePicture(color, hand).then(url => { if (url) show(url); });
+}
 // Splits a line into pieces wherever a highlight, underline or rhyme begins or ends.
 function paintLine(text, i, lines) {
   const here = marks.filter(m => findLine(m, lines) === i);
@@ -206,11 +214,24 @@ function paintLine(text, i, lines) {
   const used = devicesOn(i);
   const cuts = [...new Set([0, text.length, ...[...here, ...auto, ...used].flatMap(m => [m.start, m.end])])].sort((a, b) => a - b);
   const pieces = [];
+  let stroke = null, inked = null; // one marker stroke holds every piece it covers, so it reads as a single sweep
   for (let k = 0; k + 1 < cuts.length; k++) {
     const [a, b] = [cuts[k], cuts[k + 1]], over = m => m.start <= a && m.end >= b, cls = [], says = [];
     let group = null, edge = null;
-    for (const m of here.filter(m => over(m) && m.style !== "rhyme")) {
-      cls.push(m.style === "highlight" ? "hl" + m.color : "ul ul" + m.color);
+    const marker = here.find(m => over(m) && m.style === "highlight");
+    if (marker !== inked) {
+      inked = marker;
+      stroke = marker ? el("span", "stroke hl" + marker.color) : null;
+      if (stroke) {
+        pieces.push(stroke);
+        inkStroke(stroke, marker);
+      }
+      if (stroke && labels[marker.color]) stroke.title = labels[marker.color];
+    }
+    const put = piece => stroke ? stroke.append(piece) : pieces.push(piece);
+    if (marker && labels[marker.color]) says.push(labels[marker.color]);
+    for (const m of here.filter(m => over(m) && m.style === "underline")) {
+      cls.push("ul ul" + m.color);
       if (labels[m.color]) says.push(labels[m.color]);
     }
     if (rhymes) {
@@ -224,17 +245,18 @@ function paintLine(text, i, lines) {
     }
     const under = used.filter(over);
     if (under.length) cls.push("dv", ...under.map(d => "dv-" + d.kind));
-    if (!cls.length) { pieces.push(text.slice(a, b)); continue; }
+    if (!cls.length) { put(text.slice(a, b)); continue; }
     const s = el("span", cls.join(" "), text.slice(a, b));
     if (group != null) s.dataset.group = group;
     if (under.length) s.dataset.devices = under.map(d => d.group).join(" ");
     if (edge) { s.classList.toggle("begins", edge.start === a); s.classList.toggle("ends", edge.end === b); }
     if (says.length) s.title = [...new Set(says)].join(", ");
-    pieces.push(s);
+    put(s);
   }
   return pieces;
 }
 
+const capital = s => s[0].toUpperCase() + s.slice(1);
 const PENS = ["meaning", "rhyme", "sound", "question"];
 function smallButton(text, action, says) {
   const b = el("button", "act", text);
@@ -254,7 +276,7 @@ async function tearOff(note) {
 }
 function drawCards(shown, lineOf) {
   $("pens").replaceChildren(...["all", ...PENS].map(p => {
-    const b = el("button", "pen", p === "all" ? "all pens" : p);
+    const b = el("button", "pen", p === "all" ? "All pens" : capital(p));
     b.setAttribute("aria-pressed", shownPen === p);
     b.onclick = () => { shownPen = p; render(); [...$("pens").children].find(c => c.textContent === b.textContent).focus(); };
     return b;
@@ -262,11 +284,11 @@ function drawCards(shown, lineOf) {
   const order = n => n.start_ms ?? (lineOf(n) < 0 ? Infinity : 1e9 + lineOf(n));
   cards = [...shown].sort((a, b) => order(a) - order(b) || a.id - b.id).map((note, k) => {
     const covered = noteLines(note, lyrics?.lines || []), line = covered[0] ?? -1, card = el("article", "card" + (k % 2 ? " even" : "")), top = el("div", "card-top");
-    top.append(el("span", "penned " + note.pen, note.pen), smallButton("Edit", () => compose({ ...note }), "Edit this note"),
+    top.append(el("span", "penned " + note.pen, capital(note.pen)), smallButton("Edit", () => compose({ ...note }), "Edit this note"),
       smallButton("Tear off", () => tearOff(note), "Tear off this note"));
     const words = (note.line_text || "").split(" ");
     const where = note.kind !== "lyric" ? clock(note.start_ms) + (note.end_ms != null ? "–" + clock(note.end_ms) : "")
-      : (line < 0 ? "" : lineNames(covered) + ": ") + words.slice(0, 4).join(" ") + (words.length > 4 ? "…" : "");
+      : (line < 0 ? "" : capital(lineNames(covered)) + ": ") + words.slice(0, 4).join(" ") + (words.length > 4 ? "…" : "");
     const go = textLink(where, () => {
       if (note.kind !== "lyric") return jump(note.start_ms);
       userScrolled = performance.now() + 6000;
@@ -360,6 +382,7 @@ function render() {
   for (const n of shown.filter(n => n.kind === "lyric")) {
     noteLines(n, lines).forEach((i, k) => byLine.set(i, [...(byLine.get(i) || []), { id: n.id, pen: n.pen, first: !k }]));
   }
+  drawMarked();
   drawCards(shown, n => findLine(n, lines));
   const names = voicesByLine(lines);
   drawFold();
@@ -492,6 +515,8 @@ addEventListener("keydown", e => {
 const busyReading = () => !$("toolbar").hidden ||
   document.activeElement?.matches("#song-note, #settings :is(select, input:not([type=checkbox]))");
 let picked = null; // the selected stretches of lyrics
+let lastInk = null; // the highlighter last used, which the cursor draws with
+const penColor = () => myColors().includes(lastInk) ? lastInk : myColors()[0];
 
 function readSelection() {
   const s = getSelection();
@@ -511,7 +536,7 @@ function readSelection() {
   return out.length ? { ranges: out, box: range.getBoundingClientRect() } : null;
 }
 
-function hideToolbar() { $("toolbar").hidden = true; picked = null; }
+function hideToolbar(keepInk) { $("toolbar").hidden = true; picked = null; if (!keepInk) dryUp(); }
 
 function offerToolbar(focus) {
   const found = readSelection();
@@ -527,6 +552,7 @@ function offerToolbar(focus) {
       b.title = style !== "rhyme" && labels[c] || called;
       if (style !== "highlight") b.style.setProperty("--c", `var(--${style === "rhyme" ? "rh" : "ul"}${c})`);
       b.onclick = () => paint(style, c);
+      if (style === "highlight") b.onpointerenter = b.onfocus = () => dipPen(c); // see it before choosing it
       row.append(b);
     }
     const add = (text, color) => { const b = el("button", "", text); b.onclick = () => paint(style, color); row.append(b); };
@@ -579,14 +605,24 @@ function voiceRow() {
   return row;
 }
 async function paint(style, color) {
-  const { uri, ranges } = picked;
-  hideToolbar();
+  const { uri } = picked, inking = style === "highlight" && color != null;
+  const ranges = picked.ranges.map(r => inking ? { ...r, hand: wetHand(r.line_index) || plainHand(Math.floor(Math.random() * 1e9)) } : r);
+  if (inking) { lastInk = color; dipPen(color); }
+  const wet = wetNow();
+  hideToolbar(inking); // wet ink stays until the saved stroke is there to replace it
   getSelection().removeAllRanges();
   try {
-    const got = await api("/api/marks", "POST", { uri, style, color, ranges });
+    const [got] = await Promise.all([api("/api/marks", "POST", { uri, style, color, ranges }), ...(inking ? ranges.map(r => makePicture(color, r.hand)) : [])]);
     if (song.uri === uri) { marks = got.marks; render(); if (style === "rhyme") loadRhymes(); }
   } catch (e) { alert(e.message); }
+  if (inking && wetNow() === wet) dryUp(); // unless the next stroke has begun
 }
+$("sheet").addEventListener("pointerdown", e => { if (e.button === 0 && e.pointerType !== "touch" && lyrics?.lines?.length && !draft) pressPen(e, penColor()); });
+document.addEventListener("pointermove", movePen);
+document.addEventListener("pointercancel", () => { if (!picked) dryUp(); });
+document.addEventListener("pointerup", liftPen);
+addEventListener("scroll", drawWet, { passive: true });
+addEventListener("resize", drawWet);
 document.addEventListener("pointerup", e => { if (!$("toolbar").contains(e.target)) setTimeout(offerToolbar); });
 document.addEventListener("keyup", e => { if (e.shiftKey || e.key === "Shift") offerToolbar(); });
 
@@ -631,6 +667,61 @@ function drawKey(focus) {
   add.onclick = async () => { if (await setColor(next, "")) drawKey(next); };
 }
 // Everything that needs explaining lives in here, closed until it is wanted.
+// ---- everything marked in this song, as a table ----
+let shownColor = 0; // 0: every color
+$("open-marked").onclick = () => {
+  $("marked").hidden = !$("marked").hidden;
+  $("open-marked").setAttribute("aria-expanded", !$("marked").hidden);
+  drawMarked();
+};
+function drawMarked() {
+  const lines = lyrics?.lines || [], place = m => (m.at < 0 ? Infinity : m.at);
+  const all = marks.filter(m => m.style !== "rhyme").map(m => ({ ...m, at: findLine(m, lines) })).sort((a, b) => place(a) - place(b) || a.start - b.start);
+  $("open-marked").textContent = `Highlights (${all.length})`;
+  if ($("marked").hidden) return;
+  const used = [...new Set(all.map(m => m.color))].sort();
+  if (!used.includes(shownColor)) shownColor = 0;
+  const means = c => labels[c] || COLOR_NAMES[c], pick = el("div", "pens"), table = el("table"), head = el("tr"), body = el("tbody");
+  if (!all.length) return $("marked").replaceChildren(el("p", "hint", "Nothing highlighted yet. Select words in the lyrics, then pick a color."));
+  for (const c of [0, ...used]) {
+    const b = el("button", "pen", c ? means(c) : "All colors");
+    b.setAttribute("aria-pressed", shownColor === c);
+    b.onclick = () => { shownColor = c; drawMarked(); $("marked").querySelector(".pen[aria-pressed=true]").focus(); };
+    pick.append(b);
+  }
+  for (const name of ["Meaning", "Words", "Time", ""]) { const th = el("th", "", name); th.scope = "col"; if (!name) th.append(el("span", "sr", "Remove")); head.append(th); }
+  for (const m of all.filter(m => !shownColor || m.color === shownColor)) {
+    const row = el("tr"), cells = [0, 1, 2, 3].map(() => el("td")), words = m.line_text.slice(m.start, m.end), under = m.style === "underline";
+    const chip = el("span", "swatch " + (under ? "ulsw" : "hl" + m.color));
+    if (under) chip.style.setProperty("--c", `var(--ul${m.color})`);
+    cells[0].append(chip, means(m.color) + (under ? " (underline)" : ""));
+    const go = textLink(words, () => {
+      userScrolled = performance.now() + 6000;
+      $("sheet").querySelector(`[data-line="${m.at}"]`)?.scrollIntoView({ block: "center" });
+    });
+    go.title = m.at < 0 ? "This line is no longer in the lyrics" : "Show this line";
+    go.disabled = m.at < 0;
+    cells[1].append(go);
+    if (m.at >= 0) cells[2].append(lines[m.at].ms == null ? `line ${lineNumber(m.at)}` : timeButton(lines[m.at].ms));
+    cells[3].append(smallButton("Remove", () => unmark(m), `Remove the mark on “${words}”`));
+    row.append(...cells);
+    body.append(row);
+  }
+  const top = el("thead"), scroll = el("div", "marked-rows");
+  top.append(head); table.append(top, body); scroll.append(table);
+  $("marked").replaceChildren(...(used.length > 1 ? [pick] : []), scroll);
+}
+async function unmark({ line_index, line_text, start, end, style }) {
+  const { uri } = song, at = [...$("marked").querySelectorAll(".act")].indexOf(document.activeElement);
+  try {
+    const got = await api("/api/marks", "POST", { uri, style, color: null, ranges: [{ line_index, line_text, start, end }] });
+    if (song.uri !== uri) return;
+    marks = got.marks; render();
+    const left = $("marked").querySelectorAll(".act");
+    (left[Math.min(Math.max(at, 0), left.length - 1)] || $("open-marked")).focus();
+  } catch (e) { alert(e.message); }
+}
+
 $("open-settings").onclick = () => {
   $("settings").hidden = !$("settings").hidden;
   $("open-settings").setAttribute("aria-expanded", !$("settings").hidden);
@@ -717,14 +808,14 @@ function drawDevices(problem = "") {
   const rows = Object.entries(devices.kinds).flatMap(([kind, [sign, name, what]]) => {
     const n = new Set(devices.spans.filter(d => d.kind === kind).map(d => d.group)).size;
     if (!n) return [];
-    const label = el("label"), box = el("input"), sample = el("span", "dv dv-" + kind, name);
+    const label = el("label"), box = el("input"), sample = el("span", "dv dv-" + kind, capital(name));
     box.type = "checkbox"; box.checked = !hiddenKinds.has(kind);
     box.onchange = () => {
       hiddenKinds[box.checked ? "delete" : "add"](kind);
       localStorage.setItem("devices-hidden", [...hiddenKinds].join(" "));
       render();
     };
-    label.append(box, el("span", "sign", sign), sample, el("span", "hint", `${what} (${n})`));
+    label.append(box, el("span", "sign", sign), sample, el("span", "hint", `${capital(what)} (${n})`));
     return [label];
   });
   $("devices").replaceChildren(...rows.length ? [...rows, el("p", "hint", "R for a refrain line and a sound between slashes, like /p/, are standard signs. The others are this app’s shorthand: R1 and R2 are different repeated lines, a is the repeated words, … is the rest of the line. Puns, punchlines and double meanings depend on meaning, so mark those in your own notes.")] : [el("p", "hint", "None found in this song.")]);
@@ -745,7 +836,7 @@ function deviceTags(i) {
 function explain(d) {
   const all = devices.spans.filter(o => o.group === d.group), [, name, what] = devices.kinds[d.kind];
   const extra = d.kind === "refrain" ? `, ${all.indexOf(d) + 1} of ${all.length}` : ["simile", "alliteration", "adlib"].includes(d.kind) ? "" : ` ×${d.count}`;
-  return [name + extra, what];
+  return [capital(name) + extra, capital(what)];
 }
 // Lights up everything in these patterns and explains them beside `near`.
 function light(found, near) {

@@ -25,13 +25,14 @@ HERE = pathlib.Path(__file__).resolve().parent
 PORT = 8765
 FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
          "/style.css": ("style.css", "text/css"), "/library.js": ("library.js", "text/javascript"),
-         "/stats.js": ("stats.js", "text/javascript"), "/library.css": ("library.css", "text/css"),
+         "/stats.js": ("stats.js", "text/javascript"), "/ink.js": ("ink.js", "text/javascript"), "/library.css": ("library.css", "text/css"),
          "/collections.js": ("collections.js", "text/javascript"),
          "/collections.css": ("collections.css", "text/css"),
          "/grain.svg": ("grain.svg", "image/svg+xml"), "/spotify-black.svg": ("spotify-black.svg", "image/svg+xml"),
          "/spotify-white.svg": ("spotify-white.svg", "image/svg+xml"),
          "/fonts/shantell-sans.woff2": ("fonts/shantell-sans.woff2", "font/woff2"),
-         "/fonts/shantell-sans-ext.woff2": ("fonts/shantell-sans-ext.woff2", "font/woff2")}
+         "/fonts/shantell-sans-ext.woff2": ("fonts/shantell-sans-ext.woff2", "font/woff2"),
+         **{f"/strokes/{ink}-{n}.webp": (f"strokes/{ink}-{n}.webp", "image/webp") for ink in range(1, 6) for n in range(3)}}
 MISSING_RETRY = 7 * 86400
 HOMETOWN_RETRY = 90 * 86400
 UNREACHABLE_RETRY = 600
@@ -57,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; img-src 'self' https:; frame-ancestors 'none'")
+                         "default-src 'self'; img-src 'self' https: blob:; frame-ancestors 'none'")
         for pair in headers:
             self.send_header(*pair)
         self.end_headers()

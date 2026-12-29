@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS song_notes(uri TEXT PRIMARY KEY REFERENCES songs(uri)
   updated_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS marks(id INTEGER PRIMARY KEY AUTOINCREMENT, uri TEXT NOT NULL REFERENCES songs(uri),
   line_index INTEGER NOT NULL, line_text TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL,
-  style TEXT NOT NULL, color INTEGER NOT NULL, updated_at REAL NOT NULL);
+  style TEXT NOT NULL, color INTEGER NOT NULL, updated_at REAL NOT NULL, hand TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS marks_uri ON marks(uri);
 -- Who performs from a line on, until the next name.
 CREATE TABLE IF NOT EXISTS voices(uri TEXT NOT NULL REFERENCES songs(uri), line_index INTEGER NOT NULL, line_text TEXT NOT NULL,
@@ -78,6 +78,8 @@ class Store:
             if "pen" not in [r["name"] for r in db.execute("PRAGMA table_info(notes)")]:  # notes from before pens
                 db.execute("ALTER TABLE notes ADD COLUMN pen TEXT NOT NULL DEFAULT ''")
                 db.execute("UPDATE notes SET pen=CASE kind WHEN 'lyric' THEN 'meaning' WHEN 'sound' THEN 'sound' ELSE '' END")
+            if "hand" not in [r["name"] for r in db.execute("PRAGMA table_info(marks)")]:  # how the cursor moved, see ink.js
+                db.execute("ALTER TABLE marks ADD COLUMN hand TEXT NOT NULL DEFAULT ''")
             if not db.execute("SELECT 1 FROM choices WHERE name='colors'").fetchone():
                 db.executemany("INSERT OR IGNORE INTO color_labels VALUES(?,?)", STARTERS.items())
                 db.execute("INSERT OR IGNORE INTO color_labels SELECT DISTINCT color, '' FROM marks WHERE style!='rhyme'")
@@ -233,20 +235,23 @@ class Store:
             line, start, end = (_whole(r.get(k), "Selection") for k in ("line_index", "start", "end"))
             if not start < end <= width(r["line_text"]):
                 raise ValueError("The selection doesn't fit the line")
-            clean.append((line, r["line_text"], start, end))
+            hand = r.get("hand") if style == "highlight" else None
+            if hand and not (isinstance(hand, str) and re.fullmatch(r"[01][0-9]{14}", hand)):
+                raise ValueError("Unknown stroke")
+            clean.append((line, r["line_text"], start, end, hand or ""))
         now = time.time()
-        add = "INSERT INTO marks(uri,line_index,line_text,start,end,style,color,updated_at) VALUES(?,?,?,?,?,?,?,?)"
+        add = "INSERT INTO marks(uri,line_index,line_text,start,end,style,color,updated_at,hand) VALUES(?,?,?,?,?,?,?,?,?)"
         with self._db() as db:
-            for line, text, start, end in clean:
+            for line, text, start, end, hand in clean:
                 old = db.execute("""SELECT * FROM marks WHERE uri=? AND line_index=? AND line_text=? AND style=?
                   AND start<? AND end>?""", (uri, line, text, style, end, start)).fetchall()
                 for m in old:  # keep whatever sticks out on either side
                     db.execute("DELETE FROM marks WHERE id=?", (m["id"],))
                     for a, b in ((m["start"], start), (end, m["end"])):
                         if a < b:
-                            db.execute(add, (uri, line, text, a, b, style, m["color"], now))
+                            db.execute(add, (uri, line, text, a, b, style, m["color"], now, m["hand"]))
                 if color is not None:
-                    db.execute(add, (uri, line, text, start, end, style, color, now))
+                    db.execute(add, (uri, line, text, start, end, style, color, now, hand))
 
     # ---- rhyme settings. Scopes, from widest to narrowest: "all", "artist:<name>", "song:<uri>" ----
     def _scopes(self, uri):

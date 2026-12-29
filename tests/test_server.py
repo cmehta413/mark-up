@@ -46,6 +46,11 @@ class Api(unittest.TestCase):
             time.sleep(.01)
         self.fail("still looking")
 
+    def test_marker_strokes_come_in_five_inks(self):
+        got = {self.call("GET", f"/strokes/{ink}-{n}.webp") for ink in range(1, 6) for n in range(3)}
+        self.assertEqual(({status for status, _ in got}, len(got)), ({200}, 15))
+        self.assertEqual(self.call("GET", "/strokes/6-0.webp")[0], 404)
+
     def song(self):
         return json.loads(self.call("GET", "/api/now")[1])["track"]["uri"]
 

@@ -79,7 +79,7 @@ The page has two halves: **Lyrics** on the left and **Notes** on the right. Drag
 
 ### Write on the lyrics
 
-Click any line to scribble on it, and say whether the note is about meaning, rhyme, sound or a question. Highlight and underline words in colors that mean something to you: start from the named ones in **Settings**, rename them, and add up to five. Notes sit beside the song, and you write them there too, so the lyrics stay in view.
+Click any line to scribble on it, and say whether the note is about meaning, rhyme, sound or a question. Highlight and underline words in colors that mean something to you: start from the named ones in **Settings**, rename them, and add up to five. The ink follows your cursor: drag slowly and it soaks in, quickly and it skips. **Highlights** lists everything you have marked in the song, with links back to each line. Notes sit beside the song, and you write them there too, so the lyrics stay in view.
 
 <img alt="Writing a note beside the lyrics, with a choice of four pens: meaning, rhyme, sound and question." src="docs/images/notes.jpg">
 
@@ -110,6 +110,7 @@ Refrains, anaphora, alliteration, similes, ad-libs and more get a small sign bes
 | To do this | Do this |
 |---|---|
 | Write on a line | Click it |
+| See everything you highlighted | **Highlights** above the lyrics |
 | Highlight, underline, change a rhyme color or pair with a scene | Select the words |
 | Note several lines as they play | **Start a note**, then **Finish note** |
 | Note a sound or a stretch of music | Drag across the timeline |
@@ -165,7 +166,7 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 
 *Work in progress. Every version is scored the same way, so changes for better or worse show up here.*
 
-**In short, for 1.5.0 and 1.6.0, which find rhymes the same way:** on artists it had not learned from, about 86% of the rhymes it colors match a researcher's marks, and it finds about 70% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
+**In short, for 1.5.0 to 1.7.0, which find rhymes the same way:** on artists it had not learned from, about 86% of the rhymes it colors match a researcher's marks, and it finds about 70% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
 **How the releases compare.** All were run on the same material on 28 and 29 Dec 2026. Each cell shows right / found.
 

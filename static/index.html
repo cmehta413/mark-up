@@ -60,6 +60,7 @@
     <label><input type="checkbox" id="rhymes-on"> Show rhymes</label>
     <label title="Repetition, similes and ad-libs"><input type="checkbox" id="devices-on"> Show wordplay</label>
     <span class="bar-end">
+      <button id="open-marked" aria-expanded="false" aria-controls="marked">Highlights</button>
       <button id="open-stats" aria-expanded="false" aria-controls="stats">Rhyme stats</button>
       <button id="open-settings" aria-expanded="false" aria-controls="settings">Settings</button>
     </span>
@@ -99,6 +100,7 @@
     <p class="hint">Say what each color means to you. Select words in the lyrics to use them.</p>
     <div id="key" class="key"></div>
   </section>
+  <div id="marked" class="marked" role="region" aria-label="Highlights in this song" hidden></div>
   <div id="stats" class="stats" role="region" aria-label="Rhyme stats" hidden></div>
   <p id="rhyme-problem" class="hint" role="status"></p>
   <p id="message" class="message" role="status">Connecting to Spotify…</p>
