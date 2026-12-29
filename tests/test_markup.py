@@ -21,6 +21,22 @@ class Base(unittest.TestCase):
 
 
 class Marks(Base):
+    def test_a_highlight_keeps_the_hand_that_drew_it(self):
+        hand = "104567765434123"
+        self.s.paint(U, "highlight", 1, [{**sel(0, 13)[0], "hand": hand}])
+        self.s.paint(U, "highlight", 3, sel(4, 7))
+        self.s.paint(U, "underline", 1, [{**sel(0, 3)[0], "hand": hand}])
+        self.assertEqual([(m["start"], m["style"], m["hand"]) for m in self.s.markup(U)["marks"]],
+                         [(0, "highlight", hand), (0, "underline", ""), (4, "highlight", ""), (7, "highlight", hand)])
+        for bad in ("2" + hand[1:], hand + "1", "x", 7, hand + "\n"):
+            with self.assertRaises(ValueError): self.s.paint(U, "highlight", 1, [{**sel(0, 3)[0], "hand": bad}])
+
+    def test_marks_from_before_hands_still_open(self):
+        self.s.paint(U, "highlight", 1, sel(0, 3))
+        with sqlite3.connect(self.path) as db: db.execute("ALTER TABLE marks DROP COLUMN hand")
+        db.close()
+        self.assertEqual([m["hand"] for m in Store(self.path).markup(U)["marks"]], [""])
+
     def test_pens(self):
         note = self.s.add_note(dict(uri=U, kind="sound", start_ms=1, body="x"))
         self.assertEqual(note["pen"], "sound")

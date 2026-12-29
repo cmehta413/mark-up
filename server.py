@@ -25,7 +25,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 PORT = 8765
 FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
          "/style.css": ("style.css", "text/css"), "/library.js": ("library.js", "text/javascript"),
-         "/stats.js": ("stats.js", "text/javascript"), "/library.css": ("library.css", "text/css"),
+         "/stats.js": ("stats.js", "text/javascript"), "/ink.js": ("ink.js", "text/javascript"), "/library.css": ("library.css", "text/css"),
          "/collections.js": ("collections.js", "text/javascript"),
          "/collections.css": ("collections.css", "text/css"),
          "/grain.svg": ("grain.svg", "image/svg+xml"), "/spotify-black.svg": ("spotify-black.svg", "image/svg+xml"),
@@ -58,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; img-src 'self' https:; frame-ancestors 'none'")
+                         "default-src 'self'; img-src 'self' https: blob:; frame-ancestors 'none'")
         for pair in headers:
             self.send_header(*pair)
         self.end_headers()

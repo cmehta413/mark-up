@@ -222,7 +222,7 @@ body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none
 .row .line .rh.maybe.begins { border-left-width: 1.5px; }
 .row .line .rh.maybe.ends { border-right-width: 1.5px; }
 .row .line .rh.maybe { background: none; }
-.row .line .stroke .rh { background: color-mix(in srgb, var(--panel) 75%, transparent); }
+.row .line .stroke .rh { background: color-mix(in srgb, var(--panel) 84%, transparent); }
 .toolbar { box-shadow: var(--lift); position: absolute; z-index: 3; display: grid; gap: 8px; width: max-content; max-width: calc(100vw - 16px); padding: 14px 18px; background: var(--panel); border: 1.5px solid var(--edge); border-radius: var(--box); }
 .toolbar div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .toolbar .kind { width: 74px; font-size: 14px; color: var(--muted); }
@@ -288,6 +288,9 @@ legend { padding: 0; color: var(--muted); }
 
 /* Tracing one rhyme: everything it rhymes with is lit, the other rhymes step back. */
 /* The browser picks its own selection colour from the text's, which came out black on coloured rhymes. */
+.wet-ink { position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh; pointer-events: none; mix-blend-mode: darken; }
+.wet-ink[hidden] { display: none; }
+.inking .sheet ::selection { background: transparent; color: inherit; }
 .sheet ::selection { background: color-mix(in srgb, var(--accent) 45%, var(--panel)); color: var(--ink); }
 .sheet.tracing .rh { opacity: .5; }
 .sheet.tracing .rh.same { opacity: 1; border-color: currentColor; box-shadow: 0 0 0 1.5px currentColor; }

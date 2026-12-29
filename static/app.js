@@ -1,6 +1,7 @@
 import { initLibrary } from "/library.js";
 import { initCollections } from "/collections.js";
 import { drawStats } from "/stats.js";
+import { dipPen, drawWet, dryUp, liftPen, makePicture, movePen, picture, plainHand, pressPen, wetHand, wetNow } from "/ink.js";
 
 const $ = id => document.getElementById(id);
 const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
@@ -199,6 +200,13 @@ function findLonely(lines) {
   }
   lonely = new Set([...left].filter(([, n]) => n < 2).map(([group]) => group));
 }
+// Every mark has a stroke of its own. Until its picture is drawn, a ready-made one stands in.
+function inkStroke(stroke, { id, color, hand }) {
+  hand ||= plainHand(id);
+  const show = url => { stroke.style.borderImageSource = `url(${url})`; }, own = picture(color, hand);
+  show(own || `/strokes/${color}-${id % 3}.webp`);
+  if (!own) makePicture(color, hand).then(url => { if (url) show(url); });
+}
 // Splits a line into pieces wherever a highlight, underline or rhyme begins or ends.
 function paintLine(text, i, lines) {
   const here = marks.filter(m => findLine(m, lines) === i);
@@ -216,7 +224,7 @@ function paintLine(text, i, lines) {
       stroke = marker ? el("span", "stroke hl" + marker.color) : null;
       if (stroke) {
         pieces.push(stroke);
-        stroke.style.borderImageSource = `url(/strokes/${marker.color}-${(i + marker.start) % 3}.webp)`; // three hands, so no two in a row look stamped
+        inkStroke(stroke, marker);
       }
       if (stroke && labels[marker.color]) stroke.title = labels[marker.color];
     }
@@ -507,6 +515,8 @@ addEventListener("keydown", e => {
 const busyReading = () => !$("toolbar").hidden ||
   document.activeElement?.matches("#song-note, #settings :is(select, input:not([type=checkbox]))");
 let picked = null; // the selected stretches of lyrics
+let lastInk = null; // the highlighter last used, which the cursor draws with
+const penColor = () => myColors().includes(lastInk) ? lastInk : myColors()[0];
 
 function readSelection() {
   const s = getSelection();
@@ -526,7 +536,7 @@ function readSelection() {
   return out.length ? { ranges: out, box: range.getBoundingClientRect() } : null;
 }
 
-function hideToolbar() { $("toolbar").hidden = true; picked = null; }
+function hideToolbar(keepInk) { $("toolbar").hidden = true; picked = null; if (!keepInk) dryUp(); }
 
 function offerToolbar(focus) {
   const found = readSelection();
@@ -542,6 +552,7 @@ function offerToolbar(focus) {
       b.title = style !== "rhyme" && labels[c] || called;
       if (style !== "highlight") b.style.setProperty("--c", `var(--${style === "rhyme" ? "rh" : "ul"}${c})`);
       b.onclick = () => paint(style, c);
+      if (style === "highlight") b.onpointerenter = b.onfocus = () => dipPen(c); // see it before choosing it
       row.append(b);
     }
     const add = (text, color) => { const b = el("button", "", text); b.onclick = () => paint(style, color); row.append(b); };
@@ -594,14 +605,24 @@ function voiceRow() {
   return row;
 }
 async function paint(style, color) {
-  const { uri, ranges } = picked;
-  hideToolbar();
+  const { uri } = picked, inking = style === "highlight" && color != null;
+  const ranges = picked.ranges.map(r => inking ? { ...r, hand: wetHand(r.line_index) || plainHand(Math.floor(Math.random() * 1e9)) } : r);
+  if (inking) { lastInk = color; dipPen(color); }
+  const wet = wetNow();
+  hideToolbar(inking); // wet ink stays until the saved stroke is there to replace it
   getSelection().removeAllRanges();
   try {
-    const got = await api("/api/marks", "POST", { uri, style, color, ranges });
+    const [got] = await Promise.all([api("/api/marks", "POST", { uri, style, color, ranges }), ...(inking ? ranges.map(r => makePicture(color, r.hand)) : [])]);
     if (song.uri === uri) { marks = got.marks; render(); if (style === "rhyme") loadRhymes(); }
   } catch (e) { alert(e.message); }
+  if (inking && wetNow() === wet) dryUp(); // unless the next stroke has begun
 }
+$("sheet").addEventListener("pointerdown", e => { if (e.button === 0 && e.pointerType !== "touch" && lyrics?.lines?.length && !draft) pressPen(e, penColor()); });
+document.addEventListener("pointermove", movePen);
+document.addEventListener("pointercancel", () => { if (!picked) dryUp(); });
+document.addEventListener("pointerup", liftPen);
+addEventListener("scroll", drawWet, { passive: true });
+addEventListener("resize", drawWet);
 document.addEventListener("pointerup", e => { if (!$("toolbar").contains(e.target)) setTimeout(offerToolbar); });
 document.addEventListener("keyup", e => { if (e.shiftKey || e.key === "Shift") offerToolbar(); });
 
