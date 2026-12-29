@@ -1,11 +1,11 @@
 @font-face { font-family: "Shantell Sans"; src: url(/fonts/shantell-sans.woff2) format("woff2"); font-display: swap; unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 @font-face { font-family: "Shantell Sans"; src: url(/fonts/shantell-sans-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1C4-1CE, U+1D3-1D4, U+1E6-1E7, U+1EA-1EB, U+1FA-21B, U+22A-22D, U+230-233, U+237, U+259, U+2B9-2BA, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BC-20BF, U+2113; }
-/* A hand-made zine: pencil, kraft paper and tape. From the "Design" canvas; the dark version is derived from it.
+/* A notebook in sage green: white paper, pencil and tape. Spotify's logo stays plain black or white on it, as their guidelines ask.
    Album art and the Spotify logo stay straight, whole and uncovered, as Spotify's guidelines require. */
 :root {
   color-scheme: light dark;
-  --bg: #fafaf8; --panel: #fffef0; --even: #fff9db; --ink: #1a1a1a; --muted: #4a4a4a; --rule: #b9b3a4; --ruled: #cfdbe3; --margin: #e3a19a; --now: #f6dfb8;
-  --kraft: #c4a77d; --sand: #d4c4a8; --accent: #8b4513; --accent-ink: #1a1a1a; --mark: #d4c4a8; --danger: #a4281c;
+  --bg: #f7faf7; --panel: #ffffff; --even: #eff6ef; --ink: #17261e; --muted: #465549; --rule: #b3c4b7; --ruled: #d5e4da; --margin: #eaa79c; --now: #d6efdc;
+  --kraft: #93c4a4; --sand: #d5e7da; --accent: #1c6b45; --accent-ink: #17261e; --mark: #a5cdb2; --danger: #b3261e;
   --radius: 8px 40px 6px 30px / 30px 6px 40px 8px;
   --rough: 255px 15px 225px 15px / 15px 225px 15px 255px; --rough2: 15px 225px 15px 255px / 255px 15px 225px 15px;
   --hl1: #f9e27a; --hl2: #bfe6a8; --hl3: #aedcf5; --hl4: #f7c0d4; --hl5: #ffcf9e;
@@ -18,8 +18,8 @@
   --lyric: "Special Elite", "American Typewriter", "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #1b1916; --panel: #272420; --even: #302b22; --ink: #f1ebdd; --muted: #bdb5a4; --rule: #5d5647; --ruled: #3d4448; --margin: #7d4a44; --now: #4a3520;
-    --kraft: #6b5737; --sand: #4d4330; --accent: #e8a878; --accent-ink: #f1ebdd; --mark: #6b5737; --danger: #ff9c8f;
+  :root { --bg: #121714; --panel: #1b231e; --even: #212d26; --ink: #eaf3ec; --muted: #abbcb0; --rule: #46574b; --ruled: #2d3a31; --margin: #774a43; --now: #1f4630;
+    --kraft: #3f6e52; --sand: #2b4334; --accent: #86d6a6; --accent-ink: #eaf3ec; --mark: #477c5c; --danger: #ff9c8f;
     --hl1: #5f5410; --hl2: #2f5320; --hl3: #1d4d69; --hl4: #692a44; --hl5: #6b3f12;
     --ul1: #f2cf3f; --ul2: #8fd96b; --ul3: #6cc4f5; --ul4: #ff8fb8; --ul5: #ffae61;
     --rh1: #ffa59c; --rh2: #93c6ff; --rh3: #9be081; --rh4: #d6b4ff; --rh5: #ffb871; --rh6: #72dcdc; --rh7: #ff9fde; --rh8: #dfd660; }
@@ -61,7 +61,7 @@ h1.long { font-size: clamp(30px, 3.4vw, 46px); }
 h1.longer { font-size: clamp(26px, 2.6vw, 36px); }
 .title p { margin: 4px 0 0; font-size: 18px; color: var(--muted); }
 .credit { display: flex; align-items: center; gap: 14px; }
-.credit img { display: block; width: 76px; height: auto; margin: 6px 0; }
+.credit img { display: block; width: 76px; height: auto; margin: 11px 0; } /* clear space: half the icon's height */
 .scrap { position: relative; isolation: isolate; order: -1; flex: none; padding: 9px; }
 .scrap::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--sand); transform: rotate(3deg); }
 .paper::after, .card::after { content: ""; position: absolute; top: -13px; left: 38%; width: 96px; height: 26px; background: var(--kraft); opacity: .85; transform: rotate(-4deg);
