@@ -66,6 +66,30 @@ class Marks(Base):
         self.assertIn("about grief", md); self.assertIn("Highlighted (imagery): “one”", md)
         self.s.save_song_note(U, ""); self.assertEqual(self.s.search("grief"), [])
 
+    def test_colors_start_named_and_stay_as_the_user_leaves_them(self):
+        labels = lambda s: s.markup(U)["color_labels"]
+        self.assertEqual(labels(self.s), {1: "Favorite line", 3: "Wordplay", 4: "Storytelling"})
+        self.s.label_color(1, " Hook "); self.s.label_color(2, ""); self.s.label_color(3, None); self.s.label_color(4, None)
+        self.assertEqual(labels(Store(self.path)), {1: "Hook", 2: ""})
+        self.s.label_color(2, None)
+        with self.assertRaises(ValueError): self.s.label_color(1, None)
+        with self.assertRaises(ValueError): self.s.label_color(6, "x")
+
+    def test_colors_already_in_use_are_kept_when_the_list_arrives(self):
+        self.s.label_color(1, "imagery"); self.s.paint(U, "underline", 5, sel(0, 3)); self.s.paint(U, "rhyme", 2, sel(4, 7))
+        db = sqlite3.connect(self.path); db.execute("DELETE FROM choices"); db.execute("DELETE FROM color_labels WHERE color>1"); db.commit(); db.close()
+        self.assertEqual(Store(self.path).markup(U)["color_labels"], {1: "imagery", 3: "Wordplay", 4: "Storytelling", 5: ""})
+
+    def test_a_performer_is_named_from_a_line_on(self):
+        voices = lambda uri=U: [(v["line_index"], v["name"]) for v in Store(self.path).markup(uri)["voices"]]
+        self.s.name_voice(U, 4, LINE, "  Guest   One "); self.s.name_voice(U, 0, LINE, "Artist")
+        self.assertEqual(voices(), [(0, "Artist"), (4, "Guest One")]); self.assertEqual(voices(OTHER["uri"]), [])
+        self.s.paint(U, "highlight", 1, sel(0, 3)); self.assertEqual(self.s.everything()[0]["performers"][1]["name"], "Guest One")
+        self.s.name_voice(U, 4, LINE, "Two"); self.s.name_voice(U, 0, LINE, "")
+        self.assertEqual(voices(), [(4, "Two")])
+        for bad in (("x", 0), (U, -1), (U, None)):
+            with self.subTest(bad), self.assertRaises(ValueError): self.s.name_voice(*bad, LINE, "A")
+
     def test_marks_only_song_is_exported(self):
         self.s.paint(OTHER["uri"], "underline", 2, sel(0, 3))
         self.assertEqual([x["name"] for x in self.s.everything()], ["Other"])

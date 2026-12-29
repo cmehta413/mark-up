@@ -13,7 +13,7 @@ const el = (tag, cls, text) => {
 
 let now = { state: "connecting" }, nowAt = 0, epoch = 0, pending = 0; // latest reading from Spotify
 let song = null, notes = [], lyrics = null, lyricsProblem = ""; // what is on the page
-let marks = [], labels = {}, rhymes = null, devices = null, rhymeProblem = "", stats, traced = null, heard = -1; // markup on the lyrics
+let marks = [], voices = [], labels = {}, rhymes = null, devices = null, rhymeProblem = "", stats, traced = null, heard = -1; // markup on the lyrics
 let wanted = null, follow = true; // wanted: uri being shown or loaded
 let shownPen = "all", cards = [];
 let shownAt = 0, revealing = null, autoScroll = 0; // last position shown; a note to bring into view; until when scrolling is ours
@@ -108,7 +108,7 @@ async function show(uri) {
   try {
     const got = await api("/api/song?uri=" + encodeURIComponent(uri));
     if (wanted !== uri) return;
-    ({ song, notes, marks, color_labels: labels } = got);
+    ({ song, notes, marks, voices, color_labels: labels } = got);
     fillSongNote(got.song_note);
   } catch (e) {
     if (wanted === uri) { wanted = song?.uri ?? null; $("message").textContent = e.message; }
@@ -361,6 +361,7 @@ function render() {
     noteLines(n, lines).forEach((i, k) => byLine.set(i, [...(byLine.get(i) || []), { id: n.id, pen: n.pen, first: !k }]));
   }
   drawCards(shown, n => findLine(n, lines));
+  const names = voicesByLine(lines);
   drawFold();
   lines.forEach((line, i) => {
     if (!line.text) return items.push({ ms: line.ms, end: line.ms, order: 2, node: el("li", "gap"), line: true });
@@ -370,6 +371,7 @@ function render() {
     penned.append(...paintLine(line.text, i, lines));
     b.append(penned);
     b.dataset.line = i;
+    if (names.has(i)) b.dataset.voice = names.get(i); // drawn by the stylesheet, so it is never part of the lyric
     b.tabIndex = 0;
     b.setAttribute("role", "button");
     b.title = "Click to write a note, or select words to mark them";
@@ -520,8 +522,9 @@ function offerToolbar(focus) {
     row.append(el("span", "kind", name));
     for (const c of colors) {
       const b = el("button", "swatch " + cls(c), style === "rhyme" ? "a" : "");
-      b.setAttribute("aria-label", `${name} color ${c}` + (style !== "rhyme" && labels[c] ? `, ${labels[c]}` : ""));
-      b.title = style !== "rhyme" && labels[c] || `${name} color ${c}`;
+      const called = style === "rhyme" ? `${name} color ${c}` : `${name} in ${COLOR_NAMES[c].toLowerCase()}`;
+      b.setAttribute("aria-label", called + (style !== "rhyme" && labels[c] ? `, ${labels[c]}` : ""));
+      b.title = style !== "rhyme" && labels[c] || called;
       if (style !== "highlight") b.style.setProperty("--c", `var(--${style === "rhyme" ? "rh" : "ul"}${c})`);
       b.onclick = () => paint(style, c);
       row.append(b);
@@ -530,11 +533,11 @@ function offerToolbar(focus) {
     if (style === "rhyme") { add("Not a rhyme", 0); add("Reset", null); } else add("Clear", null);
     return row;
   };
-  const five = [1, 2, 3, 4, 5], last = el("div"), pair = el("button", "", "Pair with a scene");
+  const mine = myColors(), last = el("div"), pair = el("button", "", "Pair with a scene");
   pair.onclick = () => { const m = momentFrom(picked.ranges); hideToolbar(); getSelection().removeAllRanges(); pairWithScene(m); };
   last.append(pair);
-  $("toolbar").replaceChildren(group("Highlight", "highlight", five, c => "hl" + c), group("Underline", "underline", five, () => "ulsw"),
-    ...(rhymes ? [group("Rhyme", "rhyme", [1, 2, 3, 4, 5, 6, 7, 8], () => "rhsw")] : []), last);
+  $("toolbar").replaceChildren(group("Highlight", "highlight", mine, c => "hl" + c), group("Underline", "underline", mine, () => "ulsw"),
+    ...(rhymes ? [group("Rhyme", "rhyme", [1, 2, 3, 4, 5, 6, 7, 8], () => "rhsw")] : []), voiceRow(), last);
   $("toolbar").hidden = false;
   const bar = $("toolbar").getBoundingClientRect(), above = found.box.top - bar.height - 8;
   const top = above > $("player").getBoundingClientRect().bottom ? above : Math.min(found.box.bottom + 8, innerHeight - bar.height - 8);
@@ -543,6 +546,38 @@ function offerToolbar(focus) {
   if (focus) $("toolbar").querySelector("button").focus();
 }
 
+// ---- who is performing: named once, where the voice changes ----
+function voicesByLine(lines) {
+  const at = voices.map(v => [findLine(v, lines), v.name]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]);
+  return new Map(at.filter(([, name], k) => name !== at[k - 1]?.[1]));
+}
+// Names worth offering: the ones already used here, the song's artist, and guests credited in its title.
+function knownVoices() {
+  const guests = /[([\s](?:feat|ft|featuring|with)\b\.?\s+([^)\]]+)/i.exec(song.name)?.[1] || "";
+  return [...new Set([...voices.map(v => v.name), song.artist, ...guests.split(/\s*(?:,(?!\s*the\b)|&|\band\b)\s*/i)].map(n => (n || "").trim()).filter(Boolean))].slice(0, 6);
+}
+async function nameVoice(name) {
+  const { uri, ranges: [{ line_index, line_text }] } = picked;
+  hideToolbar();
+  getSelection().removeAllRanges();
+  try {
+    const got = await api("/api/voice", "PUT", { uri, line_index, line_text, name });
+    if (song.uri === uri) { voices = got.voices; render(); }
+  } catch (e) { alert(e.message); }
+}
+function voiceRow() {
+  const row = el("div"), here = voices.find(v => v.line_index === picked.ranges[0].line_index);
+  const add = (text, run) => { const b = el("button", "", text); b.onclick = run; row.append(b); return b; };
+  row.append(el("span", "kind", "Performer"));
+  for (const name of knownVoices()) {
+    const b = add(name, () => nameVoice(name));
+    b.title = `${name} performs from this line on`;
+    b.setAttribute("aria-pressed", here?.name === name);
+  }
+  add("Someone else…", () => { const name = prompt("Who performs from this line on?"); if (name?.trim()) nameVoice(name); });
+  if (here) add("Clear", () => nameVoice(""));
+  return row;
+}
 async function paint(style, color) {
   const { uri, ranges } = picked;
   hideToolbar();
@@ -566,20 +601,34 @@ function pairWithScene(moment) {
   collections.add({ uri: song.uri, name: song.name, artist: song.artist, ...moment });
 }
 
-function drawKey() {
-  $("key").replaceChildren(...[1, 2, 3, 4, 5].map(c => {
-    const label = el("label"), sw = el("span", "swatch hl" + c), input = el("input");
-    input.value = labels[c] || "";
-    input.placeholder = "e.g. wordplay";
+const COLOR_NAMES = [, "Yellow", "Purple", "Blue", "Pink", "Orange"];
+const COLOR_IDEAS = [, "Favorite line", "Double meaning", "Wordplay", "Storytelling", "Look up later"];
+const myColors = () => [1, 2, 3, 4, 5].filter(c => c in labels);
+async function setColor(c, label) {
+  try { await api("/api/color-label", "PUT", { color: c, label }); } catch (e) { return alert(e.message); }
+  if (label == null) delete labels[c]; else labels[c] = label.trim();
+  render();
+  return true;
+}
+// The user's own list: rename any color, take it off, or add one until all five are in use.
+function drawKey(focus) {
+  const mine = myColors(), next = [1, 2, 3, 4, 5].find(c => !(c in labels)), add = el("button", "", "Add a color");
+  $("key").replaceChildren(...mine.map(c => {
+    const row = el("div"), input = el("input"), remove = el("button", "act", "Remove");
+    input.value = labels[c];
+    input.placeholder = `e.g. ${COLOR_IDEAS[c]}`;
     input.maxLength = 60;
-    input.setAttribute("aria-label", `Meaning of color ${c}`);
-    input.onchange = async () => {
-      try { await api("/api/color-label", "PUT", { color: c, label: input.value }); labels[c] = input.value.trim(); render(); }
-      catch (e) { alert(e.message); }
-    };
-    label.append(sw, input);
-    return label;
-  }));
+    input.setAttribute("aria-label", `What ${COLOR_NAMES[c].toLowerCase()} means`);
+    input.onchange = () => setColor(c, input.value);
+    remove.hidden = mine.length < 2;
+    remove.title = "Takes it off this list. Lyrics already marked keep their color.";
+    remove.setAttribute("aria-label", "Remove " + COLOR_NAMES[c].toLowerCase());
+    remove.onclick = async () => { if (await setColor(c, null)) { drawKey(); $("key").querySelector("input").focus(); } };
+    row.append(el("span", "swatch hl" + c), input, remove);
+    if (focus === c) requestAnimationFrame(() => input.focus());
+    return row;
+  }), ...(next ? [add] : []));
+  add.onclick = async () => { if (await setColor(next, "")) drawKey(next); };
 }
 // Everything that needs explaining lives in here, closed until it is wanted.
 $("open-settings").onclick = () => {
@@ -611,8 +660,8 @@ async function saveSongNote() {
 $("song-note").oninput = () => { $("song-note-state").textContent = ""; clearTimeout(songNoteTimer); songNoteTimer = setTimeout(saveSongNote, 700); };
 $("song-note").onblur = saveSongNote;
 
-// ---- rhymes: off until switched on ----
-let showRhymes = localStorage.getItem("rhymes") === "on";
+// ---- rhymes: on until switched off ----
+let showRhymes = localStorage.getItem("rhymes") !== "off";
 $("rhymes-on").checked = showRhymes;
 $("rhymes-on").onchange = () => {
   showRhymes = $("rhymes-on").checked;
@@ -640,8 +689,8 @@ $("sheet").addEventListener("pointerover", e => {
 $("sheet").addEventListener("pointerleave", () => trace(null));
 $("sheet").addEventListener("pointerdown", () => trace(null));
 
-// ---- repetition, similes and ad-libs, found in devices.py: off until switched on ----
-let showDevices = localStorage.getItem("devices") === "on";
+// ---- repetition, similes and ad-libs, found in devices.py: on until switched off ----
+let showDevices = localStorage.getItem("devices") !== "off";
 const hiddenKinds = new Set((localStorage.getItem("devices-hidden") || "").split(" ").filter(Boolean));
 $("devices-on").checked = showDevices;
 $("devices-on").onchange = () => {
