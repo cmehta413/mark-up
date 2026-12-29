@@ -1,12 +1,12 @@
 @font-face { font-family: "Shantell Sans"; src: url(/fonts/shantell-sans.woff2) format("woff2"); font-display: swap; unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 @font-face { font-family: "Shantell Sans"; src: url(/fonts/shantell-sans-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1C4-1CE, U+1D3-1D4, U+1E6-1E7, U+1EA-1EB, U+1FA-21B, U+22A-22D, U+230-233, U+237, U+259, U+2B9-2BA, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BC-20BF, U+2113; }
-/* A notebook in sage green: natural white paper, pencil and tape. Spotify's logo stays plain black or white on it, as their guidelines ask.
+/* A notebook in tea green: natural white paper, pencil and tape. Spotify's logo stays plain black or white on it, as their guidelines ask.
    Album art and the Spotify logo stay straight, whole and uncovered, as Spotify's guidelines require. */
 /* One look, whatever the computer is set to. */
 :root {
   color-scheme: light;
-  --bg: #ebf2ec; --panel: #f9fcf5; --even: #f0f6ea; --ink: #17261e; --muted: #465549; --rule: #b3c4b7; --ruled: #d5e4da; --margin: #eaa79c; --now: #d6efdc;
-  --kraft: #93c4a4; --sand: #d5e7da; --accent: #1c6b45; --accent-ink: #17261e; --mark: #a5cdb2; --danger: #b3261e;
+  --bg: #d9e8c8; --panel: #eaf2e1; --even: #e2eed6; --ink: #17261e; --muted: #465549; --rule: #9db598; --ruled: #bdd0b2; --margin: #eaa79c; --now: #e8f1de;
+  --kraft: #a4bc9e; --sand: #ccddbe; --accent: #1c6b45; --accent-ink: #17261e; --mark: #b3c8aa; --danger: #b3261e;
   --radius: 8px 40px 6px 30px / 30px 6px 40px 8px;
   --rough: 255px 15px 225px 15px / 15px 225px 15px 255px; --rough2: 15px 225px 15px 255px / 255px 15px 225px 15px;
   --hl1: #f9e27a; --hl2: #e0d0fa; --hl3: #bfe4f8; --hl4: #fbd6e3; --hl5: #ffcf9e;
