@@ -1,28 +1,22 @@
 @font-face { font-family: "Shantell Sans"; src: url(/fonts/shantell-sans.woff2) format("woff2"); font-display: swap; unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 @font-face { font-family: "Shantell Sans"; src: url(/fonts/shantell-sans-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1C4-1CE, U+1D3-1D4, U+1E6-1E7, U+1EA-1EB, U+1FA-21B, U+22A-22D, U+230-233, U+237, U+259, U+2B9-2BA, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BC-20BF, U+2113; }
-/* A notebook in sage green: white paper, pencil and tape. Spotify's logo stays plain black or white on it, as their guidelines ask.
+/* A notebook in tea green: cream paper, pencil and tape. Spotify's logo stays plain black or white on it, as their guidelines ask.
    Album art and the Spotify logo stay straight, whole and uncovered, as Spotify's guidelines require. */
+/* One look, whatever the computer is set to. */
 :root {
-  color-scheme: light dark;
-  --bg: #f7faf7; --panel: #ffffff; --even: #eff6ef; --ink: #17261e; --muted: #465549; --rule: #b3c4b7; --ruled: #d5e4da; --margin: #eaa79c; --now: #d6efdc;
-  --kraft: #93c4a4; --sand: #d5e7da; --accent: #1c6b45; --accent-ink: #17261e; --mark: #a5cdb2; --danger: #b3261e;
+  color-scheme: light;
+  --bg: #d9e8c8; --panel: #eaf2e1; --even: #e2eed6; --ink: #17261e; --muted: #465549; --rule: #9db598; --ruled: #bdd0b2; --margin: #eaa79c; --now: #e8f1de;
+  --kraft: #a4bc9e; --sand: #ccddbe; --accent: #1c6b45; --accent-ink: #17261e; --mark: #b3c8aa; --danger: #b3261e;
   --radius: 8px 40px 6px 30px / 30px 6px 40px 8px;
   --rough: 255px 15px 225px 15px / 15px 225px 15px 255px; --rough2: 15px 225px 15px 255px / 255px 15px 225px 15px;
-  --hl1: #f9e27a; --hl2: #bfe6a8; --hl3: #aedcf5; --hl4: #f7c0d4; --hl5: #ffcf9e;
-  --ul1: #b38a00; --ul2: #3f8a1d; --ul3: #1477b3; --ul4: #c22f6b; --ul5: #c65d00;
+  --hl1: #f9e27a; --hl2: #e0d0fa; --hl3: #bfe4f8; --hl4: #fbd6e3; --hl5: #ffcf9e;
+  --ul1: #b38a00; --ul2: #7d4bc8; --ul3: #1477b3; --ul4: #c22f6b; --ul5: #c65d00;
   --rh1: #b3261e; --rh2: #0b5cab; --rh3: #296e0f; --rh4: #8a2be0; --rh5: #964a00; --rh6: #00696e; --rh7: #a81579; --rh8: #5f5a00;
   /* Four jobs, four voices: headings, what you write, lyrics, and controls (plain, so small text stays easy to read). */
   --title: "Shantell Sans", "Chalkboard SE", sans-serif;
   --hand: "Shantell Sans", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif;
   --ui: system-ui, sans-serif;
   --lyric: "Special Elite", "American Typewriter", "Courier New", monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #121714; --panel: #1b231e; --even: #212d26; --ink: #eaf3ec; --muted: #abbcb0; --rule: #46574b; --ruled: #2d3a31; --margin: #774a43; --now: #1f4630;
-    --kraft: #3f6e52; --sand: #2b4334; --accent: #86d6a6; --accent-ink: #eaf3ec; --mark: #477c5c; --danger: #ff9c8f;
-    --hl1: #5f5410; --hl2: #2f5320; --hl3: #1d4d69; --hl4: #692a44; --hl5: #6b3f12;
-    --ul1: #f2cf3f; --ul2: #8fd96b; --ul3: #6cc4f5; --ul4: #ff8fb8; --ul5: #ffae61;
-    --rh1: #ffa59c; --rh2: #93c6ff; --rh3: #9be081; --rh4: #d6b4ff; --rh5: #ffb871; --rh6: #72dcdc; --rh7: #ff9fde; --rh8: #dfd660; }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -115,14 +109,15 @@ body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none
 .hint:empty { display: none; }
 .corrections { padding: 0; list-style: none; }
 .corrections li { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-.key { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
-.key label { display: flex; align-items: center; gap: 8px; }
-.key input { min-width: 0; width: 100%; }
+.key { display: grid; justify-items: start; gap: 8px; }
+.key div { display: flex; align-items: center; gap: 10px; width: min(100%, 420px); }
+.key input { flex: 1; min-width: 0; }
 .swatch { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 6px; }
 
 .paper { position: relative; isolation: isolate; padding: 26px clamp(10px, 2.4vw, 36px) 48px; background: var(--panel); border: 2px solid var(--ink); border-radius: var(--rough2); }
 .paper::before { content: ""; position: absolute; z-index: -1; inset: 12px -10px -14px 12px; background: var(--kraft); transform: rotate(.3deg); }
-.paper { background: none; }
+/* The lyric sheet is the warm cream of Europe's laid paper. */
+.paper { --panel: #faf3e0; --even: #f2e8cf; --ruled: #dcdcc4; background: none; }
 .sheet { position: relative; margin: 0; padding: 0; list-style: none; }
 .sheet::before { content: ""; position: absolute; z-index: -1; inset: -26px calc(-1 * clamp(10px, 2.4vw, 36px)) -48px; background: var(--panel); border-radius: var(--rough2); }
 .row { display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) auto; column-gap: 14px; align-items: baseline; }
@@ -152,6 +147,9 @@ body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none
 .head-row { padding-top: 18px; }
 .head-row h2 { grid-column: 3 / -1; font-size: 26px; }
 .card p, .penned, .pen, #song-note, #body, .none, .hit .note { font-family: var(--hand); }
+/* Who is performing, once, where the voice changes. */
+.line[data-voice]::before { content: attr(data-voice); margin-right: 14px; color: var(--accent); font: 700 17px/1.3 var(--hand); white-space: nowrap; }
+.toolbar button[aria-pressed=true] { background: var(--sand); }
 .line .penned { font-family: inherit; }
 .note { padding: 0; border: 0; border-radius: 0; background: none; color: var(--accent); text-align: left; text-transform: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 .note:hover { background: none; color: var(--ink); }

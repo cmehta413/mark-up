@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS marks(id INTEGER PRIMARY KEY AUTOINCREMENT, uri TEXT 
   line_index INTEGER NOT NULL, line_text TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL,
   style TEXT NOT NULL, color INTEGER NOT NULL, updated_at REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS marks_uri ON marks(uri);
+-- Who performs from a line on, until the next name.
+CREATE TABLE IF NOT EXISTS voices(uri TEXT NOT NULL REFERENCES songs(uri), line_index INTEGER NOT NULL, line_text TEXT NOT NULL,
+  name TEXT NOT NULL, PRIMARY KEY(uri, line_index));
 CREATE TABLE IF NOT EXISTS color_labels(color INTEGER PRIMARY KEY, label TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS collections(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, updated_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS pairings(id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -34,6 +37,8 @@ CREATE TABLE IF NOT EXISTS corrections(scope TEXT NOT NULL, word TEXT NOT NULL, 
 SONG = ("uri", "name", "artist", "album", "artwork", "duration_ms")
 # A "rhyme" mark is the user's own rhyme colour; colour 0 means "not a rhyme".
 COLORS = {"highlight": range(1, 6), "underline": range(1, 6), "rhyme": range(0, 9)}
+# The colours a new notebook starts with. A colour is on the user's list while it has a row, even with an empty name.
+STARTERS = {1: "Favorite line", 3: "Wordplay", 4: "Storytelling"}
 PENS = ("meaning", "rhyme", "sound", "question")  # what a note is about; section labels have none
 SCENE = ("film", "scene", "film_time", "link", "idea")
 
@@ -73,6 +78,10 @@ class Store:
             if "pen" not in [r["name"] for r in db.execute("PRAGMA table_info(notes)")]:  # notes from before pens
                 db.execute("ALTER TABLE notes ADD COLUMN pen TEXT NOT NULL DEFAULT ''")
                 db.execute("UPDATE notes SET pen=CASE kind WHEN 'lyric' THEN 'meaning' WHEN 'sound' THEN 'sound' ELSE '' END")
+            if not db.execute("SELECT 1 FROM choices WHERE name='colors'").fetchone():
+                db.executemany("INSERT OR IGNORE INTO color_labels VALUES(?,?)", STARTERS.items())
+                db.execute("INSERT OR IGNORE INTO color_labels SELECT DISTINCT color, '' FROM marks WHERE style!='rhyme'")
+                db.execute("INSERT INTO choices VALUES('colors','started')")
 
     @contextlib.contextmanager
     def _db(self):
@@ -171,7 +180,9 @@ class Store:
             note = db.execute("SELECT body FROM song_notes WHERE uri=?", (uri,)).fetchone()
             marks = db.execute("SELECT * FROM marks WHERE uri=? ORDER BY line_index, start, id", (uri,))
             labels = db.execute("SELECT color, label FROM color_labels")
+            voices = db.execute("SELECT line_index, line_text, name FROM voices WHERE uri=? ORDER BY line_index", (uri,))
             return {"song_note": note["body"] if note else "", "marks": [dict(m) for m in marks],
+                    "voices": [dict(v) for v in voices],
                     "color_labels": {r["color"]: r["label"] for r in labels}}
 
     def save_song_note(self, uri, body):
@@ -184,15 +195,28 @@ class Store:
             else:
                 db.execute("DELETE FROM song_notes WHERE uri=?", (uri,))
 
-    def label_color(self, color, label):
-        if color not in COLORS["highlight"]:
-            raise ValueError("Unknown color")
-        label = str(label or "").strip()[:60]
+    def name_voice(self, uri, line_index, line_text, name):
+        """Says who performs from this line on. An empty name takes it away."""
+        if not self.song(uri):
+            raise ValueError("Unknown song")
+        line, name = _whole(line_index, "Line"), " ".join(str(name or "").split())[:40]
         with self._db() as db:
-            if label:
-                db.execute("INSERT OR REPLACE INTO color_labels VALUES(?,?)", (color, label))
+            if name:
+                db.execute("INSERT OR REPLACE INTO voices VALUES(?,?,?,?)", (uri, line, str(line_text or ""), name))
             else:
+                db.execute("DELETE FROM voices WHERE uri=? AND line_index=?", (uri, line))
+
+    def label_color(self, color, label):
+        """Adds a colour to the user's list or renames it. A label of None takes it off; marks already made keep it."""
+        if isinstance(color, bool) or color not in COLORS["highlight"]:
+            raise ValueError("Unknown color")
+        with self._db() as db:
+            if label is not None:
+                db.execute("INSERT OR REPLACE INTO color_labels VALUES(?,?)", (color, str(label).strip()[:60]))
+            elif db.execute("SELECT 1 FROM color_labels WHERE color!=?", (color,)).fetchone():
                 db.execute("DELETE FROM color_labels WHERE color=?", (color,))
+            else:
+                raise ValueError("Keep at least one color")
 
     def paint(self, uri, style, color, ranges):
         """Sets one style on some stretches of lyrics, replacing that style there. Colour None clears it."""
@@ -404,6 +428,7 @@ class Store:
         songs += [{**self.song(u), "notes": [], "song_note": ""} for u in marked if u not in known]
         for song in songs:
             extra = self.markup(song["uri"])
+            song["performers"] = extra["voices"]
             song["marks"] = [{**{k: m[k] for k in ("line_index", "line_text", "start", "end", "style", "color")},
                               "text": cut(m["line_text"], m["start"], m["end"]),
                               "meaning": extra["color_labels"].get(m["color"], "") if m["style"] != "rhyme" else ""}

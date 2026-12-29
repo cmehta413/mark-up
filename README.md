@@ -17,7 +17,6 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.jpg">
   <img alt="Mark Up following a song. Lyrics are on the left and notes on the right, with a bar between them. The line being heard is outlined, rhyming words share a colored bubble, and a strip at the top spells out the rhyme scheme." src="docs/images/hero.jpg">
 </picture>
 
@@ -80,13 +79,15 @@ The page has two halves: **Lyrics** on the left and **Notes** on the right. Drag
 
 ### Write on the lyrics
 
-Click any line to scribble on it, and say whether the note is about meaning, rhyme, sound or a question. Highlight and underline words in colors you name yourself. Notes sit beside the song, and you write them there too, so the lyrics stay in view.
+Click any line to scribble on it, and say whether the note is about meaning, rhyme, sound or a question. Highlight and underline words in colors that mean something to you: start from the named ones in **Settings**, rename them, and add up to five. Notes sit beside the song, and you write them there too, so the lyrics stay in view.
 
 <img alt="Writing a note beside the lyrics, with a choice of four pens: meaning, rhyme, sound and question." src="docs/images/notes.jpg">
 
+On songs with several voices, name the performer where the voice changes. The name shows once, at the start of that line. You set it yourself, because neither Spotify nor the lyrics service says who performs which line.
+
 ### See how it rhymes
 
-Turn on **Show rhymes** and words that rhyme share a color, including slant, internal and multisyllabic rhymes. The strip at the top spells out the scheme line by line as the song plays. **Rhyme stats** shows how dense the rhymes are and where they peak.
+Words that rhyme share a color, including slant, internal and multisyllabic rhymes. The strip at the top spells out the scheme line by line as the song plays. **Rhyme stats** shows how dense the rhymes are and where they peak.
 
 <img alt="Rhyme stats: rhyme density, end rhymes, internal rhymes per line, rhyme patterns and lengths, and a chart through the song." src="docs/images/stats.jpg">
 
@@ -94,7 +95,7 @@ It is a good guide, not the last word: most rhymes it colors are right, but it m
 
 ### Spot repetition, similes and ad-libs
 
-Turn on **Show wordplay**, and refrains, anaphora, alliteration, similes, ad-libs and more get a small sign beside the line. Point at one to see what it is.
+Refrains, anaphora, alliteration, similes, ad-libs and more get a small sign beside the line. Point at one to see what it is. Both this and the rhymes are on at first; untick **Show wordplay** or **Show rhymes** to hide them.
 
 <img alt="A small sign beside a lyric line, explained in a tooltip as a simile." src="docs/images/wordplay.jpg">
 
@@ -112,13 +113,14 @@ Turn on **Show wordplay**, and refrains, anaphora, alliteration, similes, ad-lib
 | Highlight, underline, change a rhyme color or pair with a scene | Select the words |
 | Note several lines as they play | **Start a note**, then **Finish note** |
 | Note a sound or a stretch of music | Drag across the timeline |
+| Say who is performing | Select words in the line where the voice changes, then pick a name under **Performer**. It holds until the next name |
 | Label a verse or chorus | Do the same, then tick **Section label** |
 | Jump to a moment | Click any time, or the timeline |
 | Write about the whole song | Use the box at the top of **Notes**; it saves as you type |
 | Give the lyrics or notes more room | Drag the bar between them. Double-click it to reset, or drag it far right to minimize the notes |
 | Hide or show the notes | **Minimize**, then **Show notes** |
 | Change the accent, how strict it is, or your color names | **Settings** |
-| Fix a word that is said differently | Turn on **Show rhymes**, then **Settings > Correct how a word sounds** |
+| Fix a word that is said differently | **Settings > Correct how a word sounds** |
 | Share a collection | Open it, then **Share**. Friends add it with **Collections > Add a shared collection** |
 | Find or export your notes | **All notes**, then search, or export to Markdown or JSON |
 
@@ -155,7 +157,7 @@ Two outside services are asked for information:
 | Service | What it receives | What for |
 |---|---|---|
 | [LRCLIB](https://lrclib.net) | The song's title, artist, album and length | Lyrics |
-| [MusicBrainz](https://musicbrainz.org) | The artist's name, only with **Show rhymes** on | Suggesting an accent from where they were born. It is never applied by itself, and each answer is kept for 90 days. |
+| [MusicBrainz](https://musicbrainz.org) | The artist's name, while **Show rhymes** is on, as it is at first | Suggesting an accent from where they were born. It is never applied by itself, and each answer is kept for 90 days. |
 
 Covers load from Spotify, as they do in the app. The optional library talks to Spotify directly.
 
@@ -163,7 +165,7 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 
 *Work in progress. Every version is scored the same way, so changes for better or worse show up here.*
 
-**In short, for 1.5.0:** on artists it had not learned from, about 86% of the rhymes it colors match a researcher's marks, and it finds about 70% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
+**In short, for 1.5.0 and 1.6.0, which find rhymes the same way:** on artists it had not learned from, about 86% of the rhymes it colors match a researcher's marks, and it finds about 70% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
 **How the releases compare.** All were run on the same material on 28 and 29 Dec 2026. Each cell shows right / found.
 

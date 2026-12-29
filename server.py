@@ -132,6 +132,9 @@ class Handler(BaseHTTPRequestHandler):
             case ("POST", "/api/marks"):
                 s.store.paint(data.get("uri"), data.get("style"), data.get("color"), data.get("ranges"))
                 self.reply(s.store.markup(data["uri"]))
+            case ("PUT", "/api/voice"):
+                s.store.name_voice(data.get("uri"), data.get("line_index"), data.get("line_text"), data.get("name"))
+                self.reply(s.store.markup(data["uri"]))
             case ("PUT", "/api/color-label"):
                 s.store.label_color(data.get("color"), data.get("label"))
                 self.reply({"ok": True})
