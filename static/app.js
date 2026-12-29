@@ -245,6 +245,7 @@ function paintLine(text, i, lines) {
   return pieces;
 }
 
+const capital = s => s[0].toUpperCase() + s.slice(1);
 const PENS = ["meaning", "rhyme", "sound", "question"];
 function smallButton(text, action, says) {
   const b = el("button", "act", text);
@@ -264,7 +265,7 @@ async function tearOff(note) {
 }
 function drawCards(shown, lineOf) {
   $("pens").replaceChildren(...["all", ...PENS].map(p => {
-    const b = el("button", "pen", p === "all" ? "all pens" : p);
+    const b = el("button", "pen", p === "all" ? "All pens" : capital(p));
     b.setAttribute("aria-pressed", shownPen === p);
     b.onclick = () => { shownPen = p; render(); [...$("pens").children].find(c => c.textContent === b.textContent).focus(); };
     return b;
@@ -272,11 +273,11 @@ function drawCards(shown, lineOf) {
   const order = n => n.start_ms ?? (lineOf(n) < 0 ? Infinity : 1e9 + lineOf(n));
   cards = [...shown].sort((a, b) => order(a) - order(b) || a.id - b.id).map((note, k) => {
     const covered = noteLines(note, lyrics?.lines || []), line = covered[0] ?? -1, card = el("article", "card" + (k % 2 ? " even" : "")), top = el("div", "card-top");
-    top.append(el("span", "penned " + note.pen, note.pen), smallButton("Edit", () => compose({ ...note }), "Edit this note"),
+    top.append(el("span", "penned " + note.pen, capital(note.pen)), smallButton("Edit", () => compose({ ...note }), "Edit this note"),
       smallButton("Tear off", () => tearOff(note), "Tear off this note"));
     const words = (note.line_text || "").split(" ");
     const where = note.kind !== "lyric" ? clock(note.start_ms) + (note.end_ms != null ? "–" + clock(note.end_ms) : "")
-      : (line < 0 ? "" : lineNames(covered) + ": ") + words.slice(0, 4).join(" ") + (words.length > 4 ? "…" : "");
+      : (line < 0 ? "" : capital(lineNames(covered)) + ": ") + words.slice(0, 4).join(" ") + (words.length > 4 ? "…" : "");
     const go = textLink(where, () => {
       if (note.kind !== "lyric") return jump(note.start_ms);
       userScrolled = performance.now() + 6000;
@@ -659,7 +660,7 @@ function drawMarked() {
   const means = c => labels[c] || COLOR_NAMES[c], pick = el("div", "pens"), table = el("table"), head = el("tr"), body = el("tbody");
   if (!all.length) return $("marked").replaceChildren(el("p", "hint", "Nothing highlighted yet. Select words in the lyrics, then pick a color."));
   for (const c of [0, ...used]) {
-    const b = el("button", "pen", c ? means(c) : "all colors");
+    const b = el("button", "pen", c ? means(c) : "All colors");
     b.setAttribute("aria-pressed", shownColor === c);
     b.onclick = () => { shownColor = c; drawMarked(); $("marked").querySelector(".pen[aria-pressed=true]").focus(); };
     pick.append(b);
@@ -783,14 +784,14 @@ function drawDevices(problem = "") {
   const rows = Object.entries(devices.kinds).flatMap(([kind, [sign, name, what]]) => {
     const n = new Set(devices.spans.filter(d => d.kind === kind).map(d => d.group)).size;
     if (!n) return [];
-    const label = el("label"), box = el("input"), sample = el("span", "dv dv-" + kind, name);
+    const label = el("label"), box = el("input"), sample = el("span", "dv dv-" + kind, capital(name));
     box.type = "checkbox"; box.checked = !hiddenKinds.has(kind);
     box.onchange = () => {
       hiddenKinds[box.checked ? "delete" : "add"](kind);
       localStorage.setItem("devices-hidden", [...hiddenKinds].join(" "));
       render();
     };
-    label.append(box, el("span", "sign", sign), sample, el("span", "hint", `${what} (${n})`));
+    label.append(box, el("span", "sign", sign), sample, el("span", "hint", `${capital(what)} (${n})`));
     return [label];
   });
   $("devices").replaceChildren(...rows.length ? [...rows, el("p", "hint", "R for a refrain line and a sound between slashes, like /p/, are standard signs. The others are this app’s shorthand: R1 and R2 are different repeated lines, a is the repeated words, … is the rest of the line. Puns, punchlines and double meanings depend on meaning, so mark those in your own notes.")] : [el("p", "hint", "None found in this song.")]);
@@ -811,7 +812,7 @@ function deviceTags(i) {
 function explain(d) {
   const all = devices.spans.filter(o => o.group === d.group), [, name, what] = devices.kinds[d.kind];
   const extra = d.kind === "refrain" ? `, ${all.indexOf(d) + 1} of ${all.length}` : ["simile", "alliteration", "adlib"].includes(d.kind) ? "" : ` ×${d.count}`;
-  return [name + extra, what];
+  return [capital(name) + extra, capital(what)];
 }
 // Lights up everything in these patterns and explains them beside `near`.
 function light(found, near) {

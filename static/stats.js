@@ -52,9 +52,9 @@ export function drawStats(box, stats, lines, jump) {
   if (!stats) return box.replaceChildren(el("p", "hint", "There aren’t enough lyrics to count."));
   const t = stats.typical, p = stats.pattern, figures = el("div", "figures");
   figures.append(
-    figure(percent(stats.density), "rhyme density: syllables that rhyme", `${percent(t.density[0])} to ${percent(t.density[1])}`),
-    figure(percent(stats.endings / stats.bars), `of lines have an end rhyme (${stats.endings} of ${stats.bars})`, `${percent(t.endings[0])} to ${percent(t.endings[1])}`),
-    figure(stats.inside.toFixed(1), "rhyming words or phrases before the line’s end, per line", `${t.inside[0].toFixed(1)} to ${t.inside[1].toFixed(1)}`));
+    figure(percent(stats.density), "Rhyme density: syllables that rhyme", `${percent(t.density[0])} to ${percent(t.density[1])}`),
+    figure(percent(stats.endings / stats.bars), `Lines with an end rhyme (${stats.endings} of ${stats.bars})`, `${percent(t.endings[0])} to ${percent(t.endings[1])}`),
+    figure(stats.inside.toFixed(1), "Rhyming words or phrases before the line’s end, per line", `${t.inside[0].toFixed(1)} to ${t.inside[1].toFixed(1)}`));
   const words = [];
   const list = (title, found, more = 0) => {
     if (!found.length) return;
