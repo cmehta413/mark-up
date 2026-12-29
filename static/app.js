@@ -282,11 +282,34 @@ function drawCards(shown, lineOf) {
   $("cards").replaceChildren(...(cards.length ? cards.map(c => c.node) : [el("p", "none", shownPen === "all"
     ? "Nothing here yet. Pick a line and start one." : "Nothing in this pen yet. Pick a line and start one.")]));
 }
+// The column can be minimized to one button. Writing a note opens it for as long as that takes.
+const wide = matchMedia("(min-width: 861px)");
+let folded = localStorage.getItem("notes-folded") === "on";
+function drawFold() {
+  const small = folded && !(draft && wide.matches), n = notes.filter(n => n.kind !== "section").length;
+  $("margins").classList.toggle("folded", small);
+  $("margins").classList.toggle("writing", !!draft);
+  $("fold-notes").textContent = small ? `Show notes (${n})` : "Minimize";
+  $("fold-notes").setAttribute("aria-expanded", !small);
+}
+function fold(on) { folded = on; localStorage.setItem("notes-folded", on ? "on" : "off"); drawFold(); }
+$("fold-notes").onclick = () => keepPlace(() => fold(!folded));
+wide.onchange = drawFold;
+// Lines wrap differently when the column comes or goes. Keep the one being read where it is.
+function keepPlace(change, at) {
+  const top = $("player").getBoundingClientRect().bottom, seen = r => r.line && r.node.getBoundingClientRect();
+  const row = rows.find(r => r.line && r.at === at) || rows.find(r => seen(r) && seen(r).top >= top);
+  const before = row?.node.getBoundingClientRect().top;
+  change();
+  const moved = row && before < innerHeight ? row.node.getBoundingClientRect().top - before : 0;
+  if (moved) { autoScroll = performance.now() + 500; scrollBy({ top: moved, behavior: "instant" }); }
+}
 // Brings a note's card into view and lights it for a moment; toLine also goes to the lyric it is about.
 function showNote(id, toLine = true) {
   if (!cards.some(c => c.id === id)) { shownPen = "all"; render(); }
   const card = cards.find(c => c.id === id), box = $("cards");
   if (!card) return;
+  if (folded) keepPlace(() => fold(false));
   userScrolled = performance.now() + 10000;
   const line = toLine && rows.find(r => r.line && r.at === card.covered[0]);
   if (line) line.node.scrollIntoView({ block: "center" });
@@ -304,6 +327,7 @@ function render() {
     noteLines(n, lines).forEach((i, k) => byLine.set(i, [...(byLine.get(i) || []), { id: n.id, pen: n.pen, first: !k }]));
   }
   drawCards(shown, n => findLine(n, lines));
+  drawFold();
   lines.forEach((line, i) => {
     if (!line.text) return items.push({ ms: line.ms, end: line.ms, order: 2, node: el("li", "gap"), line: true });
     const own = byLine.get(i) || [], begin = own.filter(n => n.first), li = el("li", "row lyric" + (own.length ? " noted" : ""));
@@ -878,7 +902,8 @@ function compose(next) {
   $("body").value = draft.body || "";
   $("delete").hidden = !draft.id;
   $("problem").textContent = "";
-  $("composer").hidden = false;
+  if (wide.matches) closePanels(); // they would cover the form
+  keepPlace(() => { $("composer").hidden = false; drawFold(); }, covered[0]);
   $("body").focus({ preventScroll: true });
   clearOfForm(covered[0]);
   setTimeout(() => { if (draft) clearOfForm(covered[0]); }, 350); // a scroll that was still gliding can undo the first move
@@ -886,7 +911,7 @@ function compose(next) {
 }
 function clearOfForm(at) {
   const shown = rows.find(r => r.line && r.at === at)?.node.getBoundingClientRect();
-  const top = $("player").getBoundingClientRect().bottom, floor = $("composer").getBoundingClientRect().top;
+  const top = $("player").getBoundingClientRect().bottom, floor = wide.matches ? innerHeight : $("composer").getBoundingClientRect().top;
   if (shown && (shown.bottom > floor || shown.top < top)) { autoScroll = performance.now() + 500; scrollBy({ top: shown.top - top - Math.max(8, (floor - top - shown.height) / 2), behavior: "instant" }); }
 }
 // After a note is saved or dropped, the keyboard goes back to the line it was about.
@@ -894,7 +919,7 @@ function returnTo(line) { ($("sheet").querySelector(`[data-line="${line}"]`) || 
 function closeComposer() {
   const line = draft?.line_index;
   draft = null;
-  $("composer").hidden = true;
+  keepPlace(() => { $("composer").hidden = true; drawFold(); }, line);
   for (const r of rows) r.node.classList.remove("picked");
   $("range").hidden = true;
   status();
@@ -930,7 +955,7 @@ $("composer").onsubmit = async event => {
     }
     closeComposer();
     await reloadNotes(uri);
-    if (song?.uri === uri) { if (saved && notes.some(n => n.id === saved && n.kind !== "section")) showNote(saved, false); returnTo(line_index); }
+    if (song?.uri === uri) { if (saved && !folded && notes.some(n => n.id === saved && n.kind !== "section")) showNote(saved, false); returnTo(line_index); }
   } catch (e) { $("problem").textContent = e.message; }
   saving = false;
 };

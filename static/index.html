@@ -98,7 +98,42 @@
   <div id="paper" class="paper" hidden><ol id="sheet" class="sheet"></ol></div>
   </div>
   <section id="margins" class="margins" aria-labelledby="margins-title" hidden>
-    <h2 id="margins-title">In the margins</h2>
+    <div class="margins-head">
+      <h2 id="margins-title">In the margins</h2>
+      <button id="fold-notes" aria-expanded="true">Minimize</button>
+    </div>
+    <form id="composer" class="composer" aria-label="Write a note" hidden>
+      <div class="composer-in">
+        <h2 id="scribble"></h2>
+        <p id="about" class="about"></p>
+        <div id="times" class="times">
+          <span id="from-to">
+          <label>From <input id="from" inputmode="numeric" autocomplete="off"></label>
+          <button type="button" id="from-now">Now</button>
+          <label>To <input id="to" inputmode="numeric" autocomplete="off" placeholder="–"></label>
+          <button type="button" id="to-now">Now</button>
+          </span>
+          <label><input type="checkbox" id="is-section"> Section label</label>
+        </div>
+        <label class="sr" for="body">Note</label>
+        <textarea id="body" rows="3" placeholder="What’s going on here?"></textarea>
+        <fieldset id="which-pen">
+          <legend>What kind of note is this?</legend>
+          <label><input type="radio" name="pen" value="meaning">Meaning</label>
+          <label><input type="radio" name="pen" value="rhyme">Rhyme</label>
+          <label><input type="radio" name="pen" value="sound">Sound</label>
+          <label><input type="radio" name="pen" value="question">Question</label>
+          <p id="pen-hint" class="hint" aria-live="polite"></p>
+        </fieldset>
+        <p id="problem" class="problem" role="alert"></p>
+        <div class="actions">
+          <button type="submit" class="primary">Pin it</button>
+          <button type="button" id="pair">Pair with a scene</button>
+          <button type="button" id="cancel">Cancel</button>
+          <button type="button" id="delete" class="danger" hidden>Tear off</button>
+        </div>
+      </div>
+    </form>
     <div id="pens" class="pens" role="group" aria-label="Show notes by pen"></div>
     <div id="cards" class="cards"></div>
   </section>
@@ -106,39 +141,6 @@
 
 <div id="tip" class="tip" role="tooltip" hidden></div>
 <div id="toolbar" class="toolbar" role="toolbar" aria-label="Mark the selected lyrics" hidden></div>
-
-<form id="composer" class="composer" aria-label="Write a note" hidden>
-  <div class="composer-in">
-    <h2 id="scribble"></h2>
-    <p id="about" class="about"></p>
-    <div id="times" class="times">
-      <span id="from-to">
-      <label>From <input id="from" inputmode="numeric" autocomplete="off"></label>
-      <button type="button" id="from-now">Now</button>
-      <label>To <input id="to" inputmode="numeric" autocomplete="off" placeholder="–"></label>
-      <button type="button" id="to-now">Now</button>
-      </span>
-      <label><input type="checkbox" id="is-section"> Section label</label>
-    </div>
-    <label class="sr" for="body">Note</label>
-    <textarea id="body" rows="3" placeholder="What’s going on here?"></textarea>
-    <fieldset id="which-pen">
-      <legend>What kind of note is this?</legend>
-      <label><input type="radio" name="pen" value="meaning">Meaning</label>
-      <label><input type="radio" name="pen" value="rhyme">Rhyme</label>
-      <label><input type="radio" name="pen" value="sound">Sound</label>
-      <label><input type="radio" name="pen" value="question">Question</label>
-      <p id="pen-hint" class="hint" aria-live="polite"></p>
-    </fieldset>
-    <p id="problem" class="problem" role="alert"></p>
-    <div class="actions">
-      <button type="submit" class="primary">Pin it</button>
-      <button type="button" id="pair">Pair with a scene</button>
-      <button type="button" id="cancel">Cancel</button>
-      <button type="button" id="delete" class="danger" hidden>Tear off</button>
-    </div>
-  </div>
-</form>
 
 <aside id="notes-panel" class="side" aria-label="All notes" hidden>
   <div class="side-head"><h2>All notes</h2><button class="close">Close</button></div>
