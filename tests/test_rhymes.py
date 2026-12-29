@@ -431,9 +431,12 @@ class DenseVerses(Base):
             self.assertEqual(self.groups(f"the {a} fell behind the chair tonight", f"we saw the {b} by the old gray house"), {}, a)
 
     def test_nearby_rhymes_that_need_several_clues(self):
-        got = self.groups("I laced it in the morning then I went away", "they never could have placed it on another day")
-        self.assertEqual(got["laced"], got["placed"])
-        self.assertNotEqual(got["laced"], got["day"])
+        lines = ["I laced it in the morning then I went away", "they never could have placed it on another day"]
+        for level, sure in (("balanced", False), ("more", True)):  # a close call at 51%: dashed, or colored when less strict
+            spans = {lines[x["line"]][x["start"]:x["end"]].split()[0]: x for x in rhymes.analyse(lines, strictness=level)["spans"]}
+            self.assertEqual(spans["laced"]["group"], spans["placed"]["group"])
+            self.assertNotEqual(spans["laced"]["group"], spans["day"]["group"])
+            self.assertEqual((spans["laced"]["sure"], spans["placed"]["sure"]), (sure, sure), level)
         self.assertNotIn("in", self.groups("cold noon in a small room with a window"))  # never "noon in a"
 
     def test_long_matches_are_never_undone(self):
@@ -478,8 +481,8 @@ class DenseVerses(Base):
         self.assertTrue(got)
         for a, b, *rest in got:
             both = rhymes._wide_clues(lines, groups, a, b, *rest) + (rhymes._fit(lines, a, b),) + rhymes._Setting(lines, groups).clues(a, b)
-            self.assertEqual(len(both), 63)
-        self.assertLess(max(self.clues_used("wide")), 63)
+            self.assertEqual(len(both), 69)
+        self.assertLess(max(self.clues_used("wide")), 69)
 
     def test_close_calls_are_shown_as_possible(self):
         found = run("a tree fell down behind the sea today")["spans"]
@@ -516,13 +519,13 @@ class DenseVerses(Base):
         lines = [rhymes._Line(t, rhymes._Speaker(), "standard") for t in ("a cat", "a hat")]
         clues = (lines, (0, 1, 1), (1, 1, 1))
         more = 1 + len(rhymes._Setting(lines, rhymes._Groups(lines)).clues(*clues[1:]))
-        self.assertEqual((len(rhymes._clues(*clues, 0, 0)) + more, len(rhymes._far_clues(*clues, 0)) + more), (63, 65))
-        self.assertLess(max(self.clues_used("likely")), 63)
-        self.assertLess(max(self.clues_used("doubt")), 65)
+        self.assertEqual((len(rhymes._clues(*clues, 0, 0)) + more, len(rhymes._far_clues(*clues, 0)) + more), (69, 71))
+        self.assertLess(max(self.clues_used("likely")), 69)
+        self.assertLess(max(self.clues_used("doubt")), 71)
 
     def test_stopping_early_never_changes_who_passes(self):
         rnd = random.Random(4)
-        for step, n in (("likely", 63), ("doubt", 65), ("wide", 63)):
+        for step, n in (("likely", 69), ("doubt", 71), ("wide", 69)):
             for _ in range(300):
                 clues = [rnd.choice((0, 0, 1, rnd.uniform(-2, 3))) for _ in range(n)]
                 full, short = rhymes._odds(step, clues), rhymes._odds(step, clues, .5)
@@ -593,6 +596,18 @@ class DenseVerses(Base):
 
     def test_small_words_do_not_set_the_odds_of_others(self):
         self.assertEqual(set(self.vowels("candy")), {"AE"})  # "and" is often "in"
+
+    def test_delivery_is_guessed_from_the_words(self):
+        lines = [rhymes._Line(t, rhymes._Speaker(), "standard") for t in ("walking to the kitchen", "", "grindin all the time")]
+        got = rhymes._delivery(lines)
+        self.assertEqual([len(r) for r in got], [len(l.syllables) for l in lines])
+        self.assertTrue(all(0 < p < 1 for r in got for three in r for p in three))
+        stressed, pause, _ = zip(*got[0])
+        self.assertGreater(stressed[0], stressed[3])  # "walk" over "the"
+        self.assertEqual(max(range(len(pause)), key=pause.__getitem__), len(pause) - 1)  # the line's end
+
+    def test_small_words_in_slang_spelling_stay_small(self):
+        self.assertTrue({"tha", "dat", "dem", "dey", "dont", "im"} <= rhymes.FUNCTION_WORDS)
 
     def test_the_learned_file_reads(self):
         heard = rhymes._spoken()

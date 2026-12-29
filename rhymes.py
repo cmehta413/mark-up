@@ -25,7 +25,8 @@ he he's she she's we we're they they're my his her me him us our them their that
 are am so as if by from do does did not no than then there there's what what's who when where how why which can could will
 would should shall must may might have has had having just 'em em 'cause cause cuz 'til til till gon gon' ain't don't can't
 won't didn't wasn't isn't and' an' wit i'ma ima imma lil lil' up out off some any all get got too into onto y'all
-uh um yeah yo ay ayy oh ooh hey ha huh""".split())
+uh um yeah yo ay ayy oh ooh hey ha huh
+tha dat dis dem dey dese dose ya yo' ta fo' o' im ive dont cant wont aint thats whats theres hes shes youre theyre wit' wid""".split())
 LEANING = set("a an the and or but nor of to for from with as if my your his our their than".split())  # never end a phrase
 WEAK_ENDS = FUNCTION_WORDS - {"there", "where"}
 AD_LIBS = set("uh um huh yeah yea yeahh yo ay ayy aye oh ooh hey ha haha woo what aah ah nah skrrt brrt grr".split())
@@ -895,6 +896,7 @@ class _Groups:
     def __init__(self, lines, stricter=0):
         self.lines = lines
         self.stricter = stricter  # added to the odds a rhyme needs
+        self.delivery = None  # worked out once, when first needed
         self.owner = [[None] * len(l.syllables) for l in lines]
         self.spans = []   # [line, first, stop, group, sure]
         self.members = {}  # group: [span ids]
@@ -1286,8 +1288,8 @@ def _link_falling(lines, groups):
 
 # How likely two nearby stretches are to be a rhyme, learned from the marks of two music researchers: MCFlow and the data
 # behind Ohriner's "Flow". The odds file holds three sets of 100 small decision trees that weigh the clues below, and how
-# often each word is rhymed inside a line. docs/rhyme-weak-points.md says how they were learned. No lyrics are in it.
-SURE, KEEP, BLEND, CLOSE = .5, .6, .5, .3  # link from these odds, keep a link from these, how well a third member must fit, and show as possible
+# often each word is rhymed inside a line. Three more sets guess the delivery. docs/rhyme-weak-points.md says how they were learned. No lyrics are in it.
+SURE, KEEP, BLEND, CLOSE = .51, .61, .5, .3  # link from these odds, keep a link from these, how well a third member must fit, and show as possible
 _learned = None
 
 
@@ -1297,7 +1299,8 @@ def _reach(tree, pick):
 
 
 def _trees():
-    """{"likely", "doubt", "wide": (start, [(tree, the most the later ones can add)]), "words": {word: how much likelier to be rhymed than most}}"""
+    """{"likely", "doubt", "wide": (start, [(tree, the most the later ones can add)]), "words": {word: how much likelier to be rhymed than most},
+    "delivery": [(start, trees)] for the three guesses of _delivery, "said": {word: for each syllable, how much likelier each is than most}}"""
     global _learned
     if _learned is None:
         with gzip.open(ODDS, "rt", encoding="utf-8") as f:
@@ -1328,12 +1331,44 @@ def _odds(step, clues, least=0):
     return 1 / (1 + math.exp(-total))
 
 
+def _delivery(lines):
+    """[[(odds that a syllable is stressed, that a pause follows, that it is held long)]], judged from the words alone.
+    Learned from how Condit-Schultz wrote down 124 songs being rapped."""
+    models, said, out = _trees()["delivery"], _trees()["said"], []
+    for line in lines:
+        syllables, rates, k, row = line.syllables, [], 0, []
+        for s in syllables:
+            k = 0 if s.first else k + 1
+            known = said.get(s.word, ())
+            rates.append(known[k] if k < len(known) else (0, 0, 0))
+        small = [s.word in FUNCTION_WORDS for s in syllables]
+        for j, s in enumerate(syllables):
+            before, after = j > 0, j + 1 < len(syllables)
+            clues = (*rates[j], *(rates[j - 1] if before else (-3, -3, -3)), *(rates[j + 1] if after else (3, 3, 3)),
+                     s.stress, syllables[j - 1].stress if before else -1, syllables[j + 1].stress if after else -1,
+                     s.last, s.alone, s.pause, small[j], small[j - 1] if before else -1, small[j + 1] if after else -1,
+                     syllables[j + 1].last if after else -1, j, len(syllables) - j, len(syllables), j % 2)
+            row.append(tuple(_add_up(start, trees, clues) for start, trees in models))
+        out.append(row)
+    return out
+
+
+def _add_up(total, trees, clues):
+    for tree in trees:
+        while type(tree) is list:
+            tree = tree[3 if clues[tree[0]] >= tree[1] else 2]
+        total += tree
+    return 1 / (1 + math.exp(-total))
+
+
 class _Setting:
     """What the words and the lines around two stretches say about them rhyming. Made afresh for each step, as rhymes are added."""
 
     def __init__(self, lines, groups):
         self.lines, self.groups, self.common = lines, groups, {}
         self.words = _trees()["words"]
+        if groups.delivery is None:
+            groups.delivery = _delivery(lines)
         self.strong = [[s for s in line.syllables if s.stress >= 1] for line in lines]
         self.inside = [{groups.spans[o][3] for o in row[:-2] if o is not None} for row in groups.owner]
 
@@ -1387,7 +1422,8 @@ class _Setting:
             0 if i == j else min(3, len(self.inside[i] & self.inside[j])) / 3,
             p.first and q.first and x[k + n - 1].last and y[m + n - 1].last,  # whole words
             any(o is not None for o in owner[i][k + n:k + n + 2]), any(o is not None for o in owner[i][max(0, k - 2):k]),
-            (p.first and x[k].last) == (q.first and y[m].last))
+            (p.first and x[k].last) == (q.first and y[m].last),
+            *(f(u, v) for u, v in zip(self.groups.delivery[i][k], self.groups.delivery[j][m]) for f in (min, max)))  # stress, pause, length
 
 
 def _clues(lines, a, b, owned, crowd, thick=0):
@@ -1545,7 +1581,7 @@ def _link_likely(lines, groups, least=None, sure=True):
                     groups.close.add(sid)
 
 
-WIDER = .6  # stricter than SURE, as these pairs are real less often
+WIDER = .61  # stricter than SURE, as these pairs are real less often
 
 
 def _wide_pairs(lines, groups):

@@ -90,7 +90,7 @@ Turn on **Show rhymes** and words that rhyme share a color, including slant, int
 
 <img alt="Rhyme stats: rhyme density, end rhymes, internal rhymes per line, rhyme patterns and lengths, and a chart through the song." src="docs/images/stats.jpg">
 
-It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. A dashed outline marks a **possible rhyme**, a close call to judge by ear. You can hide those, correct any word or color, pick an accent, and choose how strict it is: fewer but surer rhymes, or more of them with more mistakes. [How far to trust it](#how-far-to-trust-the-rhymes)
+It is a good guide, not the last word: most rhymes it colors are right, but it misses about 3 in 10. A dashed outline marks a **possible rhyme**, a close call to judge by ear. You can hide those, correct any word or color, pick an accent, and choose how strict it is: fewer but surer rhymes, or more of them with more mistakes. [How far to trust it](#how-far-to-trust-the-rhymes)
 
 ### Spot repetition, similes and ad-libs
 
@@ -159,7 +159,7 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 
 *Work in progress. Every version is scored the same way, so changes for better or worse show up here.*
 
-**In short:** on verses it had never been tested on, about 81% of the rhymes it colors match a researcher's marks, and it finds about 64% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
+**In short, for 1.0.0:** on verses it had never been tested on, about 81% of the rhymes it colors match a researcher's marks, and it finds about 64% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
 **How the releases compare.** All four were run on 28 Dec 2026 on the same material. Each cell shows right / found.
 
@@ -253,6 +253,10 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 | More rhymes, less sure | 81.9% | 73.5% |
 
 Most of the difference is inside lines. [Every version at each level](docs/rhyme-weak-points.md#how-strict-the-app-is-across-every-version)
+
+**Since 1.4.0.** The app also guesses the delivery from the words: which syllables are stressed, held or followed by a pause. On artists it had not learned from, that is 85.6% right and 70.4% found, from 85.5% and 69.9%. [Details](docs/rhyme-weak-points.md#what-predicts-how-a-word-is-rapped)
+
+**An independent check.** A separate AI agent rescored 1.4.0 with its own code and confirmed the figures. It also found that "right" is a kind measure: a rhyme passes if it matches any one partner within three lines. Counting every linked pair, 77% are right. [What it found](docs/rhyme-weak-points.md#an-independent-check-of-the-scores)
 
 **Poetic devices.** Repetition, alliteration and similes were checked against lines that scholars print as examples. The app now finds nearly all of their repetition, but only 9 of 38 alliterations, because looser rules mostly mark luck. [Scores and sources](docs/rap-reference.md#checked-against-scholars-examples)
 
