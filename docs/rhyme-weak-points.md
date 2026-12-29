@@ -431,3 +431,48 @@ The 212 verses left out had no lyrics on LRCLIB, or lyrics whose words differed 
 - **By era,** it finds 75% to 76% of rhymes in songs before 1993 and 58% to 67% after. Songs from 1979 to 1986 have the least reliable colors inside lines: about half are right.
 - **By artist,** right ranges from 79% to 92% and found from 50% to 81% among the 16 with the most verses. Kendrick Lamar is the hardest to follow (50% found).
 - Vocabulary, repetition, small words and slang spellings say little.
+
+## Learning the whole rhyme
+
+*30 Dec 2026, after 1.7.0. Not released yet.*
+
+Up to 1.7.0, hand-written rules found the rhymes and three learned steps corrected them. Now the rules only suggest, and learned trees decide:
+
+1. **Quick look.** Every nearby pair of syllables gets a rough score, and hopeless pairs are dropped.
+2. **First look.** The rest are weighed by sound, distance, pauses, guessed delivery, how often each word is rhymed, and how often the two sounds meet at line ends.
+3. **Second look.** Each pair is weighed again, now knowing the first scores around it.
+4. **Whole rhymes.** Syllables that belong together become stretches of whole words. Each is graded, and the grade decides if it is colored, shown as possible, or dropped.
+
+**Result, on artists it had not learned from.** Each cell shows right / found.
+
+| 657 verses | 1.7.0 | New |
+|---|---|---|
+| All | 87.1% / 71.5% | **89.2% / 70.8%** |
+| At the ends of lines | 94.2% / 85.6% | 93.7% / 86.9% |
+| Inside lines | 74.9% / 52.7% | **80.4% / 49.2%** |
+| Ohriner's verses | 82.4% / 68.6% | 85.8% / 68.7% |
+| Condit-Schultz's songs | 91.0% / 73.9% | 92.0% / 72.5% |
+| Syllable stretches colored per ten lines | 13.2 | 13.0 |
+| The same, with the words shuffled (lower is better) | 5.0 | **4.2** |
+
+- **How the test was sealed.** The artists were split into five groups. Each was scored by trees, word counts and sound counts that had seen none of its marks.
+- **How sure it is.** Resampling the verses puts the change in right at 0.8 to 2.9 points up, and in found at 1.6 down to 0.3 up.
+- **27 AI-marked songs:** 84.0% / 78.8% before, 81.0% / 79.6% now. Resampling puts the change in right between 6.2 down and 0.4 up. These include newer styles that the researchers' marks mostly lack.
+
+**What helped, and what did not**
+
+| Idea | Result |
+|---|---|
+| A second look, and grading whole rhymes | Helped most |
+| Unmarked lyrics | 191 songs did nothing. 1,721 songs found about 1 point more, and 5,047 slightly more again. |
+| More marked songs | Little: going from 290 to 525 verses to learn from added about 1 point of right |
+| Bigger trees | Nothing |
+
+The unmarked lyrics came from LRCLIB. Only counts of words and sounds from them are in [odds.json.gz](../dictionary/odds.json.gz), no lyrics.
+
+**Limits**
+
+- The cutoffs, and how syllables are joined into stretches, were chosen looking at these same scores, so they are probably a little kind.
+- It finds fewer rhymes inside lines, which are still where most misses are.
+- A lone pair inside one line, with nothing around it ("a cat ran past the other hat"), is now shown as possible and not colored.
+- An 80-line song takes about 0.6 seconds, up from about 0.2.

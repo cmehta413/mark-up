@@ -271,6 +271,22 @@ Most of the difference is inside lines. [Every version at each level](docs/rhyme
 
 [Details](docs/rhyme-weak-points.md#what-predicts-how-a-word-is-rapped)
 
+**After 1.7.0, not released yet, 30 Dec 2026.** What counts as a rhyme is now learned as a whole, in place of three separate corrections to hand-written rules. The app weighs every nearby pair of syllables twice, the second time knowing what rhymes around it, then grades each whole rhyme. It also learned which sounds tend to meet at line ends from 5,047 songs nobody had marked, an idea from [Reddy and Knight (2011)](#sources). On artists it had not learned from:
+
+| 657 verses | Right: 1.7.0 | Right: new | Found: 1.7.0 | Found: new |
+|---|---|---|---|---|
+| Fewer, surer rhymes | 89.9% | **91.6%** | 67.0% | 65.9% |
+| Balanced | 87.1% | **89.2%** | 71.5% | 70.8% |
+| More rhymes, less sure | 83.8% | **86.6%** | 75.1% | 74.8% |
+| Balanced, at the ends of lines | 94.2% | 93.7% | 85.6% | 86.9% |
+| Balanced, inside lines | 74.9% | **80.4%** | 52.7% | 49.2% |
+
+- **More of what it colors is right, mostly inside lines,** where it also finds fewer. The gain in right holds up when the verses are resampled (0.8 to 2.9 points). The drop in found may be chance (1.6 lower to 0.3 higher).
+- **The 27 AI-marked songs disagree.** There, right fell from 84.0% to 81.0% and found rose from 78.8% to 79.6%. That could be chance (6.2 points lower to 0.4 higher), but it is a warning about newer songs.
+- **It is slower:** about 0.6 seconds for an 80-line song, up from about 0.2.
+
+[Details](docs/rhyme-weak-points.md#learning-the-whole-rhyme)
+
 **An independent check.** A separate AI agent rescored 1.4.0 with its own code and confirmed the figures. It also found that "right" is a kind measure: a rhyme passes if it matches any one partner within three lines. Counting every linked pair, 77% are right. [What it found](docs/rhyme-weak-points.md#an-independent-check-of-the-scores)
 
 **Real line breaks.** The lyrics the app reads are not always broken into lines where the researchers broke them. On 445 verses broken the way the app gets them, it did as well: 87.0% right and 72.2% found, from 86.7% and 71.4%. [Details](docs/rhyme-weak-points.md#do-the-apps-own-line-breaks-hurt)
@@ -304,6 +320,7 @@ Claims about rhyme, flow and pronunciation rest on peer-reviewed papers and two 
 | Katz, J. (2015). Hip-hop rhymes reiterate phonological typology. *Lingua*, 160, 54–73. [doi](https://doi.org/10.1016/j.lingua.2015.03.005) ‡ | Background on near rhymes in rap |
 | Adams, K. (2009). On the metrical techniques of flow in rap music. *Music Theory Online*, 15(5). [doi](https://doi.org/10.30535/mto.15.5.1) | Counting lines and not bars, and the styles of flow, which Adams takes from A. Krims, *Rap Music and the Poetics of Identity* (Cambridge University Press, 2000) |
 | Ohriner, M. (2019). *Flow: The Rhythmic Voice in Rap Music*. Oxford University Press. [doi](https://doi.org/10.1093/oso/9780190670412.001.0001) § | The fresh test, and marks to learn from, in the book's [data](https://github.com/mohriner/flowBook) |
+| Reddy, S., & Knight, K. (2011). Unsupervised discovery of rhyme schemes. *Proceedings of the 49th Annual Meeting of the Association for Computational Linguistics: Human Language Technologies*, 77–82. [paper](https://aclanthology.org/P11-2014/) | Learning which sounds rhyme from lyrics nobody has marked |
 | Wadsworth, B. K., & Needle, S. (2022). Rhyme, metrical tension, and formal ambiguity in Kendrick Lamar's flow. *Intégral*, 35. [article](https://theory.esm.rochester.edu/integral/35-2022/wadsworth-and-needle/) | Three charted passages used as a second answer key |
 | Malmi, E., Takala, P., Toivonen, H., Raiko, T., & Gionis, A. (2016). DopeLearning: A computational approach to rap lyrics generation. *Proceedings of KDD '16*, 195–204. [doi](https://doi.org/10.1145/2939672.2939679) | A rival meaning of "rhyme density", noted so the two are not confused |
 
