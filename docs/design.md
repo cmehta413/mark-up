@@ -18,9 +18,11 @@
 3. Spicetify/Chrome extension: lives inside Spotify, but breaks when Spotify updates.
 
 ## Look
-From the Claude Design canvas: paper, pencil, kraft and tape, with four pens for notes. Departures: album art replaces the
+From the Claude Design canvas: paper, pencil and tape, with four pens for notes. The first colors were kraft brown; since 1.5.0
+they are sage green on white, chosen from five samples. The Spotify logo stays plain black or white, as its guidelines ask on colored backgrounds. Departures: album art replaces the
 sketch and, like the Spotify logo, stays straight and uncovered (Spotify's rules); song titles keep their own capitals;
-the note form is docked at the bottom because real songs are long; the dark version is derived.
+lyrics and notes each sit under their own bar, with a divider to resize them, and notes are written at the side so the lyrics
+stay in view (at the bottom in narrow windows). Explanations stay in Settings, closed at first.
 Fonts, one per job: Shantell Sans (bundled) for headings and what you write, American Typewriter for lyrics (Special Elite
 if installed), and the system font for controls, times and hints. Nine fonts were compared on the note cards; Bradley Hand was the
 hardest to read small. The lyric sheet is ruled, with a red margin line.

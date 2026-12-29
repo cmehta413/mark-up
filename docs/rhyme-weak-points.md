@@ -340,6 +340,84 @@ The same shift was applied to all four releases. Scores are right / found on 657
 
 The dashed "possible" rhymes start from the same odds on every setting, so "fewer" shows more of them: about 3.0 in ten lines, against 2.1 on balanced and 1.2 on more. The figure of 4 in 10 being real was measured on balanced only.
 
+## What predicts how a word is rapped?
+
+*29 Dec 2026.* Condit-Schultz ([2017](https://doi.org/10.18061/emr.v11i2.4961)) wrote down how every syllable in 124 songs was said, with its stress, length and pauses. That makes it possible to test clues. Each was scored on artists it had not learned from, by how much it lowers the surprise at what was heard.
+
+| Change | How often | What predicts it |
+|---|---|---|
+| "-er" as "uh" ("betta") | 25% of 1,410 | **Before a pause: 53%, elsewhere 16%.** Also length, being rhymed, the word, and the same rapper doing it elsewhere in the song |
+| "ten" as "tin" | 11% of 466 | **The same rapper doing it elsewhere,** and the year (under 10% before 1990, about 20% from 2000). Before a pause it was 24% against 8%, but that did not hold up on its own |
+| "door" as "doh" | 10% of 473 | Little beyond the word itself |
+| Any stressed vowel | 3% of 28,391 | **The word** (13.6% less surprise). Region, year and speed: nothing measurable |
+
+Southern rappers said "-er" as "uh" most, 45% against 12% to 24% elsewhere. With only nine Southern artists, region was not a reliable clue for new ones.
+
+**Better pronunciations would add little.** Giving the app the vowels that were really heard raised right by 0.5 points and found by 0.8 on Condit-Schultz's songs. That is close to the most that guessing vowels could add to the engine as it stands.
+
+**Hearing the delivery would add more.** This is how much each kind of hearing improved the odds for nearby rhymes on those songs:
+
+| Heard | Less surprise |
+|---|---|
+| Which syllables were stressed | 8.4% |
+| Where the pauses fell | 5.3% |
+| How long syllables were held | 4.7% |
+| The exact vowels | 2.4% |
+| Place on the beat | 2.1% |
+| All of them | 16.2% |
+
+The same person wrote down the delivery and marked the rhymes, so some of this may be one ear agreeing with itself.
+
+**So the app now guesses the delivery from the words.** Small decision trees learned which syllables tend to be stressed, held long or followed by a pause. On new artists they guess stress right 88% of the time, against 78% for dictionary stress alone. The rhyme trees weigh those guesses.
+
+| On artists it had not learned from | 1.4.0 | Now |
+|---|---|---|
+| All 657 verses, right / found | 85.5% / 69.9% | 85.6% / **70.4%** |
+| Ohriner's verses | 81.8% / 68.2% | 81.9% / 68.3% |
+| Condit-Schultz's songs | 88.6% / 71.2% | 88.7% / **72.2%** |
+| "Fewer" | 88.4% / 65.4% | 88.5% / 66.0% |
+| "More" | 81.9% / 73.5% | 82.5% / 74.0% |
+| 27 songs marked by an AI | 83.2% / 78.2% | 84.0% / 78.8% |
+| Shuffled words colored | 6.6% | 6.5% |
+
+- **It is a small step.** With 95% confidence, found rose by 0.1 to 1.1 points overall. The gain is on Condit-Schultz's songs. On Ohriner's verses and the 27 songs the changes are within chance.
+- **The cutoffs rose by 0.01** to keep right level. That was chosen from three settings on these same verses. A few close calls that were colored are now dashed.
+- **Slang spellings** such as "dat", "tha" and "dont" now count as the small words they are. That made no difference to these scores.
+- **Tried and dropped:** making "ten" as "tin" likelier at line ends. It changed nothing.
+
+**Published work.** Two peer-reviewed studies bear on this:
+
+- Gilbers, Hoeksema, de Bot and Lowie ([2020](https://doi.org/10.1177/0023830919881479)) compared 16 rappers. In rap, West Coast note lengths varied slightly more than East Coast ones. They did not study vowels.
+- [*Pop Song English as a supralocal norm*](https://www.cambridge.org/core/journals/language-in-society/article/pop-song-english-as-a-supralocal-norm/5E830B29413EA647269CCACB7E351F38) (*Language in Society*) reports that region shapes how often US rappers, but not US pop singers, pronounce their r's. Only its summary was read, as the full text could not be opened.
+
+## An independent check of the scores
+
+*29 Dec 2026.* A separate AI agent tested 1.4.0 with its own scoring code. It got the same figures with the original scorer, and found these problems:
+
+- **Spelled-out letters** ("G", "T") were always scored wrong. Counting them properly gives 86.8% right and 70.9% found instead of 85.5% and 69.9%. The tables here keep the older count so versions can be compared.
+- **Some artists were on both sides of a split,** such as OutKast and André 3000, and nine of the 657 verses are repeats. Fixing both, and keeping the pronunciation counts apart too, moved the scores by 0.2 points or less.
+- **"Right" is a kind measure.** A colored rhyme passes if it matches any one partner within three lines. Counting every linked pair, 77% are right.
+- **The odds can be trusted.** Of pairs the app gives 60% to 70%, 66% were real. The average gap was 0.6 points.
+- **Careless line breaks do the most harm.** Splitting every line in two cut the scores to 79.9% and 63.0%. Joining lines in pairs gave 81.7% and 60.6%. Real lyrics are not broken that way, as the next section shows.
+- **Sure of what?** Resampling artists gives 85% to 89% right and 68% to 74% found.
+
+## Do the app's own line breaks hurt?
+
+No. The app was scored on lyrics broken into lines by researchers, but it reads lyrics from LRCLIB, which can break them elsewhere. To see what that costs, 445 of the 657 marked verses (192 songs, 76 artists) were matched to their LRCLIB lyrics. Each was broken where LRCLIB breaks it, then scored against the same marks. The words stayed as the researchers wrote them, and the engine had not learned from those artists.
+
+| Line breaks | Right | Found | Found at line ends | Found inside lines |
+|---|---|---|---|---|
+| The researchers' | 86.7% | 71.4% | 85.3% | 51.5% |
+| LRCLIB's | 87.0% | 72.2% | 83.8% | 55.6% |
+| As many changes, at random places | 85.2% | 67.8% | 80.7% | 49.4% |
+
+- LRCLIB keeps 88% of the researchers' breaks. Where it adds one, it is usually at a pause or a rhyme, which helps the app more than it hurts.
+- The result held for both researchers' verses.
+- In 22 verses LRCLIB has at least 1.6 times as many lines, and in 10 it has two thirds as many or fewer. Neither group lost anything overall, but both are small.
+- So nothing was added to rejoin or split lines. Even a perfect version could only get back to the first row.
+
+The 212 verses left out had no lyrics on LRCLIB, or lyrics whose words differed too much to line up. Lyrics broken carelessly would still do worse.
+
 ## Signs of how well a song will go
 
 | What the app can see | Lowest third of verses | Middle | Highest third |

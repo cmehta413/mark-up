@@ -1,11 +1,11 @@
 @font-face { font-family: "Shantell Sans"; src: url(/fonts/shantell-sans.woff2) format("woff2"); font-display: swap; unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 @font-face { font-family: "Shantell Sans"; src: url(/fonts/shantell-sans-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1C4-1CE, U+1D3-1D4, U+1E6-1E7, U+1EA-1EB, U+1FA-21B, U+22A-22D, U+230-233, U+237, U+259, U+2B9-2BA, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BC-20BF, U+2113; }
-/* A hand-made zine: pencil, kraft paper and tape. From the "Design" canvas; the dark version is derived from it.
+/* A notebook in sage green: white paper, pencil and tape. Spotify's logo stays plain black or white on it, as their guidelines ask.
    Album art and the Spotify logo stay straight, whole and uncovered, as Spotify's guidelines require. */
 :root {
   color-scheme: light dark;
-  --bg: #fafaf8; --panel: #fffef0; --even: #fff9db; --ink: #1a1a1a; --muted: #4a4a4a; --rule: #b9b3a4; --ruled: #cfdbe3; --margin: #e3a19a; --now: #f6dfb8;
-  --kraft: #c4a77d; --sand: #d4c4a8; --accent: #8b4513; --accent-ink: #1a1a1a; --mark: #d4c4a8; --danger: #a4281c;
+  --bg: #f7faf7; --panel: #ffffff; --even: #eff6ef; --ink: #17261e; --muted: #465549; --rule: #b3c4b7; --ruled: #d5e4da; --margin: #eaa79c; --now: #d6efdc;
+  --kraft: #93c4a4; --sand: #d5e7da; --accent: #1c6b45; --accent-ink: #17261e; --mark: #a5cdb2; --danger: #b3261e;
   --radius: 8px 40px 6px 30px / 30px 6px 40px 8px;
   --rough: 255px 15px 225px 15px / 15px 225px 15px 255px; --rough2: 15px 225px 15px 255px / 255px 15px 225px 15px;
   --hl1: #f9e27a; --hl2: #bfe6a8; --hl3: #aedcf5; --hl4: #f7c0d4; --hl5: #ffcf9e;
@@ -18,8 +18,8 @@
   --lyric: "Special Elite", "American Typewriter", "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #1b1916; --panel: #272420; --even: #302b22; --ink: #f1ebdd; --muted: #bdb5a4; --rule: #5d5647; --ruled: #3d4448; --margin: #7d4a44; --now: #4a3520;
-    --kraft: #6b5737; --sand: #4d4330; --accent: #e8a878; --accent-ink: #f1ebdd; --mark: #6b5737; --danger: #ff9c8f;
+  :root { --bg: #121714; --panel: #1b231e; --even: #212d26; --ink: #eaf3ec; --muted: #abbcb0; --rule: #46574b; --ruled: #2d3a31; --margin: #774a43; --now: #1f4630;
+    --kraft: #3f6e52; --sand: #2b4334; --accent: #86d6a6; --accent-ink: #eaf3ec; --mark: #477c5c; --danger: #ff9c8f;
     --hl1: #5f5410; --hl2: #2f5320; --hl3: #1d4d69; --hl4: #692a44; --hl5: #6b3f12;
     --ul1: #f2cf3f; --ul2: #8fd96b; --ul3: #6cc4f5; --ul4: #ff8fb8; --ul5: #ffae61;
     --rh1: #ffa59c; --rh2: #93c6ff; --rh3: #9be081; --rh4: #d6b4ff; --rh5: #ffb871; --rh6: #72dcdc; --rh7: #ff9fde; --rh8: #dfd660; }
@@ -42,7 +42,7 @@ input:not([type=checkbox], [type=radio]), textarea, select { padding: 7px 14px; 
 input[type=checkbox], input[type=radio] { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
 label:has(> input[type=checkbox]), label:has(> input[type=radio]) { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
 ::placeholder { color: var(--muted); opacity: 1; }
-.primary, .big { background: var(--sand); }
+.primary { background: var(--sand); }
 .danger { margin-left: auto; color: var(--danger); }
 .textlink { padding: 2px 0; border: 0; border-radius: 0; background: none; color: var(--accent); text-align: left; }
 .textlink:hover, .on .textlink { background: none; color: var(--ink); }
@@ -52,22 +52,21 @@ label:has(> input[type=checkbox]), label:has(> input[type=radio]) { display: inl
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .top, .player, main, .banner { max-width: 1440px; margin-inline: auto; padding-inline: clamp(16px, 6vw, 88px); }
-.top { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; padding-top: 28px; }
-nav { order: -1; flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-.title { flex: 1 1 320px; min-width: 0; }
-h1 { font-size: clamp(48px, 9vw, 112px); line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
-h1.long { font-size: clamp(40px, 6vw, 76px); }
-h1.longer { font-size: clamp(32px, 4vw, 50px); }
-.title p { margin: 10px 0 0; font-size: clamp(18px, 1.8vw, 22px); color: var(--muted); }
-.credit { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
-.credit img { display: block; width: 90px; height: auto; margin: 6px 0; }
-.big { min-height: 48px; margin-top: 18px; padding: 10px 28px; font-size: 20px; }
-.scrap { position: relative; isolation: isolate; flex: none; padding: 26px; }
+/* The header stays short, so the lyrics are on screen as soon as the page opens. */
+.top { position: relative; display: flex; align-items: center; gap: 12px 28px; padding-top: 18px; }
+nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-left: auto; }
+.title { flex: 1 1 280px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+h1 { flex-basis: 100%; font-size: clamp(34px, 4.4vw, 58px); line-height: 1.1; text-wrap: balance; overflow-wrap: anywhere; }
+h1.long { font-size: clamp(30px, 3.4vw, 46px); }
+h1.longer { font-size: clamp(26px, 2.6vw, 36px); }
+.title p { margin: 4px 0 0; font-size: 18px; color: var(--muted); }
+.credit { display: flex; align-items: center; gap: 14px; }
+.credit img { display: block; width: 76px; height: auto; margin: 11px 0; } /* clear space: half the icon's height */
+.scrap { position: relative; isolation: isolate; order: -1; flex: none; padding: 9px; }
 .scrap::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--sand); transform: rotate(3deg); }
-.scrap::after, .paper::after, .card::after { content: ""; position: absolute; top: -13px; left: 38%; width: 96px; height: 26px; background: var(--kraft); opacity: .85; transform: rotate(-4deg);
+.paper::after, .card::after { content: ""; position: absolute; top: -13px; left: 38%; width: 96px; height: 26px; background: var(--kraft); opacity: .85; transform: rotate(-4deg);
   clip-path: polygon(0 0, 4% 25%, 0 50%, 4% 75%, 0 100%, 100% 100%, 96% 75%, 100% 50%, 96% 25%, 100% 0); }
-.scrap::after { z-index: -1; }
-.art { display: block; width: 200px; height: 200px; object-fit: contain; border-radius: 4px; }
+.art { display: block; width: 88px; height: 88px; object-fit: contain; border-radius: 4px; }
 .banner { margin: 0 0 12px; padding: 0; }
 
 .player { position: sticky; top: 0; z-index: 2; padding-block: 18px 12px; }
@@ -85,14 +84,29 @@ h1.longer { font-size: clamp(32px, 4vw, 50px); }
 .clock, .time { font-variant-numeric: tabular-nums; color: var(--muted); }
 .spacer { flex: 1; }
 
-main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(36px, 4vw, 56px); padding-block: 28px 45vh; }
-.page { flex: 1.6 1 420px; min-width: 0; }
+main { display: flex; align-items: flex-start; padding-block: 16px 45vh; }
+.page { flex: 1 1 0; min-width: 0; }
+/* Each half of the page is headed by a bar that names it and holds its controls. */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; min-height: 54px; margin-bottom: 14px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 6px; background: var(--sand); }
+.bar h2 { margin-right: 4px; }
+.bar button { padding-inline: 12px; }
+.bar button[aria-expanded=true]:not(.bar-end) { background: var(--kraft); }
+.bar-end { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+/* The bar between the halves: drag it to give either one more room. */
+.divider { position: relative; flex: 0 0 48px; align-self: stretch; cursor: col-resize; touch-action: none; }
+.divider::before { content: ""; position: absolute; inset: 0 auto 0 calc(50% + 2px); border-left: 2px solid var(--ink); }
+.divider::after { content: ""; position: sticky; display: block; top: calc(50vh + var(--bar, 138px) / 2 - 32px); width: 14px; height: 64px; margin-left: calc(50% - 4px); border: 2px solid var(--ink); border-radius: 6px; background: linear-gradient(90deg, transparent 3px, var(--ink) 3px 4px, transparent 4px 6px, var(--ink) 6px 7px, transparent 7px) center / 100% 28px no-repeat var(--sand); }
+.divider:hover::after, .divider.held::after { background-color: var(--kraft); }
+.divider:focus-visible { outline: none; }
+.divider:focus-visible::after { outline: 2px dashed var(--ink); outline-offset: 3px; }
+body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none; }
 .message { margin: 0 0 14px; font-size: 17px; color: var(--muted); }
 .message:empty { display: none; }
-.song-tools { display: grid; gap: 8px; margin-bottom: 40px; }
-.song-tools > label { color: var(--muted); }
-.song-tools textarea { width: 100%; resize: vertical; }
-.view, .rhyme-tools, .rhyme-tools form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.settings { display: grid; gap: 8px; margin-bottom: 14px; padding: 16px 18px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); }
+.settings h3 { margin: 0; font: 700 20px/1.2 var(--title); }
+.settings > h3:not(:first-child) { margin-top: 10px; }
+.rhyme-tools, .rhyme-tools form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.rhyme-tools details .hint { margin-top: 6px; }
 .rhyme-tools details, .rhyme-tools .hint { flex-basis: 100%; }
 .rhyme-tools summary { cursor: pointer; }
 .rhyme-tools form { margin-top: 10px; }
@@ -106,15 +120,15 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .key input { min-width: 0; width: 100%; }
 .swatch { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 6px; }
 
-.paper { position: relative; isolation: isolate; padding: 40px clamp(10px, 2.4vw, 36px) 48px; background: var(--panel); border: 2px solid var(--ink); border-radius: var(--rough2); }
+.paper { position: relative; isolation: isolate; padding: 26px clamp(10px, 2.4vw, 36px) 48px; background: var(--panel); border: 2px solid var(--ink); border-radius: var(--rough2); }
 .paper::before { content: ""; position: absolute; z-index: -1; inset: 12px -10px -14px 12px; background: var(--kraft); transform: rotate(.3deg); }
 .paper { background: none; }
 .sheet { position: relative; margin: 0; padding: 0; list-style: none; }
-.sheet::before { content: ""; position: absolute; z-index: -1; inset: -40px calc(-1 * clamp(10px, 2.4vw, 36px)) -48px; background: var(--panel); border-radius: var(--rough2); }
+.sheet::before { content: ""; position: absolute; z-index: -1; inset: -26px calc(-1 * clamp(10px, 2.4vw, 36px)) -48px; background: var(--panel); border-radius: var(--rough2); }
 .row { display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) auto; column-gap: 14px; align-items: baseline; }
 /* Notebook paper: a rule under every line and one red margin rule. */
 .row, .gap { border-bottom: 1px solid var(--ruled); }
-.sheet::after { content: ""; position: absolute; inset: -40px auto -48px 89px; border-left: 2px solid var(--margin); }
+.sheet::after { content: ""; position: absolute; inset: -26px auto -48px 89px; border-left: 2px solid var(--margin); }
 .row::before { content: ""; align-self: center; width: 26px; height: 20px; }
 /* The line being heard: a band across the page, drawn without moving anything. */
 .row.lyric.on, .gap.on { position: relative; border-color: transparent; border-radius: var(--radius); background: var(--now); box-shadow: 0 0 0 3px var(--accent); }
@@ -127,7 +141,7 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .row.lyric.on .count { padding-right: 12px; }
 .line { justify-self: start; min-height: 44px; padding: 7px 6px; cursor: text; font: 20px/1.5 var(--lyric); overflow-wrap: anywhere; }
 .line:hover { background: color-mix(in srgb, var(--sand) 40%, transparent); border-radius: 4px; }
-.how { margin-bottom: 22px; }
+.how { margin: -4px 0 12px; }
 /* Bars being gathered into a note, like a highlighter dragged down the page. */
 .row.taken, .row.taken.on, .row.picked, .row.picked.on { background: var(--hl1); }
 .row.taken .count, .row.taken .time { color: var(--ink); }
@@ -149,13 +163,18 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .sound { border: 2px solid var(--ink); border-radius: var(--rough); }
 .question { border-bottom: 3px dashed var(--muted); }
 
-.margins { position: sticky; top: calc(var(--bar, 138px) + 12px); flex: 1 1 290px; min-width: 0; max-width: 560px; }
-.margins > h2 { font-size: 44px; }
-.pens { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
+.margins { position: sticky; top: calc(var(--bar, 138px) + 12px); flex: 0 0 calc(var(--notes, 36) * 1%); min-width: 0; max-height: calc(100vh - var(--bar, 138px) - 24px); display: flex; flex-direction: column; }
+.margins > * { flex: none; }
+/* Minimized: only the button is left, and the lyrics take the room. */
+.margins.folded { flex: 0 0 auto; margin-left: 28px; }
+.margins.folded > :not(.bar, .composer), .margins.folded #margins-title { display: none; }
+.margins.folded .bar { min-height: 0; margin: 0; padding: 0; border: 0; background: none; }
+.song-note textarea { display: block; width: 100%; max-height: 30vh; resize: vertical; field-sizing: content; font: 17px/1.4 var(--hand); }
+.pens { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; }
 .pen { min-height: 40px; padding: 2px 10px; border: 2px dashed transparent; background: none; font-size: 17px; }
 .pen:hover { border-color: var(--muted); background: none; }
 .pen[aria-pressed=true] { border: 2px solid var(--ink); background: var(--panel); }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items: start; gap: 34px 24px; max-height: calc(100vh - var(--bar, 138px) - 152px); overflow: hidden auto; padding: 24px 14px 30px; margin-inline: -14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items: start; gap: 34px 24px; flex: 0 1 auto; min-height: 0; overflow: hidden auto; padding: 24px 14px 30px; margin-inline: -14px; }
 .card { position: relative; min-width: 0; padding: 22px 18px 16px; border: 2px solid var(--ink); border-radius: var(--rough); background: var(--panel); transform: rotate(-.5deg); }
 .card.even { background: var(--even); transform: rotate(.5deg); }
 .card.even::after { transform: rotate(4deg); }
@@ -196,8 +215,10 @@ main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px clamp(
 .swatch.ulsw { background: none; border: 0; border-bottom: 6px solid var(--c); border-radius: 0; }
 .swatch.rhsw { background: none; color: var(--c); font: 700 18px/1 var(--lyric); }
 
-.composer { position: fixed; inset: auto 0 0; z-index: 5; max-height: 100vh; overflow-y: auto; background: var(--panel); border-top: 2px solid var(--ink); }
-.composer-in { max-width: 900px; margin: auto; padding: 16px 24px 20px; display: grid; gap: 10px; }
+/* A note is written in the margin, so the lyrics stay in view. Narrow windows have no margin, so there it sits at the bottom. */
+.composer { flex: 0 1 auto; min-height: 0; overflow-y: auto; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.composer-in { padding: 16px 20px 20px; display: grid; gap: 10px; }
+.margins.writing > :is(.song-note, .pens, .cards), .margins.writing #fold-notes { display: none; }
 .about { margin: 0; font: 18px/1.4 var(--lyric); color: var(--muted); overflow-wrap: anywhere; }
 .times, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 #from-to { display: contents; }
@@ -221,12 +242,22 @@ legend { padding: 0; color: var(--muted); }
 .quote { font-family: var(--lyric); font-size: 16px; color: var(--muted); }
 .export { margin-top: 28px; }
 @media (max-width: 860px) {
-  .margins { position: static; max-width: none; flex-basis: 100%; }
+  main { flex-wrap: wrap; gap: 36px; }
+  .page { flex-basis: 100%; }
+  .divider { display: none; }
+  .margins, .margins.folded { position: static; max-height: none; margin: 0; flex: 1 1 100%; }
+  .composer { position: fixed; inset: auto 0 0; z-index: 5; max-height: 100vh; margin: 0; border-width: 2px 0 0; border-radius: 0; }
+  .composer-in { max-width: 900px; margin: auto; padding-inline: 24px; }
+  .margins.writing > .song-note { display: block; }
+  .margins.writing > .pens { display: flex; }
+  .margins.writing > .cards { display: grid; }
+  .margins.writing.folded > :is(.song-note, .pens, .cards) { display: none; }
   .cards { max-height: none; }
 }
 @media (max-width: 700px) {
-  .art { width: 130px; height: 130px; }
-  .scrap { padding: 18px; }
+  .top { flex-wrap: wrap; }
+  nav { order: 1; flex-basis: 100%; justify-content: flex-start; }
+  .art { width: 64px; height: 64px; }
   .gap.on::before { width: 16px; }
   .row.lyric.on::before { width: 16px; }
   .row.lyric.on::before, .gap.on::before { transform: none; margin-left: 2px; }
@@ -236,7 +267,7 @@ legend { padding: 0; color: var(--muted); }
   .line { font-size: 18px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card:hover, .primary:hover, .big:hover { animation: jitter .3s steps(2) infinite; }
+  .card:hover, .primary:hover { animation: jitter .3s steps(2) infinite; }
   @keyframes jitter { 0% { translate: 0 0; } 50% { translate: 1px -1px; } 100% { translate: -1px 1px; } }
 }
 
@@ -246,7 +277,7 @@ legend { padding: 0; color: var(--muted); }
 .sheet.tracing .rh { opacity: .5; }
 .sheet.tracing .rh.same { opacity: 1; border-color: currentColor; box-shadow: 0 0 0 1.5px currentColor; }
 
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 26px 36px; margin-top: 10px; padding: 22px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 26px 36px; margin-bottom: 14px; padding: 22px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); }
 .stats .wide, .figures { grid-column: 1 / -1; }
 .stats h3 { margin: 0 0 4px; font: 700 20px/1.2 var(--title); }
 .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; }
@@ -287,7 +318,7 @@ legend { padding: 0; color: var(--muted); }
 .accent-hint { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border: 2px dashed var(--rule); border-radius: 6px; font-size: 15px; }
 .accent-hint p { flex-basis: 100%; margin: 0; }
 .accent-hint button { font-size: 15px; }
-.devices { display: grid; gap: 4px; margin-top: 10px; }
+.devices { display: grid; gap: 4px; }
 .devices label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .devices .dv { font: 17px/1.6 var(--lyric); }
 

@@ -18,7 +18,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.jpg">
-  <img alt="Mark Up following a song. The line being heard is outlined, rhyming words share a colored bubble, a strip at the top spells out the rhyme scheme, and notes are taped in the margin." src="docs/images/hero.jpg">
+  <img alt="Mark Up following a song. Lyrics are on the left and notes on the right, with a bar between them. The line being heard is outlined, rhyming words share a colored bubble, and a strip at the top spells out the rhyme scheme." src="docs/images/hero.jpg">
 </picture>
 
 <p align="center"><sub>The song, lyrics and cover in these pictures were made up for this page.</sub></p>
@@ -40,8 +40,6 @@ If it says 3.10 or higher, carry on. If it is older or missing, install the late
 ```bash
 git clone https://github.com/cmehta413/mark-up.git
 ```
-
-This repository is private, so GitHub will only let you in with an account that has access.
 
 **3. Start it.**
 
@@ -78,11 +76,13 @@ git pull
 
 ## What it does
 
+The page has two halves: **Lyrics** on the left and **Notes** on the right. Drag the bar between them to give either one more room, or minimize the notes. Explanations and options wait behind **Settings**, so the lyrics are the first thing you see.
+
 ### Write on the lyrics
 
-Click any line to scribble on it, and say whether the note is about meaning, rhyme, sound or a question. Highlight and underline words in colors you name yourself. Notes sit in the margin beside the song.
+Click any line to scribble on it, and say whether the note is about meaning, rhyme, sound or a question. Highlight and underline words in colors you name yourself. Notes sit beside the song, and you write them there too, so the lyrics stay in view.
 
-<img alt="Writing a note on a lyric line, with a choice of four pens: meaning, rhyme, sound and question." src="docs/images/notes.jpg">
+<img alt="Writing a note beside the lyrics, with a choice of four pens: meaning, rhyme, sound and question." src="docs/images/notes.jpg">
 
 ### See how it rhymes
 
@@ -90,11 +90,11 @@ Turn on **Show rhymes** and words that rhyme share a color, including slant, int
 
 <img alt="Rhyme stats: rhyme density, end rhymes, internal rhymes per line, rhyme patterns and lengths, and a chart through the song." src="docs/images/stats.jpg">
 
-It is a good guide, not the last word: most rhymes it colors are right, but it misses more than a third. A dashed outline marks a **possible rhyme**, a close call to judge by ear. You can hide those, correct any word or color, pick an accent, and choose how strict it is: fewer but surer rhymes, or more of them with more mistakes. [How far to trust it](#how-far-to-trust-the-rhymes)
+It is a good guide, not the last word: most rhymes it colors are right, but it misses about 3 in 10. A dashed outline marks a **possible rhyme**, a close call to judge by ear. In **Settings** you can hide those, correct any word, pick an accent, and choose how strict it is: fewer but surer rhymes, or more of them with more mistakes. [How far to trust it](#how-far-to-trust-the-rhymes)
 
 ### Spot repetition, similes and ad-libs
 
-Refrains, anaphora, alliteration, similes, ad-libs and more get a small sign beside the line. Point at one to see what it is.
+Turn on **Show wordplay**, and refrains, anaphora, alliteration, similes, ad-libs and more get a small sign beside the line. Point at one to see what it is.
 
 <img alt="A small sign beside a lyric line, explained in a tooltip as a simile." src="docs/images/wordplay.jpg">
 
@@ -114,8 +114,11 @@ Refrains, anaphora, alliteration, similes, ad-libs and more get a small sign bes
 | Note a sound or a stretch of music | Drag across the timeline |
 | Label a verse or chorus | Do the same, then tick **Section label** |
 | Jump to a moment | Click any time, or the timeline |
-| Write about the whole song | Use the **Song note** box; it saves as you type |
-| Fix a word that is said differently | **Show rhymes**, then **Correct how a word sounds** |
+| Write about the whole song | Use the box at the top of **Notes**; it saves as you type |
+| Give the lyrics or notes more room | Drag the bar between them. Double-click it to reset, or drag it far right to minimize the notes |
+| Hide or show the notes | **Minimize**, then **Show notes** |
+| Change the accent, how strict it is, or your color names | **Settings** |
+| Fix a word that is said differently | Turn on **Show rhymes**, then **Settings > Correct how a word sounds** |
 | Share a collection | Open it, then **Share**. Friends add it with **Collections > Add a shared collection** |
 | Find or export your notes | **All notes**, then search, or export to Markdown or JSON |
 
@@ -126,6 +129,7 @@ Refrains, anaphora, alliteration, similes, ad-libs and more get a small sign bes
 | `M` | Mark the line the keyboard is on |
 | `Command-Return` | Save the note you are writing |
 | `Esc` | Close what is open |
+| `Left` and `Right` | Resize the notes, when the bar between the halves is selected |
 
 ## If something goes wrong
 
@@ -159,24 +163,24 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 
 *Work in progress. Every version is scored the same way, so changes for better or worse show up here.*
 
-**In short:** on verses it had never been tested on, about 81% of the rhymes it colors match a researcher's marks, and it finds about 64% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
+**In short, for 1.5.0:** on artists it had not learned from, about 86% of the rhymes it colors match a researcher's marks, and it finds about 70% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
-**How the releases compare.** All four were run on 28 Dec 2026 on the same material. Each cell shows right / found.
+**How the releases compare.** All were run on the same material on 28 and 29 Dec 2026. Each cell shows right / found.
 
-| Test | 1.0.0 | 1.1.0 | 1.2.0 | 1.3.0 | 1.3.0, unseen artists |
-|---|---|---|---|---|---|
-| Ohriner's 265 verses | 81.3% / 63.6% | 81.1% / 66.6% | 81.1% / 67.7% | 82.9% / 69.3% | **81.8% / 68.2%** |
-| Condit-Schultz's 124 songs | 87.8% / 67.2% | 87.9% / 70.0% | 88.1% / 71.1% | 89.5% / 72.6% | **88.6% / 71.2%** |
-| Both, at the ends of lines | 93.7% / 77.9% | 93.4% / 82.2% | 93.4% / 83.4% | 93.5% / 84.5% | **93.4% / 83.8%** |
-| Both, inside lines | 70.8% / 49.1% | 70.6% / 50.1% | 70.8% / 51.1% | 74.6% / 53.2% | **72.1% / 51.1%** |
-| 27 songs marked by an AI | 85.0% / 72.5% | 83.9% / 74.3% | 83.7% / 75.6% | 83.2% / 78.2% | the same: never learned from |
-| Shuffled words colored (lower is better) | 6.1% | 6.3% | 6.4% | 6.3% | |
-| Scholars' examples of poetic devices found | 51 of 113 | 75 of 113 | 75 of 113 | 75 of 113 | |
+| Test | 1.0.0 | 1.1.0 | 1.2.0 | 1.3.0 | 1.3.0, unseen artists | 1.5.0, unseen artists |
+|---|---|---|---|---|---|---|
+| Ohriner's 265 verses | 81.3% / 63.6% | 81.1% / 66.6% | 81.1% / 67.7% | 82.9% / 69.3% | 81.8% / 68.2% | **81.9% / 68.3%** |
+| Condit-Schultz's 124 songs | 87.8% / 67.2% | 87.9% / 70.0% | 88.1% / 71.1% | 89.5% / 72.6% | 88.6% / 71.2% | **88.7% / 72.2%** |
+| Both, at the ends of lines | 93.7% / 77.9% | 93.4% / 82.2% | 93.4% / 83.4% | 93.5% / 84.5% | 93.4% / 83.8% | **93.8% / 84.4%** |
+| Both, inside lines | 70.8% / 49.1% | 70.6% / 50.1% | 70.8% / 51.1% | 74.6% / 53.2% | 72.1% / 51.1% | **72.1% / 51.8%** |
+| 27 songs marked by an AI | 85.0% / 72.5% | 83.9% / 74.3% | 83.7% / 75.6% | 83.2% / 78.2% | the same: never learned from | **84.0% / 78.8%** |
+| Shuffled words colored (lower is better) | 6.1% | 6.3% | 6.4% | 6.3% | 6.6% | 6.5% |
+| Scholars' examples of poetic devices found | 51 of 113 | 75 of 113 | 75 of 113 | 75 of 113 | the same | the same |
 
 - **1.4.0 scores the same as 1.3.0** on its default setting, so it has no column.
-- **Go by the last column for 1.3.0.** Every release learned from many of these verses, which flatters its scores, and 1.3.0 learned the most from them. The last column scores each artist with odds learned only from the others. For 1.1.0 and 1.2.0 the difference was under a point.
+- **Go by the "unseen artists" columns.** Every release learned from many of these verses, which flatters its scores, and those from 1.3.0 on learned the most from them. These columns score each artist with odds learned only from the others. For 1.1.0 and 1.2.0 the difference was under a point.
 - **It finds more with each release.** Right held steady up to 1.2.0 and rose in 1.3.0, mostly inside lines.
-- **On the 27 songs,** found is up 5.7 points since 1.0.0 and right is down 1.8. Inside lines both rose, from 73.3% / 64.2% to 75.6% / 70.5%. At line ends right fell from 92.2% to 87.8%, the result to watch. The cutoffs of 1.3.0 were chosen after seeing these songs.
+- **On the 27 songs,** found is up 6.3 points since 1.0.0 and right is down 1.0. Inside lines both rose, from 73.3% / 64.2% to 76.1% / 72.0%. At line ends right fell from 92.2% to 88.7%, the result to watch. The cutoffs of 1.3.0 and 1.5.0 were chosen after seeing these songs.
 
 **The test used up to 1.0.0.** Music researcher Nathaniel Condit-Schultz marked the rhymes in 124 charting rap songs from 1979 to 2014 ([MCFlow](#sources)). Mark Up's rules were chosen on 59 of them and scored on the other 65.
 
@@ -190,14 +194,14 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 
 **Where it is strong and weak**
 
-| Current version | Right | Found |
+| 1.0.0 | Right | Found |
 |---|---|---|
 | At the ends of lines | 95% | 78% |
 | Inside lines | 77% | 50% |
 
 - **Trust line endings most.** Inside a line, about one colored rhyme in four is not one the researcher marked, and about half of theirs are missed.
 - **Newer songs are harder.** It finds 77% of rhymes in songs from before 1993 and 60% in songs from 2004 to 2014.
-- **What changed.** A rhyme inside a line used to pass or fail on one rule at a time. The app now weighs about 30 clues, such as distance, matching consonants, pauses and nearby rhymes. How much each counts was learned from the two researchers' marks. Only those numbers are in this repository, no lyrics or marks.
+- **What changed.** A rhyme inside a line used to pass or fail on one rule at a time. 1.0.0 weighed about 30 clues instead, and later versions weigh about 70, such as distance, matching consonants, pauses and nearby rhymes. How much each counts was learned from the two researchers' marks. Only those numbers are in this repository, no lyrics or marks.
 
 **A fresh test, by a second researcher**
 
@@ -216,7 +220,7 @@ Resampling the verses gives a range of 79% to 84% right and 61% to 67% found for
 | 8 verses | Right | Found |
 |---|---|---|
 | Ohriner | 78% | 79% |
-| Mark Up, before the current version | 81% | 47% |
+| Mark Up, before 1.0.0 | 81% | 47% |
 
 So what the app colors holds up about as well as a second expert's marks, but it misses far more. Eight verses is a small sample.
 
@@ -253,6 +257,20 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 | More rhymes, less sure | 81.9% | 73.5% |
 
 Most of the difference is inside lines. [Every version at each level](docs/rhyme-weak-points.md#how-strict-the-app-is-across-every-version)
+
+**New in 1.5.0, 29 Dec 2026.** The app also guesses the delivery from the words: which syllables are stressed, held or followed by a pause. The gain is small. On artists it had not learned from:
+
+| How strict | Right: 1.4.0 | Right: 1.5.0 | Found: 1.4.0 | Found: 1.5.0 |
+|---|---|---|---|---|
+| Fewer, surer rhymes | 88.4% | 88.5% | 65.4% | 66.0% |
+| Balanced | 85.5% | 85.6% | 69.9% | 70.4% |
+| More rhymes, less sure | 81.9% | 82.5% | 73.5% | 74.0% |
+
+[Details](docs/rhyme-weak-points.md#what-predicts-how-a-word-is-rapped)
+
+**An independent check.** A separate AI agent rescored 1.4.0 with its own code and confirmed the figures. It also found that "right" is a kind measure: a rhyme passes if it matches any one partner within three lines. Counting every linked pair, 77% are right. [What it found](docs/rhyme-weak-points.md#an-independent-check-of-the-scores)
+
+**Real line breaks.** The lyrics the app reads are not always broken into lines where the researchers broke them. On 445 verses broken the way the app gets them, it did as well: 87.0% right and 72.2% found, from 86.7% and 71.4%. [Details](docs/rhyme-weak-points.md#do-the-apps-own-line-breaks-hurt)
 
 **Poetic devices.** Repetition, alliteration and similes were checked against lines that scholars print as examples. The app now finds nearly all of their repetition, but only 9 of 38 alliterations, because looser rules mostly mark luck. [Scores and sources](docs/rap-reference.md#checked-against-scholars-examples)
 
