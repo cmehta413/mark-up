@@ -9,7 +9,7 @@
   --kraft: #a4bc9e; --sand: #ccddbe; --accent: #1c6b45; --accent-ink: #17261e; --mark: #b3c8aa; --danger: #b3261e;
   --radius: 8px 40px 6px 30px / 30px 6px 40px 8px;
   --rough: 255px 15px 225px 15px / 15px 225px 15px 255px; --rough2: 15px 225px 15px 255px / 255px 15px 225px 15px;
-  --hl1: #f9e27a; --hl2: #e0d0fa; --hl3: #bfe4f8; --hl4: #fbd6e3; --hl5: #ffcf9e;
+  --hl1: #ffdc2e; --hl2: #c8a8ff; --hl3: #74cbfa; --hl4: #ff97c0; --hl5: #ffa94d;
   --ul1: #b38a00; --ul2: #7d4bc8; --ul3: #1477b3; --ul4: #c22f6b; --ul5: #c65d00;
   --rh1: #b3261e; --rh2: #0b5cab; --rh3: #296e0f; --rh4: #8a2be0; --rh5: #964a00; --rh6: #00696e; --rh7: #a81579; --rh8: #5f5a00;
   /* Four jobs, four voices: headings, what you write, lyrics, and controls (plain, so small text stays easy to read). */
@@ -96,6 +96,18 @@ main { display: flex; align-items: flex-start; padding-block: 16px 45vh; }
 body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none; }
 .message { margin: 0 0 14px; font-size: 17px; color: var(--muted); }
 .message:empty { display: none; }
+/* Everything marked in this song. */
+.marked { margin-bottom: 14px; padding: 12px 18px 16px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); }
+.marked .pens { margin: 0 0 8px; }
+.marked-rows { max-height: 46vh; overflow: auto; }
+.marked table { width: 100%; border-collapse: collapse; }
+.marked th { position: sticky; top: 0; z-index: 1; background: var(--panel); font: 600 14px/1.3 var(--ui); color: var(--muted); text-align: left; }
+.marked :is(th, td) { padding: 7px 14px 7px 0; border-bottom: 1px solid var(--ruled); vertical-align: middle; overflow-wrap: anywhere; }
+.marked td:first-child { min-width: 120px; }
+.marked :is(th, td):nth-child(3) { white-space: nowrap; overflow-wrap: normal; }
+.marked .swatch { display: inline-block; width: 22px; height: 22px; margin-right: 9px; vertical-align: middle; }
+.marked .textlink { font: 18px/1.4 var(--lyric); color: var(--ink); }
+.marked td:last-child { width: 1%; padding-right: 2px; }
 .settings { display: grid; gap: 8px; margin-bottom: 14px; padding: 16px 18px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); }
 .settings h3 { margin: 0; font: 700 20px/1.2 var(--title); }
 .settings > h3:not(:first-child) { margin-top: 10px; }
@@ -190,9 +202,12 @@ body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none
 .ul { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
 .ul1 { text-decoration-color: var(--ul1); } .ul2 { text-decoration-color: var(--ul2); } .ul3 { text-decoration-color: var(--ul3); } .ul4 { text-decoration-color: var(--ul4); } .ul5 { text-decoration-color: var(--ul5); }
 .rh { font-weight: 700; }
-/* Every rhyme sits in its own tinted block, so two in a row read as two. A highlight colour still wins. */
-.line .rh:not(.hl1, .hl2, .hl3, .hl4, .hl5) { background: color-mix(in srgb, currentColor 11%, transparent); }
-:is(.row.on, .row.taken, .row.picked) .line .rh:not(.hl1, .hl2, .hl3, .hl4, .hl5) { background: var(--panel); }
+/* A highlight is a solid marker stroke, taller than the words. A rhyme is an outlined bubble, and keeps its own paper inside a stroke. */
+.stroke { padding: 6px 3px; margin-inline: -1px; border-radius: 3px 9px 4px 8px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.line:has(.stroke) { line-height: 1.9; }
+/* Every rhyme sits in its own tinted block, so two in a row read as two. */
+.line .rh { background: color-mix(in srgb, currentColor 11%, transparent); }
+:is(.row.on, .row.taken, .row.picked) .line .rh { background: var(--panel); }
 /* A rhyme that wraps keeps its broken edge open, so it still reads as one. */
 .line:has(.rh) { line-height: 1.75; }
 .line .rh { padding-block: 0 1px; border: 0 solid color-mix(in srgb, currentColor 50%, transparent); border-block-width: 1.5px;
@@ -205,7 +220,8 @@ body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none
 .row .line .rh.maybe { border: 0 dashed color-mix(in srgb, currentColor 80%, transparent); border-block-width: 1.5px; }
 .row .line .rh.maybe.begins { border-left-width: 1.5px; }
 .row .line .rh.maybe.ends { border-right-width: 1.5px; }
-.row .line .rh.maybe:not(.hl1, .hl2, .hl3, .hl4, .hl5) { background: none; }
+.row .line .rh.maybe { background: none; }
+.row .line .stroke .rh { background: var(--panel); }
 .toolbar { position: absolute; z-index: 3; display: grid; gap: 8px; width: max-content; max-width: calc(100vw - 16px); padding: 14px 18px; background: var(--panel); border: 2px solid var(--ink); border-radius: var(--radius); }
 .toolbar div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .toolbar .kind { width: 74px; font-size: 14px; color: var(--muted); }

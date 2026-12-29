@@ -79,7 +79,7 @@ The page has two halves: **Lyrics** on the left and **Notes** on the right. Drag
 
 ### Write on the lyrics
 
-Click any line to scribble on it, and say whether the note is about meaning, rhyme, sound or a question. Highlight and underline words in colors that mean something to you: start from the named ones in **Settings**, rename them, and add up to five. Notes sit beside the song, and you write them there too, so the lyrics stay in view.
+Click any line to scribble on it, and say whether the note is about meaning, rhyme, sound or a question. Highlight and underline words in colors that mean something to you: start from the named ones in **Settings**, rename them, and add up to five. **Highlights** lists everything you have marked in the song, with links back to each line. Notes sit beside the song, and you write them there too, so the lyrics stay in view.
 
 <img alt="Writing a note beside the lyrics, with a choice of four pens: meaning, rhyme, sound and question." src="docs/images/notes.jpg">
 
@@ -110,6 +110,7 @@ Refrains, anaphora, alliteration, similes, ad-libs and more get a small sign bes
 | To do this | Do this |
 |---|---|
 | Write on a line | Click it |
+| See everything you highlighted | **Highlights** above the lyrics |
 | Highlight, underline, change a rhyme color or pair with a scene | Select the words |
 | Note several lines as they play | **Start a note**, then **Finish note** |
 | Note a sound or a stretch of music | Drag across the timeline |
