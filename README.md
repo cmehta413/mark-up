@@ -80,7 +80,7 @@ git pull
 
 ### Write on the lyrics
 
-Click any line to scribble on it, and say whether the note is about meaning, rhyme, sound or a question. Highlight and underline words in colors you name yourself. Notes sit in the margin beside the song.
+Click any line to scribble on it, and say whether the note is about meaning, rhyme, sound or a question. Highlight and underline words in colors you name yourself. Notes sit in the margin beside the song, and you write them there too, so the lyrics stay in view. Minimize the margin when you want more room for the lyrics.
 
 <img alt="Writing a note on a lyric line, with a choice of four pens: meaning, rhyme, sound and question." src="docs/images/notes.jpg">
 
@@ -257,6 +257,8 @@ Most of the difference is inside lines. [Every version at each level](docs/rhyme
 **Since 1.4.0.** The app also guesses the delivery from the words: which syllables are stressed, held or followed by a pause. On artists it had not learned from, that is 85.6% right and 70.4% found, from 85.5% and 69.9%. [Details](docs/rhyme-weak-points.md#what-predicts-how-a-word-is-rapped)
 
 **An independent check.** A separate AI agent rescored 1.4.0 with its own code and confirmed the figures. It also found that "right" is a kind measure: a rhyme passes if it matches any one partner within three lines. Counting every linked pair, 77% are right. [What it found](docs/rhyme-weak-points.md#an-independent-check-of-the-scores)
+
+**Real line breaks.** The lyrics the app reads are not always broken into lines where the researchers broke them. On 445 verses broken the way the app gets them, it did as well: 87.0% right and 72.2% found, from 86.7% and 71.4%. [Details](docs/rhyme-weak-points.md#do-the-apps-own-line-breaks-hurt)
 
 **Poetic devices.** Repetition, alliteration and similes were checked against lines that scholars print as examples. The app now finds nearly all of their repetition, but only 9 of 38 alliterations, because looser rules mostly mark luck. [Scores and sources](docs/rap-reference.md#checked-against-scholars-examples)
 

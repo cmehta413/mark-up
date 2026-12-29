@@ -398,8 +398,25 @@ The same person wrote down the delivery and marked the rhymes, so some of this m
 - **Some artists were on both sides of a split,** such as OutKast and André 3000, and nine of the 657 verses are repeats. Fixing both, and keeping the pronunciation counts apart too, moved the scores by 0.2 points or less.
 - **"Right" is a kind measure.** A colored rhyme passes if it matches any one partner within three lines. Counting every linked pair, 77% are right.
 - **The odds can be trusted.** Of pairs the app gives 60% to 70%, 66% were real. The average gap was 0.6 points.
-- **Line breaks matter most of all.** Splitting every line in two cut the scores to 79.9% and 63.0%. Joining lines in pairs gave 81.7% and 60.6%. Lyrics broken differently from the researchers' will do worse.
+- **Careless line breaks do the most harm.** Splitting every line in two cut the scores to 79.9% and 63.0%. Joining lines in pairs gave 81.7% and 60.6%. Real lyrics are not broken that way, as the next section shows.
 - **Sure of what?** Resampling artists gives 85% to 89% right and 68% to 74% found.
+
+## Do the app's own line breaks hurt?
+
+No. The app was scored on lyrics broken into lines by researchers, but it reads lyrics from LRCLIB, which can break them elsewhere. To see what that costs, 445 of the 657 marked verses (192 songs, 76 artists) were matched to their LRCLIB lyrics. Each was broken where LRCLIB breaks it, then scored against the same marks. The words stayed as the researchers wrote them, and the engine had not learned from those artists.
+
+| Line breaks | Right | Found | Found at line ends | Found inside lines |
+|---|---|---|---|---|
+| The researchers' | 86.7% | 71.4% | 85.3% | 51.5% |
+| LRCLIB's | 87.0% | 72.2% | 83.8% | 55.6% |
+| As many changes, at random places | 85.2% | 67.8% | 80.7% | 49.4% |
+
+- LRCLIB keeps 88% of the researchers' breaks. Where it adds one, it is usually at a pause or a rhyme, which helps the app more than it hurts.
+- The result held for both researchers' verses.
+- In 22 verses LRCLIB has at least 1.6 times as many lines, and in 10 it has two thirds as many or fewer. Neither group lost anything overall, but both are small.
+- So nothing was added to rejoin or split lines. Even a perfect version could only get back to the first row.
+
+The 212 verses left out had no lyrics on LRCLIB, or lyrics whose words differed too much to line up. Lyrics broken carelessly would still do worse.
 
 ## Signs of how well a song will go
 
