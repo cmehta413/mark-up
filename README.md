@@ -181,7 +181,7 @@ Mark Up is first of all a personal research project: how well can a computer hea
 
 *Work in progress. Every version is scored the same way, so changes for better or worse show up here.*
 
-**In short, for 1.5.0 to 1.7.0, which find rhymes the same way:** on artists it had not learned from, about 86% of the rhymes it colors match a researcher's marks, and it finds about 70% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
+**In short, for 1.8.0:** on artists it had not learned from, about 89% of the rhymes it colors match a researcher's marks, and it finds about 71% of the rhymes that researcher marked. Newer songs may do worse: on 27 songs marked by an AI, 81% were right. [What changed](docs/rhyme-weak-points.md#learning-the-whole-rhyme). Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
 **How the releases compare.** All were run on the same material on 28 and 29 Dec 2026. Each cell shows right / found.
 
@@ -195,7 +195,7 @@ Mark Up is first of all a personal research project: how well can a computer hea
 | Shuffled words colored (lower is better) | 6.1% | 6.3% | 6.4% | 6.3% | 6.6% | 6.5% |
 | Scholars' examples of poetic devices found | 51 of 113 | 75 of 113 | 75 of 113 | 75 of 113 | the same | the same |
 
-- **1.4.0 scores the same as 1.3.0** on its default setting, so it has no column.
+- **1.4.0 scores the same as 1.3.0** on its default setting, and 1.6.0 and 1.7.0 the same as 1.5.0, so they have no columns. 1.8.0 was scored later, beside 1.7.0, further down.
 - **Go by the "unseen artists" columns.** Every release learned from many of these verses, which flatters its scores, and those from 1.3.0 on learned the most from them. These columns score each artist with odds learned only from the others. For 1.1.0 and 1.2.0 the difference was under a point.
 - **It finds more with each release.** Right held steady up to 1.2.0 and rose in 1.3.0, mostly inside lines.
 - **On the 27 songs,** found is up 6.3 points since 1.0.0 and right is down 1.0. Inside lines both rose, from 73.3% / 64.2% to 76.1% / 72.0%. At line ends right fell from 92.2% to 88.7%, the result to watch. The cutoffs of 1.3.0 and 1.5.0 were chosen after seeing these songs.
@@ -286,9 +286,9 @@ Most of the difference is inside lines. [Every version at each level](docs/rhyme
 
 [Details](docs/rhyme-weak-points.md#what-predicts-how-a-word-is-rapped)
 
-**After 1.7.0, not released yet, 30 Dec 2026.** What counts as a rhyme is now learned as a whole, in place of three separate corrections to hand-written rules. The app weighs every nearby pair of syllables twice, the second time knowing what rhymes around it, then grades each whole rhyme. It also learned which sounds tend to meet at line ends from 5,047 songs nobody had marked, an idea from [Reddy and Knight (2011)](#sources). On artists it had not learned from:
+**New in 1.8.0, 30 Dec 2026.** What counts as a rhyme is now learned as a whole, in place of three separate corrections to hand-written rules. The app weighs every nearby pair of syllables twice, the second time knowing what rhymes around it, then grades each whole rhyme. It also learned which sounds tend to meet at line ends from 5,047 songs nobody had marked, an idea from [Reddy and Knight (2011)](#sources). On artists it had not learned from:
 
-| 657 verses | Right: 1.7.0 | Right: new | Found: 1.7.0 | Found: new |
+| 657 verses | Right: 1.7.0 | Right: 1.8.0 | Found: 1.7.0 | Found: 1.8.0 |
 |---|---|---|---|---|
 | Fewer, surer rhymes | 89.9% | **91.6%** | 67.0% | 65.9% |
 | Balanced | 87.1% | **89.2%** | 71.5% | 70.8% |

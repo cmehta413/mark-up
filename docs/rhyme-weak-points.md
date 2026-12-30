@@ -434,7 +434,7 @@ The 212 verses left out had no lyrics on LRCLIB, or lyrics whose words differed 
 
 ## Learning the whole rhyme
 
-*30 Dec 2026, after 1.7.0. Not released yet.*
+*30 Dec 2026, in 1.8.0.*
 
 Up to 1.7.0, hand-written rules found the rhymes and three learned steps corrected them. Now the rules only suggest, and learned trees decide:
 
@@ -445,7 +445,7 @@ Up to 1.7.0, hand-written rules found the rhymes and three learned steps correct
 
 **Result, on artists it had not learned from.** Each cell shows right / found.
 
-| 657 verses | 1.7.0 | New |
+| 657 verses | 1.7.0 | 1.8.0 |
 |---|---|---|
 | All | 87.1% / 71.5% | **89.2% / 70.8%** |
 | At the ends of lines | 94.2% / 85.6% | 93.7% / 86.9% |
