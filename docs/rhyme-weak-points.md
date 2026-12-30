@@ -527,7 +527,7 @@ The unmarked lyrics came from LRCLIB. Only counts of words and sounds from them 
 
 ## Learning from newer songs
 
-*30 Dec 2026, after 1.9.0. Not released yet.*
+*30 Dec 2026, in 1.10.0.*
 
 **The gap.** One 12-line verse from each of 1,051 songs, 1990 to 2025, by 336 artists. 18 AI agents marked the rhymes from the text before seeing the app's answers. On four verses a researcher had marked, theirs were 96% right and found 98% at line ends, and 87% / 72% inside lines.
 
@@ -545,7 +545,7 @@ The drop is gradual, about 6 points every ten years from 2005, with no break in 
 
 **Result.** Rhymes found, with each version set to be right as often as 1.9.0:
 
-| | 1.9.0 | Next version | Change (95% range) |
+| | 1.9.0 | 1.10.0 | Change (95% range) |
 |---|---|---|---|
 | 375 sealed songs, inside lines | 62.4% | 66.4% | +4.0 (+1.9 to +6.5) |
 | Neither word ends a line | 47.5% | 53.7% | +6.2 (+2.7 to +9.7) |
@@ -557,7 +557,7 @@ The drop is gradual, about 6 points every ten years from 2005, with no break in 
 
 As the app runs, on the 657 verses:
 
-| Right / found | 1.9.0 | Next version |
+| Right / found | 1.9.0 | 1.10.0 |
 |---|---|---|
 | Balanced | 85.4% / 76.2% | 85.7% / 77.2% |
 | Balanced, at the ends of lines | 93.7% / 88.8% | 93.8% / 89.6% |

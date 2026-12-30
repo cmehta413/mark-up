@@ -183,15 +183,15 @@ Mark Up is first of all a personal research project: how well can a computer hea
 
 On artists it had not learned from, about **86% of the rhymes it colors** match a researcher's marks, and it **finds about 77%** of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
-| Next version, on 657 verses | Right: colored rhymes the researcher also marked | Found: the researcher's rhymes that were colored |
+| 1.10.0, on 657 verses | Right: colored rhymes the researcher also marked | Found: the researcher's rhymes that were colored |
 |---|---|---|
 | All | 85.7% | 77.2% |
 | At the ends of lines | 93.8% | 89.6% |
 | Inside lines | 74.1% | 60.6% |
 
 - **Trust line endings most.** Inside a line, about one colored rhyme in four is not one the researcher marked, though many of those are perfect rhymes they left out. About four in ten of theirs are missed.
-- **Newer songs do worse inside lines.** On 1,051 songs marked by an AI, 1.9.0 found 68% of inside rhymes in songs from before 2008 and 57% from 2018 on. Line ends held steady. The next version narrows this but does not close it.
-- **Part of what it learned from is AI-marked.** The next version also learned from 675 songs whose rhymes were marked by Claude, the AI that helped build this app, not by a researcher. The scores here still compare it only with researchers' marks. No AI runs in the app.
+- **Newer songs do worse inside lines.** On 1,051 songs marked by an AI, 1.9.0 found 68% of inside rhymes in songs from before 2008 and 57% from 2018 on. Line ends held steady. 1.10.0 narrows this but does not close it.
+- **Part of what it learned from is AI-marked.** 1.10.0 also learned from 675 songs whose rhymes were marked by Claude, the AI that helped build this app, not by a researcher. The scores here still compare it only with researchers' marks. No AI runs in the app.
 - **Why it misses rhymes.** A [study of its mistakes](docs/rhyme-weak-points.md) points mostly to things lyrics do not show: which syllables were stressed and how words were pronounced. Newer songs to learn from helped a little, and experts disagree on many of the same rhymes.
 
 ### How the model has improved
@@ -207,7 +207,7 @@ Only versions that changed how rhymes are found. All were run again on 30 Dec 20
 | 1.5.0 | Guesses which syllables are stressed or held | 87.1% | **71.5%** | **94.2%** / 85.6% | 74.9% / **52.7%** |
 | 1.8.0 | Learns and grades the whole rhyme | **89.2%** | 70.8% | 93.7% / 86.9% | **80.4%** / 49.2% |
 | 1.9.0 | Looks harder inside lines | 85.4% | 76.2% | 93.7% / 88.8% | 73.4% / 59.4% |
-| **Next** | Also learns from 675 AI-marked songs | 85.7% | **77.2%** | 93.8% / **89.6%** | 74.1% / **60.6%** |
+| **1.10.0** | Also learns from 675 AI-marked songs | 85.7% | **77.2%** | 93.8% / **89.6%** | 74.1% / **60.6%** |
 
 - **Up to 1.5.0 it mostly found more. 1.8.0 mostly makes fewer mistakes,** and gives up some rhymes inside lines to do it. **1.9.0 goes the other way:** it finds many more inside lines, and more of what it colors there is wrong.
 - **The gain holds on verses 1.0.0 never saw.** 1.3.0 and later were tested only on artists they had not learned from, but 1.0.0 to 1.2.0 had learned from some of these verses. On the 334 that 1.0.0 had not, right / found went from 86.7% / 66.5% in 1.0.0 to 89.2% / 70.8% in 1.8.0. 1.9.0 has not been scored on those alone.
@@ -218,12 +218,12 @@ Only versions that changed how rhymes are found. All were run again on 30 Dec 20
 Newest first. Click one to open it.
 
 <details>
-<summary><b>Next version</b> · Not released yet · Learns from newer songs</summary>
+<summary><b>1.10.0</b> · 30 Dec 2026 · Learns from newer songs: finds more near rhymes</summary>
 <br>
 
 1.9.0 missed more rhymes in newer songs, nearly all of them near rhymes inside lines. The researchers' verses it learned from are mostly older, so it now also learns from 675 songs from 1990 to 2025. Claude, an AI, marked their rhymes before seeing the app's answers.
 
-| Rhymes found, at the same share right as 1.9.0 | 1.9.0 | Next version |
+| Rhymes found, at the same share right as 1.9.0 | 1.9.0 | 1.10.0 |
 |---|---|---|
 | 375 AI-marked songs by other artists, inside lines | 62.4% | **66.4%** |
 | The same songs, at the ends of lines | 88.9% | **90.4%** |
@@ -236,6 +236,8 @@ Newest first. Click one to open it.
 - **Shuffled words get a little more color:** 6.3 stretches per ten lines, up from 5.9.
 
 [Details](docs/rhyme-weak-points.md#learning-from-newer-songs)
+
+[Release notes](https://github.com/cmehta413/mark-up/releases/tag/v1.10.0)
 
 </details>
 
