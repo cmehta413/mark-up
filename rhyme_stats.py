@@ -2,7 +2,7 @@
 from store import cut
 
 # The middle half of 45 mostly 1990s and 2000s rap songs, measured with this same code (see docs/rap-reference.md).
-TYPICAL = {"density": (.13, .21), "endings": (.52, .73), "inside": (.23, .45)}
+TYPICAL = {"density": (.18, .28), "endings": (.66, .87), "inside": (.41, .78)}
 
 
 def with_marks(lines, spans, marks):

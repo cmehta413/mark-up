@@ -181,16 +181,16 @@ Mark Up is first of all a personal research project: how well can a computer hea
 
 *Work in progress. Changes for better or worse are written down here.*
 
-On artists it had not learned from, about **89% of the rhymes it colors** match a researcher's marks, and it **finds about 71%** of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
+On artists it had not learned from, about **85% of the rhymes it colors** match a researcher's marks, and it **finds about 76%** of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
-| 1.8.0, on 657 verses | Right: colored rhymes the researcher also marked | Found: the researcher's rhymes that were colored |
+| 1.9.0, on 657 verses | Right: colored rhymes the researcher also marked | Found: the researcher's rhymes that were colored |
 |---|---|---|
-| All | 89.2% | 70.8% |
-| At the ends of lines | 93.7% | 86.9% |
-| Inside lines | 80.4% | 49.2% |
+| All | 85.4% | 76.2% |
+| At the ends of lines | 93.7% | 88.8% |
+| Inside lines | 73.4% | 59.4% |
 
-- **Trust line endings most.** Inside a line, about one colored rhyme in five is not one the researcher marked, and about half of theirs are missed.
-- **Newer songs may do worse.** On 27 songs marked by an AI, which include newer styles, 81% were right.
+- **Trust line endings most.** Inside a line, about one colored rhyme in four is not one the researcher marked, though many of those are perfect rhymes they left out. About four in ten of theirs are missed.
+- **Newer songs may do worse.** On 27 songs marked by an AI, which include newer styles, 80% were right.
 - **Why it misses rhymes.** A [study of its mistakes](docs/rhyme-weak-points.md) points mostly to things lyrics do not show: which syllables were stressed and how words were pronounced. More songs to learn from would probably not help much, and experts disagree on many of the same rhymes.
 
 ### How the model has improved
@@ -204,15 +204,41 @@ Only versions that changed how rhymes are found. All were run again on 30 Dec 20
 | 1.2.0 | Weighs different ways of saying a word | 86.2% | 70.6% | 93.8% / 84.5% | 73.3% / 51.9% |
 | 1.3.0 | Uses small decision trees and more clues inside lines | 86.8% | 70.9% | 93.9% / 85.0% | 74.5% / 51.9% |
 | 1.5.0 | Guesses which syllables are stressed or held | 87.1% | **71.5%** | **94.2%** / 85.6% | 74.9% / **52.7%** |
-| **1.8.0** | Learns and grades the whole rhyme | **89.2%** | 70.8% | 93.7% / **86.9%** | **80.4%** / 49.2% |
+| 1.8.0 | Learns and grades the whole rhyme | **89.2%** | 70.8% | 93.7% / 86.9% | **80.4%** / 49.2% |
+| **1.9.0** | Looks harder inside lines | 85.4% | **76.2%** | 93.7% / **88.8%** | 73.4% / **59.4%** |
 
-- **Up to 1.5.0 it mostly found more. 1.8.0 mostly makes fewer mistakes,** and gives up some rhymes inside lines to do it.
-- **The gain holds on verses 1.0.0 never saw.** 1.3.0 and later were tested only on artists they had not learned from, but 1.0.0 to 1.2.0 had learned from some of these verses. On the 334 that 1.0.0 had not, right / found went from 86.7% / 66.5% in 1.0.0 to 89.2% / 70.8% in 1.8.0.
-- **Newer songs do not show the same gain in right.** On the 27 songs marked by an AI, right / found went 85.0% / 72.5%, 83.9% / 74.3%, 83.7% / 75.6%, 83.2% / 78.2%, 84.0% / 78.8% and 81.0% / 79.6%, in the same order. That is a small set, and its marks are not a researcher's.
+- **Up to 1.5.0 it mostly found more. 1.8.0 mostly makes fewer mistakes,** and gives up some rhymes inside lines to do it. **1.9.0 goes the other way:** it finds many more inside lines, and more of what it colors there is wrong.
+- **The gain holds on verses 1.0.0 never saw.** 1.3.0 and later were tested only on artists they had not learned from, but 1.0.0 to 1.2.0 had learned from some of these verses. On the 334 that 1.0.0 had not, right / found went from 86.7% / 66.5% in 1.0.0 to 89.2% / 70.8% in 1.8.0. 1.9.0 has not been scored on those alone.
+- **Newer songs do not show the same gain in right.** On the 27 songs marked by an AI, right / found went 85.0% / 72.5%, 83.9% / 74.3%, 83.7% / 75.6%, 83.2% / 78.2%, 84.0% / 78.8%, 81.0% / 79.6% and 80.1% / 83.5%, in the same order. That is a small set, and its marks are not a researcher's.
 
 ### What changed in each version
 
 Newest first. Click one to open it.
+
+<details>
+<summary><b>1.9.0</b> · 30 Dec 2026 · Finds more inside lines: 59%, up from 49%</summary>
+<br>
+
+The app now looks harder for rhymes inside lines. They need less support than before, perfect rhymes close together need the least, and it learned which sounds tend to share a line from the same 5,047 unmarked songs. On artists it had not learned from:
+
+| 657 verses | Right: 1.8.0 | Right: 1.9.0 | Found: 1.8.0 | Found: 1.9.0 |
+|---|---|---|---|---|
+| Fewer, surer rhymes | 91.6% | 88.3% | 65.9% | **72.0%** |
+| Balanced | 89.2% | 85.4% | 70.8% | **76.2%** |
+| More rhymes, less sure | 86.6% | 80.0% | 74.8% | **81.9%** |
+| Balanced, at the ends of lines | 93.7% | 93.7% | 86.9% | **88.8%** |
+| Balanced, inside lines | 80.4% | 73.4% | 49.2% | **59.4%** |
+
+- **Inside lines this is mostly a trade:** more found, more wrong. The model itself improved mainly at line ends.
+- **Many of the extra "mistakes" are fair.** About nine in ten inside colors are right if perfect rhymes the researcher left out also count, the same as before.
+- **Shuffled words get more color:** 5.9 stretches per ten lines, up from 4.2, so more chance rhymes will show. "Fewer, surer rhymes" cuts them down.
+- **The "Usually" ranges in the song stats were measured again.** They had been out of date since before 1.0.0.
+
+[Details](docs/rhyme-weak-points.md#finding-more-inside-lines)
+
+[Release notes](https://github.com/cmehta413/mark-up/releases/tag/v1.9.0)
+
+</details>
 
 <details>
 <summary><b>1.8.2</b> · 30 Dec 2026 · A table of how the model has improved</summary>
@@ -466,7 +492,7 @@ The version before scored 86% and 69%, so here it finds more but is right slight
 
 **Compared with other methods.** Separate engines for each era did no better overall than one for all, and a rebuild of the best-known published method got far more wrong at the same reach. [Details](docs/rhyme-weak-points.md#would-another-engine-do-better)
 
-**Possible rhymes.** Close calls get a dashed outline, about 2 for every ten lines on Balanced. They are not counted in the scores above, the rhyme scheme or the stats. The two researchers marked about 4 in 10 of them as rhymes. With them included, the app finds about 60% of rhymes inside lines instead of 51%, on artists it had not learned from.
+**Possible rhymes.** Close calls get a dashed outline, about 2 for every ten lines on Balanced. They are not counted in the scores above, the rhyme scheme or the stats. With them included, the app finds about 66% of rhymes inside lines instead of 59%, on artists it had not learned from.
 
 </details>
 

@@ -460,8 +460,8 @@ class DenseVerses(Base):
         self.assertEqual(self.groups("I bought a wagon", "the city slept in fog"), {})
 
     def test_close_calls_are_shown_as_possible(self):
-        found = run("a cat ran past the other hat today")["spans"]  # one pair with nothing around it to back it up
-        self.assertEqual([(x["start"], x["sure"], x["why"]) for x in found], [(2, False, "close"), (25, False, "close")])
+        found = run("a cat ran past the other hat today")["spans"]  # a perfect rhyme needs nothing around it to back it up
+        self.assertEqual([(x["start"], x["sure"]) for x in found], [(2, True), (25, True)])
         self.assertEqual(found[0]["group"], found[1]["group"])
 
     def test_close_calls_never_change_a_sure_rhyme(self):
@@ -473,6 +473,14 @@ class DenseVerses(Base):
             sure = [x for x in run(*lines)["spans"] if x["sure"]]
             with mock.patch.object(rhymes, "CLOSE", 0):  # no close calls at all
                 self.assertEqual(sure, [x for x in run(*lines)["spans"] if x["sure"]])
+
+    def test_both_halves_of_a_rhyme_stay_together(self):
+        """A weak link between the words before ("stopped", "was") must not pull the halves into different groups."""
+        for a, b, one, two in (("they never stopped grindin'", "nobody was findin'", "grindin'", "findin'"),
+                               ("yelling in the club-house", "quiet as a mouse", "house", "mouse")):
+            found = [x for x in run(a, b)["spans"] if x["sure"]]
+            ends = [x["group"] for x in found if (a, b)[x["line"]][x["start"]:x["end"]].endswith((one, two)) and x["end"] == len((a, b)[x["line"]])]
+            self.assertEqual((len(ends), len(set(ends))), (2, 1), found)
 
     def test_strictness_moves_how_many_are_colored(self):
         rnd = random.Random(3)
