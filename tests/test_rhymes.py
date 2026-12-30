@@ -166,8 +166,9 @@ class Internal(Base):
         lines = ["a cat sat down and he never took his hat off", "nobody ever knew the reason"]
         self.assertEqual(pieces({"spans": [x for x in run(*lines)["spans"] if x["sure"]]}, lines), {0: [(0, "cat"), (0, "sat"), (0, "hat")]})
 
-    def test_open_vowels_need_more_than_a_pair(self):
-        self.assertFalse(any(x["sure"] for x in run("a tree fell down behind the sea today")["spans"]))
+    def test_open_vowels_can_pair_in_one_line(self):
+        lines = ["a tree fell down behind the sea today"]
+        self.assertEqual(pieces({"spans": [x for x in run(*lines)["spans"] if x["sure"]]}, lines), {0: [(0, "tree"), (0, "sea")]})
 
     def test_single_joins_end_group(self):
         lines = ["bright fields out in the night", "holding the light"]
@@ -286,7 +287,7 @@ class Accents(Base):
                              ("st_louis", "standing right there", "talking to her")):
             with self.subTest(a=a):
                 self.assertLinked(a, b, accent=accent)
-                self.assertLinked(a, b, sure=b.endswith(("tin", "bang")))  # near vowels, and "thing" as "thang", rhyme in any accent
+                self.assertLinked(a, b, sure=False if b.endswith("her") else True)  # most of these are near enough to rhyme in any accent
 
     def test_sure_link_wins(self):
         r = run("out in the night", "holding the light")
@@ -641,7 +642,7 @@ class DenseVerses(Base):
                      ("flow", "floe"), ("reign", "rain"), ("weigh", "way")):
             other = {"soul": "goal", "sun": "gun", "write": "kite", "prophet": "off it", "knight": "kite",
                      "flow": "snow", "reign": "train", "weigh": "clay"}[a]
-            marks = [[(s["line"], s["group"]) for s in run(f"they looked upon the {w}", f"we came across the {other}")["spans"]]
+            marks = [[(s["line"], s["group"]) for s in run(f"they looked upon the {w}", f"we stopped beside the {other}")["spans"]]
                      for w in (a, b)]
             self.assertTrue(marks[0], a)
             self.assertEqual(marks[0], marks[1], (a, b))

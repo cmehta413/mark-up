@@ -28,7 +28,7 @@ There are no song lyrics, recordings, album covers or researchers' marks in it.
 
 ## How the rhymes were learned
 
-The rhyme engine learned from two researchers' marked verses (Condit-Schultz's MCFlow and the data behind Ohriner's *Flow*) and from the lyrics of 5,047 songs on LRCLIB. The songs were under copyright. They were read privately, on one computer, to count things: how often a word is rhymed, which sounds meet at the ends of lines, and which share a line.
+The rhyme engine learned from two researchers' marked verses (Condit-Schultz's MCFlow and the data behind Ohriner's *Flow*) and from the lyrics of 5,047 songs on LRCLIB. The next version also learned from one verse each of 675 songs, with lyrics from LRCLIB and rhymes marked by Claude, an AI. The songs were under copyright. They were read privately, to count things and weigh clues: how often a word is rhymed, which sounds meet at the ends of lines, and which share a line.
 
 What was kept is numbers, sounds and single words. There are no lines or phrases, and no song can be put back together from them.
 

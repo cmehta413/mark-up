@@ -524,3 +524,50 @@ The unmarked lyrics came from LRCLIB. Only counts of words and sounds from them 
 **What did not help:** telling the model which researcher it is compared with, and a third look at each pair.
 
 **Limits:** the cutoffs were chosen looking at the 657 verses, so those scores are probably a little kind. The two sets of AI-marked songs are now used up as fresh tests.
+
+## Learning from newer songs
+
+*30 Dec 2026, after 1.9.0. Not released yet.*
+
+**The gap.** One 12-line verse from each of 1,051 songs, 1990 to 2025, by 336 artists. 18 AI agents marked the rhymes from the text before seeing the app's answers. On four verses a researcher had marked, theirs were 96% right and found 98% at line ends, and 87% / 72% inside lines.
+
+| 1.9.0, inside rhymes found | Before 2008 | From 2018 |
+|---|---|---|
+| All | 68% | 57% |
+| Perfect rhymes, a word ends a line | 88% | 87% |
+| Perfect rhymes, neither word ends a line | 72% | 71% |
+| Near rhymes, a word ends a line | 68% | 61% |
+| Near rhymes, neither word ends a line | 42% | 26% |
+
+The drop is gradual, about 6 points every ten years from 2005, with no break in any one year. Line ends stayed near 89%. Rapping speed and words the app has to guess made little difference. Newer songs use more near rhymes, but that explains only a small part. Only 8 of the researchers' verses with a known year are from 2015 or later.
+
+**What changed.** The songs were split by artist. 675 were added to the researchers' verses for learning, each pair counting as much as a researcher's. 375 were sealed. None of the 1,051 is by an artist in the researchers' sets. Repeated words the agents marked as rhymes are ignored.
+
+**Result.** Rhymes found, with each version set to be right as often as 1.9.0:
+
+| | 1.9.0 | Next version | Change (95% range) |
+|---|---|---|---|
+| 375 sealed songs, inside lines | 62.4% | 66.4% | +4.0 (+1.9 to +6.5) |
+| Neither word ends a line | 47.5% | 53.7% | +6.2 (+2.7 to +9.7) |
+| At the ends of lines | 88.9% | 90.4% | +1.5 (+0.2 to +2.7) |
+| Songs from 2018 on, inside lines | 57% | 60% | +2.9 (-2.0 to +8.7) |
+| 657 researchers' verses, inside lines | 59.7% | 61.0% | +1.3 (-0.3 to +3.4) |
+| Neither word ends a line | 40.9% | 44.1% | +3.2 (+0.4 to +6.3) |
+| At the ends of lines | 89.1% | 90.0% | +1.0 (+0.2 to +2.1) |
+
+As the app runs, on the 657 verses:
+
+| Right / found | 1.9.0 | Next version |
+|---|---|---|
+| Balanced | 85.4% / 76.2% | 85.7% / 77.2% |
+| Balanced, at the ends of lines | 93.7% / 88.8% | 93.8% / 89.6% |
+| Balanced, inside lines | 73.4% / 59.4% | 74.1% / 60.6% |
+| Fewer, surer rhymes | 88.3% / 72.0% | 88.4% / 73.6% |
+| More rhymes, less sure | 80.0% / 81.9% | 79.6% / 82.4% |
+
+**Limits**
+
+- **The sealed songs were scored twice.** The first version chosen had started to show repeated words as rhymes, so it was relearned and scored again. The first scored +3.1 there and +1.9 inside lines on the researchers' verses.
+- **The same kind of AI marked the lessons and the sealed songs,** so part of that gain is learning its habits. The researchers' verses are the independent check, and the gain there is smaller.
+- The agents read the text, without the music, and mostly looked for line-end and inside rhymes in one reading.
+- Counting the new songs at a third of the weight did not help. Double, or going easy on rhymes the agents left out, was about the same.
