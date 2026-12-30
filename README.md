@@ -12,9 +12,12 @@
   <a href="#everyday-use">Everyday use</a> ·
   <a href="#if-something-goes-wrong">If something goes wrong</a> ·
   <a href="#your-privacy">Your privacy</a> ·
+  <a href="#copyright-and-personal-use">Copyright</a> ·
   <a href="#how-far-to-trust-the-rhymes">How far to trust the rhymes</a> ·
   <a href="#sources">Sources</a>
 </p>
+
+> **A personal research project.** More than anything else, Mark Up is one person's study of how rap rhymes, and a tool for their own listening. It is free, non-commercial and not a product. It runs only on your own Mac. No song lyrics or recordings are in this repository, and lyrics belong to their writers and publishers. [Copyright and personal use](#copyright-and-personal-use)
 
 <picture>
   <img alt="Mark Up following a song. Lyrics are on the left and notes on the right, with a bar between them. The line being heard is outlined, rhyming words share a colored bubble, and a strip at the top spells out the rhyme scheme." src="docs/images/hero.jpg">
@@ -162,11 +165,23 @@ Two outside services are asked for information:
 
 Covers load from Spotify, as they do in the app. The optional library talks to Spotify directly.
 
+## Copyright and personal use
+
+Mark Up is first of all a personal research project: how well can a computer hear the rhymes in rap, and where does it fall short? The [method, scores and mistakes](#how-far-to-trust-the-rhymes) are all written up here. The app is for private listening, note-taking and study. It is not a product, a lyrics site or a service: nothing is hosted, sold or supported by ads.
+
+- **Lyrics belong to their writers and publishers.** None are in this repository. The app looks up the song you are playing on LRCLIB and saves the lyrics on your Mac so you can write on them. LRCLIB's guide does not say its lyrics are licensed, and this project gives you no rights to them.
+- **Music plays in your own Spotify app.** Mark Up does not record, copy or download it.
+- **Please don't publish lyrics from it.** Keep them on your Mac, and quote only a line or two when you share a collection.
+- **Not affiliated** with Spotify, LRCLIB, MusicBrainz, or any artist, label or publisher.
+- **Something of yours here that shouldn't be?** [Open an issue](https://github.com/cmehta413/mark-up/issues) and it will be looked at promptly.
+
+[What is in this repository, where it came from, and how the rhymes were learned](docs/copyright.md)
+
 ## How far to trust the rhymes
 
 *Work in progress. Every version is scored the same way, so changes for better or worse show up here.*
 
-**In short, for 1.5.0 to 1.7.0, which find rhymes the same way:** on artists it had not learned from, about 86% of the rhymes it colors match a researcher's marks, and it finds about 70% of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
+**In short, for 1.8.0:** on artists it had not learned from, about 89% of the rhymes it colors match a researcher's marks, and it finds about 71% of the rhymes that researcher marked. Newer songs may do worse: on 27 songs marked by an AI, 81% were right. [What changed](docs/rhyme-weak-points.md#learning-the-whole-rhyme). Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
 **How the releases compare.** All were run on the same material on 28 and 29 Dec 2026. Each cell shows right / found.
 
@@ -180,7 +195,7 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 | Shuffled words colored (lower is better) | 6.1% | 6.3% | 6.4% | 6.3% | 6.6% | 6.5% |
 | Scholars' examples of poetic devices found | 51 of 113 | 75 of 113 | 75 of 113 | 75 of 113 | the same | the same |
 
-- **1.4.0 scores the same as 1.3.0** on its default setting, so it has no column.
+- **1.4.0 scores the same as 1.3.0** on its default setting, and 1.6.0 and 1.7.0 the same as 1.5.0, so they have no columns. 1.8.0 was scored later, beside 1.7.0, further down.
 - **Go by the "unseen artists" columns.** Every release learned from many of these verses, which flatters its scores, and those from 1.3.0 on learned the most from them. These columns score each artist with odds learned only from the others. For 1.1.0 and 1.2.0 the difference was under a point.
 - **It finds more with each release.** Right held steady up to 1.2.0 and rose in 1.3.0, mostly inside lines.
 - **On the 27 songs,** found is up 6.3 points since 1.0.0 and right is down 1.0. Inside lines both rose, from 73.3% / 64.2% to 76.1% / 72.0%. At line ends right fell from 92.2% to 88.7%, the result to watch. The cutoffs of 1.3.0 and 1.5.0 were chosen after seeing these songs.
@@ -271,6 +286,22 @@ Most of the difference is inside lines. [Every version at each level](docs/rhyme
 
 [Details](docs/rhyme-weak-points.md#what-predicts-how-a-word-is-rapped)
 
+**New in 1.8.0, 30 Dec 2026.** What counts as a rhyme is now learned as a whole, in place of three separate corrections to hand-written rules. The app weighs every nearby pair of syllables twice, the second time knowing what rhymes around it, then grades each whole rhyme. It also learned which sounds tend to meet at line ends from 5,047 songs nobody had marked, an idea from [Reddy and Knight (2011)](#sources). On artists it had not learned from:
+
+| 657 verses | Right: 1.7.0 | Right: 1.8.0 | Found: 1.7.0 | Found: 1.8.0 |
+|---|---|---|---|---|
+| Fewer, surer rhymes | 89.9% | **91.6%** | 67.0% | 65.9% |
+| Balanced | 87.1% | **89.2%** | 71.5% | 70.8% |
+| More rhymes, less sure | 83.8% | **86.6%** | 75.1% | 74.8% |
+| Balanced, at the ends of lines | 94.2% | 93.7% | 85.6% | 86.9% |
+| Balanced, inside lines | 74.9% | **80.4%** | 52.7% | 49.2% |
+
+- **More of what it colors is right, mostly inside lines,** where it also finds fewer. The gain in right holds up when the verses are resampled (0.8 to 2.9 points). The drop in found may be chance (1.6 lower to 0.3 higher).
+- **The 27 AI-marked songs disagree.** There, right fell from 84.0% to 81.0% and found rose from 78.8% to 79.6%. That could be chance (6.2 points lower to 0.4 higher), but it is a warning about newer songs.
+- **It is slower:** about 0.6 seconds for an 80-line song, up from about 0.2.
+
+[Details](docs/rhyme-weak-points.md#learning-the-whole-rhyme)
+
 **An independent check.** A separate AI agent rescored 1.4.0 with its own code and confirmed the figures. It also found that "right" is a kind measure: a rhyme passes if it matches any one partner within three lines. Counting every linked pair, 77% are right. [What it found](docs/rhyme-weak-points.md#an-independent-check-of-the-scores)
 
 **Real line breaks.** The lyrics the app reads are not always broken into lines where the researchers broke them. On 445 verses broken the way the app gets them, it did as well: 87.0% right and 72.2% found, from 86.7% and 71.4%. [Details](docs/rhyme-weak-points.md#do-the-apps-own-line-breaks-hurt)
@@ -304,6 +335,7 @@ Claims about rhyme, flow and pronunciation rest on peer-reviewed papers and two 
 | Katz, J. (2015). Hip-hop rhymes reiterate phonological typology. *Lingua*, 160, 54–73. [doi](https://doi.org/10.1016/j.lingua.2015.03.005) ‡ | Background on near rhymes in rap |
 | Adams, K. (2009). On the metrical techniques of flow in rap music. *Music Theory Online*, 15(5). [doi](https://doi.org/10.30535/mto.15.5.1) | Counting lines and not bars, and the styles of flow, which Adams takes from A. Krims, *Rap Music and the Poetics of Identity* (Cambridge University Press, 2000) |
 | Ohriner, M. (2019). *Flow: The Rhythmic Voice in Rap Music*. Oxford University Press. [doi](https://doi.org/10.1093/oso/9780190670412.001.0001) § | The fresh test, and marks to learn from, in the book's [data](https://github.com/mohriner/flowBook) |
+| Reddy, S., & Knight, K. (2011). Unsupervised discovery of rhyme schemes. *Proceedings of the 49th Annual Meeting of the Association for Computational Linguistics: Human Language Technologies*, 77–82. [paper](https://aclanthology.org/P11-2014/) | Learning which sounds rhyme from lyrics nobody has marked |
 | Wadsworth, B. K., & Needle, S. (2022). Rhyme, metrical tension, and formal ambiguity in Kendrick Lamar's flow. *Intégral*, 35. [article](https://theory.esm.rochester.edu/integral/35-2022/wadsworth-and-needle/) | Three charted passages used as a second answer key |
 | Malmi, E., Takala, P., Toivonen, H., Raiko, T., & Gionis, A. (2016). DopeLearning: A computational approach to rap lyrics generation. *Proceedings of KDD '16*, 195–204. [doi](https://doi.org/10.1145/2939672.2939679) | A rival meaning of "rhyme density", noted so the two are not confused |
 
@@ -338,7 +370,7 @@ Scholars' handbooks and reference works, not peer-reviewed papers. [How the app 
 | Gummere, F. B. (1885). *A Handbook of Poetics*. Ginn. [scan of the 1913 printing](https://archive.org/details/ahandbookpoetic04gummgoog) | Alliteration going by the stressed syllable, and what is not a simile |
 | Wilstach, F. J. (1924). *A Dictionary of Similes* (rev. ed.). Grosset & Dunlap. [scan](https://archive.org/details/dictionaryofsimi0000fran) | How similes are worded |
 
-† Only the abstract was read. ‡ Not read directly: Alim is used as described by Hirjee and Brown, and Katz as described by later work. § The data was used; the paper or book was not read. Neither [MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow) nor Ohriner's data states a licence, so none of either is in this repository. The rest were read in full or in the parts relied on.
+† Only the abstract was read. ‡ Not read directly: Alim is used as described by Hirjee and Brown, and Katz as described by later work. § The data was used; the paper or book was not read. Neither [MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow) nor Ohriner's data states a licence, so none of their lyrics or marks are in this repository. It does hold numbers worked out from them: [how often some words were said each way](dictionary/spoken.txt), and the [learned odds](dictionary/odds.json.gz). The rest were read in full or in the parts relied on.
 
 **Not backed by a paper yet**
 
@@ -352,6 +384,7 @@ Scholars' handbooks and reference works, not peer-reviewed papers. [How the app 
 ## More
 
 - [Rhyme and rap reference](docs/rap-reference.md): the terms, accents and measurements behind the rhyme features
+- [Copyright and personal use](docs/copyright.md): what is in this repository and where it came from
 - [Design notes](docs/design.md) and [credits](docs/credits.md)
 
 To run the tests:

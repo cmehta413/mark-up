@@ -5,6 +5,7 @@ import math
 import re
 import threading
 import unicodedata
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
@@ -16,7 +17,7 @@ ODDS = DICTIONARY.with_name("odds.json.gz")
 ACCENTS = {"standard": "General American", "southern": "Southern (“ride” like “rahd”)",
            "new_york": "New York, r-dropping (“door” like “doh”)", "st_louis": "St. Louis and Memphis (“there” like “thurr”)"}
 
-STRICTNESS = {"fewer": ("Fewer, surer rhymes", .1), "balanced": ("Balanced", 0), "more": ("More rhymes, less sure", -.1)}  # how far each moves SURE, KEEP and WIDER
+STRICTNESS = {"fewer": ("Fewer, surer rhymes", .1), "balanced": ("Balanced", 0), "more": ("More rhymes, less sure", -.1)}  # how far each moves SURE
 
 VOWELS = {v: 1 << i for i, v in enumerate("AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW".split())}
 REDUCED = 1 << 15  # shared by weak "uh"-like syllables, so "batter" fits "batta"
@@ -896,7 +897,6 @@ class _Groups:
     def __init__(self, lines, stricter=0):
         self.lines = lines
         self.stricter = stricter  # added to the odds a rhyme needs
-        self.delivery = None  # worked out once, when first needed
         self.owner = [[None] * len(l.syllables) for l in lines]
         self.spans = []   # [line, first, stop, group, sure]
         self.members = {}  # group: [span ids]
@@ -1286,49 +1286,45 @@ def _link_falling(lines, groups):
                 groups.add(group, j, m, m + 2)
 
 
-# How likely two nearby stretches are to be a rhyme, learned from the marks of two music researchers: MCFlow and the data
-# behind Ohriner's "Flow". The odds file holds three sets of 100 small decision trees that weigh the clues below, and how
-# often each word is rhymed inside a line. Three more sets guess the delivery. docs/rhyme-weak-points.md says how they were learned. No lyrics are in it.
-SURE, KEEP, BLEND, CLOSE = .51, .61, .5, .3  # link from these odds, keep a link from these, how well a third member must fit, and show as possible
+# What is a rhyme is learned from the marks of two music researchers: MCFlow and the data behind Ohriner's "Flow". The odds file
+# holds four sets of small decision trees (a quick look, a first look, a second look that knows the first one's odds, and a grade for
+# each whole stretch), how often each word is rhymed inside a line, counts of which sounds meet at the line ends of 5,000 unmarked
+# songs, and three more sets that guess the delivery. docs/rhyme-weak-points.md says how they were learned. No lyrics are in it.
+SURE, CLOSE, JOIN = .6, .15, .35  # color a rhyme graded this high, show one this much lower as possible, and weigh pairs from these odds
+AGREE = .6  # how well a third member must fit a group, as a share of JOIN
+APART = .75  # two words in a row that surely rhyme with each other are colored apart
+HOPELESS = .012  # pairs below these odds at first glance are not weighed further
 _learned = None
 
 
-def _reach(tree, pick):
-    """The most (max) or least (min) a tree can add."""
-    return pick(_reach(tree[2], pick), _reach(tree[3], pick)) if type(tree) is list else tree
+def _tree_code(tree):
+    """A tree is a number, or [clue, cut, tree below the cut, tree from the cut up]. As Python code it runs several times faster."""
+    if type(tree) is not list:
+        return repr(float(tree))
+    clue, at, below, above = tree
+    return f"({_tree_code(above)} if x[{int(clue)}] >= {float(at)!r} else {_tree_code(below)})"
+
+
+def _judge(model):
+    """A function from clues to odds, for a (start, trees) pair."""
+    start, trees = model
+    parts = [eval("lambda x: " + " + ".join(map(_tree_code, trees[n:n + 20]))) for n in range(0, len(trees), 20)]  # numbers only, see _tree_code
+    return lambda clues: 1 / (1 + math.exp(-start - sum(part(clues) for part in parts)))
 
 
 def _trees():
-    """{"likely", "doubt", "wide": (start, [(tree, the most the later ones can add)]), "words": {word: how much likelier to be rhymed than most},
-    "delivery": [(start, trees)] for the three guesses of _delivery, "said": {word: for each syllable, how much likelier each is than most}}"""
+    """{"quick", "first", "second", "grade": clues to odds, "words": {word: how much likelier to be rhymed than most},
+    "habits": _Habits, "delivery": [clues to odds] for the three guesses of _delivery, "said": {word: for each syllable, how much likelier each is than most}}"""
     global _learned
     if _learned is None:
         with gzip.open(ODDS, "rt", encoding="utf-8") as f:
             found = json.load(f)
-        for step in ("likely", "doubt", "wide"):
-            start, trees = found[step]
-            trees.sort(key=lambda t: _reach(t, min) - _reach(t, max))  # the ones that say most go first
-            rest = [0]  # the most that the trees still to come could add
-            for tree in reversed(trees):
-                rest.append(rest[-1] + _reach(tree, max))
-            found[step] = start, list(zip(trees, rest[-2::-1]))
+        for step in ("quick", "first", "second", "grade"):
+            found[step] = _judge(found[step])
+        found["delivery"] = [_judge(m) for m in found["delivery"]]
+        found["habits"] = _Habits(found["habits"])
         _learned = found
     return _learned
-
-
-
-
-def _odds(step, clues, least=0):
-    """Each tree is a number, or [clue, cut, tree below the cut, tree from the cut up]. Odds sure to end below least come back as 0."""
-    total, trees = _trees()[step]
-    floor = math.log(least / (1 - least)) if least else -math.inf
-    for tree, rest in trees:
-        while type(tree) is list:
-            tree = tree[3 if clues[tree[0]] >= tree[1] else 2]
-        total += tree
-        if total + rest < floor:
-            return 0
-    return 1 / (1 + math.exp(-total))
 
 
 def _delivery(lines):
@@ -1348,110 +1344,9 @@ def _delivery(lines):
                      s.stress, syllables[j - 1].stress if before else -1, syllables[j + 1].stress if after else -1,
                      s.last, s.alone, s.pause, small[j], small[j - 1] if before else -1, small[j + 1] if after else -1,
                      syllables[j + 1].last if after else -1, j, len(syllables) - j, len(syllables), j % 2)
-            row.append(tuple(_add_up(start, trees, clues) for start, trees in models))
+            row.append(tuple(model(clues) for model in models))
         out.append(row)
     return out
-
-
-def _add_up(total, trees, clues):
-    for tree in trees:
-        while type(tree) is list:
-            tree = tree[3 if clues[tree[0]] >= tree[1] else 2]
-        total += tree
-    return 1 / (1 + math.exp(-total))
-
-
-class _Setting:
-    """What the words and the lines around two stretches say about them rhyming. Made afresh for each step, as rhymes are added."""
-
-    def __init__(self, lines, groups):
-        self.lines, self.groups, self.common = lines, groups, {}
-        self.words = _trees()["words"]
-        if groups.delivery is None:
-            groups.delivery = _delivery(lines)
-        self.strong = [[s for s in line.syllables if s.stress >= 1] for line in lines]
-        self.inside = [{groups.spans[o][3] for o in row[:-2] if o is not None} for row in groups.owner]
-
-    def _like(self, first, stop, vowel):
-        """(strong syllables with this vowel, strong syllables) in some lines."""
-        key = first, stop, vowel
-        if key not in self.common:
-            strong = [s for line in self.strong[first:stop] for s in line]
-            self.common[key] = sum(bool(s.mask & vowel) for s in strong), len(strong)
-        return self.common[key]
-
-    def clues(self, a, b):
-        (i, k, n), (j, m, _) = a, b
-        x, y, owner = self.lines[i].syllables, self.lines[j].syllables, self.groups.owner
-        p, q = x[k], y[m]
-        vowel = p.mask & q.mask & ~REDUCED
-        words = [self.words.get(s.word, 0) for s in (p, q)]
-        first, stop, own, near = max(0, i - 1), min(len(self.lines), j + 2), 0, 0
-        for r in range(first, stop):
-            s = self.lines[r].beat
-            if s is not None and s is not p and s is not q and s.mask & vowel:
-                if r in (i, j):
-                    own += 1
-                else:
-                    near += 1
-        match = weighed = 0  # do the syllables on either side line up too?
-        for d in (-4, -3, -2, -1, n, n + 1, n + 2, n + 3):
-            if 0 <= k + d < len(x) and 0 <= m + d < len(y) and (i != j or k + d < m or d >= n):
-                s, t = x[k + d], y[m + d]
-                if s.stress and t.stress:
-                    weighed += 1
-                    match += bool(s.mask & t.mask & ~REDUCED) and not _same_word(s.word, t.word)
-        like, strong = self._like(first, stop, vowel)
-        for s in (p, q):
-            if s.stress >= 1:
-                like, strong = like - bool(s.mask & vowel), strong - 1
-        one, two = owner[i][k], owner[j][m]
-        home, fits, at_end = one if one is not None else two, [], False
-        if home is not None:
-            line, new = (j, q) if one is not None else (i, p)
-            for sid in self.groups.members[self.groups.spans[home][3]]:
-                r, start, end = self.groups.spans[sid][:3]
-                if sid != home and abs(r - line) <= 2:
-                    fits.append(max((_consonants(s, new) for s in self.lines[r].syllables[start:end] if s.mask & new.mask), default=-.5))
-                    at_end |= end >= len(self.lines[r].syllables) - 1
-        return (
-            *words, min(words), own / 2, near / 2,  # how often the words are rhymed, and the line endings nearby
-            match / 2, match / weighed if weighed else 0, 0 if i == j else max(0, 1 - abs(k / len(x) - m / len(y)) * 4),  # place in the line
-            like / max(1, strong) * 4,  # how common the vowel is here
-            sum(fits) / len(fits) - .5 if fits else 0, at_end,  # the rhyme it would join
-            0 if i == j else min(3, len(self.inside[i] & self.inside[j])) / 3,
-            p.first and q.first and x[k + n - 1].last and y[m + n - 1].last,  # whole words
-            any(o is not None for o in owner[i][k + n:k + n + 2]), any(o is not None for o in owner[i][max(0, k - 2):k]),
-            (p.first and x[k].last) == (q.first and y[m].last),
-            *(f(u, v) for u, v in zip(self.groups.delivery[i][k], self.groups.delivery[j][m]) for f in (min, max)))  # stress, pause, length
-
-
-def _clues(lines, a, b, owned, crowd, thick=0):
-    """What speaks for and against two stretches (line, first syllable, count) being a rhyme."""
-    (i, k, n), (j, m, _) = a, b
-    x, y = lines[i].syllables, lines[j].syllables
-    p, q, u, v = x[k], y[m], x[k + n - 1], y[m + n - 1]
-    end = _consonants(u, v)
-    gap = m - k if i == j else len(x) - k + m
-    small = (p.word in FUNCTION_WORDS) + (q.word in FUNCTION_WORDS)
-    before = k > 0 and m > 0 and bool(x[k - 1].mask & y[m - 1].mask)
-    shut = [all(c for _, c in s.options) for s in (u, v)]
-    vowel = p.mask & q.mask
-    return (
-        1, n == 2, n > 2, n > 3,  # length
-        end, end == 1, _coda(p.mid, q.mid) if n > 1 else 0, n == 1 and not any(shut), n == 1 and sum(shut) == 1,  # consonants
-        i == j, min(gap, 24) / 10, gap < 3, gap > 12, i == j and k + n == m,  # distance
-        k + n >= len(x) - 1, m + n >= len(y) - 1, u.pause and v.pause, u.pause != v.pause,  # line ends and pauses
-        small == 1, small == 2, p.stress + q.stress < 2, any(s.word in FUNCTION_WORDS for s in x[k + 1:k + n]),  # small words
-        p.first and q.first, not p.last and n == 1, n > 1 and _same_word(u.word, v.word),  # word edges
-        before, before and p.first and q.first and x[k - 1].word not in FUNCTION_WORDS,  # what comes before
-        bool(p.first and q.first and k and m and x[k - 1].word == y[m - 1].word),
-        owned == 1, min(crowd, 4) / 2, thick,  # other rhymes around
-        *(bool(vowel & bit) for bit in VOWELS.values()))
-
-
-def _far_clues(lines, a, b, crowd):
-    return _clues(lines, a, b, 0, crowd) + (b[0] - a[0] == 2, b[0] - a[0] == 3)
 
 
 NEAR = {VOWELS["EH"] | VOWELS["IH"], VOWELS["IH"] | VOWELS["IY"]}  # "again / been", "building / feeling"
@@ -1485,177 +1380,346 @@ def _link_near_vowels(lines, groups):
             groups.add(group, line, at, len(lines[line].syllables))
 
 
-def _held(lines, groups):
-    """Pairs of spans the rules have linked within three lines: (span, span, stretch, stretch)."""
-    for ids in groups.members.values():
-        ids = sorted(ids, key=lambda s: groups.spans[s][:2])
-        for x, s in enumerate(ids):
-            for t in ids[x + 1:]:
-                (i, first, stop), (j, start, end) = groups.spans[s][:3], groups.spans[t][:3]
-                if j - i > 3:
-                    break
-                n = min(stop - first, end - start)
-                while n > 1 and not (lines[i].syllables[stop - n].stress and lines[j].syllables[end - n].stress):
-                    n -= 1
-                yield s, t, (i, stop - n, n), (j, end - n, n)
+_SOFT = {frozenset(p.split()): i for i, p in enumerate((  # vowels close enough to be heard as a rhyme, closest first
+    "EH IH", "IH IY", "AA AO", "AH AA", "AH UH", "UH UW", "AO OW", "AH IH", "AE EH", "AY AA", "EH EY", "AH AO", "AE AA", "ER AH", "UH IH", "AH EH", "AW AA"), 1)}
 
 
-def _drop_doubtful(lines, groups):
-    """Undo links inside lines that the clues speak against. Matches of four or more syllables are too rarely chance to doubt."""
-    setting = _Setting(lines, groups)
-    best = {}
-    for s, t, a, b in _held(lines, groups):
-        p = 1 if a[2] > 3 else _odds("doubt", _far_clues(lines, a, b, len(groups.members[groups.spans[s][3]])) + (_fit(lines, a, b),) + setting.clues(a, b))
-        for sid in (s, t):
-            best[sid] = max(best.get(sid, 0), p)
-    for sid, p in best.items():
-        line, first, stop, group, _ = groups.spans[sid]
-        if p < KEEP + groups.stricter and stop < len(lines[line].syllables) - 1:
-            groups.members[group].remove(sid)
-            groups.owner[line][first:stop] = [None] * (stop - first)
+def _linked(groups):
+    """What the rules linked: ([[group of each syllable or None]], {group: how many stretches})."""
+    return ([[None if o is None else groups.spans[o][3] for o in row] for row in groups.owner],
+            {g: len(ids) for g, ids in groups.members.items()})
 
 
-def _near_pairs(lines, groups):
-    """Stretches that sound alike in one line or the next: (a, b, spans on a, spans on b, others like a, rhymes around)."""
-    spots = [[k for k, s in enumerate(l.syllables) if s.stress and s.mask] for l in lines]
-    thick = [sum(o is not None for o in row) / max(1, len(row)) for row in groups.owner]
-    for i, line in enumerate(lines):
-        for k in spots[i]:
-            x, found = line.syllables, []
-            for j in range(i, min(i + 2, len(lines))):
-                y = lines[j].syllables
-                for m in spots[j]:
-                    if i == j and m <= k or not _anchor(x[k], y[m]):
+def _candidates(lines, linked):
+    """Every two syllables up to two lines apart that could rhyme (three at line ends), each with a few quick clues."""
+    own = linked[0]
+    out, near = [], {}
+    rows = [[(k, s, s.mask & ~REDUCED, s.word in FUNCTION_WORDS, len(l.syllables) - 1 - k) for k, s in enumerate(l.syllables) if s.mask]
+            for l in lines]
+    for i, one in enumerate(rows):
+        for k, s, sound, small, left in one:
+            for j in range(i, min(i + 4, len(rows))):
+                hook = i != j and lines[i].words == lines[j].words  # a repeated line does not rhyme with itself
+                for m, t, other, tiny, rest in rows[j]:
+                    if i == j and m <= k or hook and m == k or s.stress + t.stress < .5:
                         continue
-                    best = 0
-                    for n in range(1, min(4, len(x) - k, len(y) - m, m - k if i == j else 4) + 1):
-                        u, v = x[k + n - 1], y[m + n - 1]
-                        if not u.mask & v.mask:
-                            break
-                        if n > 1 and (u.word in LEANING or v.word in LEANING):
+                    ends = left < 3 and rest < 3
+                    if j - i == 3 and not ends:
+                        continue
+                    soft, weak = 0, s.weak and t.weak
+                    if not sound & other and not weak:
+                        key = sound, other, s.options, t.options
+                        soft = near.get(key)
+                        if soft is None:
+                            soft = near[key] = min((_SOFT.get(frozenset((a, b)), 99) for a, _ in s.options for b, _ in t.options), default=99)
+                        if soft == 99 or s.stress + t.stress < 1.5 or soft > 6 and not ends:
                             continue
-                        if u.last and v.last and _consonants(u, v) >= (.4 if n == 1 else .5):  # not "pocket / water"
-                            best = n
-                    if best:
-                        found.append((j, m, best))
-            for j, m, n in found:
-                one, two = ({groups.owner[r][c] for c in range(f, f + n)} for r, f in ((i, k), (j, m)))
-                yield (i, k, n), (j, m, n), one, two, len(found) - 1, (thick[i] + thick[j]) / 2
+                    key = s.options, t.options, weak or soft > 0
+                    con = near.get(key)
+                    if con is None:
+                        con = near[key] = max((_coda(a[1], b[1]) for a in s.options for b in t.options if a[0] == b[0] or key[2]), default=0)
+                    g, h = own[i][k], own[j][m]
+                    out.append(((i, k), (j, m), (
+                        soft, con, (not s.options[0][1]) + (not t.options[0][1]), s.stress, t.stress, small, tiny, _same_word(s.word, t.word),
+                        j - i, left, rest, s.last, t.last, s.first, t.first, g is not None and g == h, (g is not None) + (h is not None),
+                        g != h and g is not None and h is not None, bool(sound & other))))
+    return out
 
 
-def _link_likely(lines, groups, least=None, sure=True):
-    """Nearby rhymes the stricter rules leave out, where the clues together make a real one likely.
-    With sure=False, the close calls: shown faintly, and never changing what the sure rhymes look like."""
-    setting = _Setting(lines, groups)
-    odds, pairs, least = {}, [], least or SURE + groups.stricter
-    for a, b, one, two, crowd, thick in list(_near_pairs(lines, groups)):
-        owned = (one != {None}) + (two != {None})
-        if owned == 2 or len(one) > 1 or len(two) > 1:
+class _Habits:
+    """How rap rhymes, counted from lyrics nobody marked: which words like to end a line, and which sounds meet at the ends of nearby lines."""
+
+    def __init__(self, found):
+        names = [(u.split()[0], tuple(u.split()[1:])) for u, _ in found["sounds"]]
+        counts = [n for _, n in found["sounds"]]
+        self.ends, self.total, self.met, self.known = found["ends"], sum(counts), found["met"], {}
+        self.often, self.pairs = [dict(zip(names, counts)), Counter(), Counter()], [{}, Counter(), Counter()]
+        for (vowel, coda), n in zip(names, counts):
+            self.often[1][vowel] += n
+            self.often[2][coda] += n
+        for a, row in found["pairs"]:
+            for b, n in zip(row[::2], row[1::2]):
+                one, two = names[a], names[b]
+                self.pairs[0][frozenset((one, two))] = n
+                self.pairs[1][frozenset((one[0], two[0]))] += n
+                self.pairs[2][frozenset((one[1], two[1]))] += n
+
+    def word(self, word):
+        """(how much likelier to end a line than most words, how common), both as logarithms."""
+        return self.ends.get(word, (0, 0))
+
+    def meet(self, a, b):
+        """How much oftener two syllables meet at line ends than by chance: as a whole, by vowel and by closing sounds."""
+        key = a, b
+        if key not in self.known:
+            self.known[key] = tuple(
+                math.log((pairs.get(frozenset((x, y)), 0) + calm)
+                         / (self.met * often.get(x, 0) * often.get(y, 0) / self.total ** 2 * (1 if x == y else 2) + calm))
+                for x, y, often, pairs, calm in zip((a, a[0], a[1]), (b, b[0], b[1]), self.often, self.pairs, (1, 5, 2)))
+        return self.known[key]
+
+
+def _first_clues(lines, linked, pairs, delivery, words, habits):
+    """The full clues for each pair (a, b, quick clues), one tuple each."""
+    own, size = linked
+    strong = Counter(s.options[0][0] for l in lines for s in l.syllables if s.stress >= 1)
+    total = max(1, sum(strong.values()))
+    beats, fits, best = [l.beat for l in lines], {}, {}
+    for a, b, quick in pairs:
+        for u in (a, b):
+            best.setdefault(u, []).append((quick[1], quick[18]))
+    small = [[s.word in FUNCTION_WORDS for s in l.syllables] for l in lines]
+    for a, b, quick in pairs:
+        (i, k), (j, m) = a, b
+        x, y = lines[i].syllables, lines[j].syllables
+        s, t, con = x[k], y[m], quick[1]
+        n, room = 1, min(len(x) - k, len(y) - m, 6, m - k if i == j else 6)
+        while n < room and x[k + n].mask & y[m + n].mask:
+            n += 1
+        back, room = 1, min(k + 1, m + 1, 6, m - k if i == j else 6)
+        while back < room and x[k - back].mask & y[m - back].mask:
+            back += 1
+        u, v, p, q = x[k + n - 1], y[m + n - 1], x[k - back + 1], y[m - back + 1]
+        one, two, d, e = words.get(s.word, 0), words.get(t.word, 0), delivery[i][k], delivery[j][m]
+        vowel = s.mask & t.mask & ~REDUCED
+        ends = [0, 0]
+        if vowel:
+            for z, r in enumerate((i, j)):
+                for w in beats[max(0, r - 1):r + 2]:
+                    ends[z] += w is not None and w is not s and w is not t and bool(w.mask & vowel)
+        g, h = own[i][k], own[j][m]
+        (f, c), (r, w) = habits.word(s.word), habits.word(t.word)
+        yield quick + (
+            _coda(s.mid, t.mid), s.alone, t.alone, s.pause, t.pause,
+            m - k if i == j else len(x) - k + m + sum(len(lines[r].syllables) for r in range(i + 1, j)),
+            k / len(x), m / len(y), abs(k / len(x) - m / len(y)), len(x), len(y), n, back, _consonants(u, v), u.last and v.last, p.first and q.first,
+            one, two, min(one, two), one + two, *d, *e, _fit(lines, (i, k, 1), (j, m, 1)), strong[s.options[0][0]] / total,
+            len(best[a]), len(best[b]), sum(c > con and f >= bool(vowel) for c, f in best[a]), sum(c > con and f >= bool(vowel) for c, f in best[b]),
+            *ends, k > 0 and m > 0 and x[k - 1].mid == y[m - 1].mid, k > 0 and m > 0 and x[k - 1].word == y[m - 1].word,
+            len(s.word), len(t.word), bool(x[k + 1].mask & y[m + 1].mask) if k + 1 < len(x) and m + 1 < len(y) else -1,
+            bool(x[k - 1].mask & y[m - 1].mask) if k and m else -1, s.weak + t.weak, (vowel & -vowel).bit_length(),
+            min(size.get(g, 0), 8), min(size.get(h, 0), 8), f, r, min(f, r), c, w, *habits.meet(s.options[0], t.options[0]))
+
+
+def _second_clues(lines, pairs, odds):
+    """What the first odds of all the pairs around it say about each pair."""
+    by, at, partners = {}, {}, {}
+    for (a, b, _), p in zip(pairs, odds):
+        at[a, b] = p
+        by.setdefault(a, {})[b] = p
+        by.setdefault(b, {})[a] = p
+    lens = [len(l.syllables) for l in lines]
+    top, whole, big, tail = {}, {}, {}, {}
+    for u, d in by.items():
+        top[u] = (sorted(d.values(), reverse=True) + [0, 0, 0])[:3]
+        whole[u] = sum(d.values())
+        big[u] = [(w, p) for w, p in d.items() if p > .15]
+        tail[u] = max((p for w, p in big[u] if w[1] >= lens[w[0]] - 2), default=0)
+    peak = [[top.get((i, k), (0,))[0] for k in range(n)] for i, n in enumerate(lens)]
+    thick = [sum(r) / max(1, len(r)) for r in peak]
+    mean = sum(thick) / max(1, len(thick))
+    close, links, shape, place = {}, {}, {}, {}
+    for (a, b), p in at.items():
+        (i, k), (j, m) = a, b
+        if k >= lens[i] - 2 and m >= lens[j] - 2:
+            close[i, j] = max(close.get((i, j), 0), p)
+        if p > .3:
+            links[i, j] = links.get((i, j), 0) + p
+        q = place[a, b] = j - i, round(4 * k / lens[i]), round(4 * m / lens[j])
+        shape[i, q] = max(shape.get((i, q), 0), p)
+    get = at.get
+    for (a, b, _), p in zip(pairs, odds):
+        (i, k), (j, m) = a, b
+        one, two, s, t, q = by[a], by[b], top[a], top[b], place[a, b]
+        x = s[1] if s[0] == p else s[0]
+        y = t[1] if t[0] == p else t[0]
+        both, other, gaps = [], 0, []
+        for c, v in big[a]:
+            if c != b:
+                w = two.get(c)
+                both.append(min(v, w or 0))
+                if -2 <= c[0] - j <= 2:
+                    gaps.append((w or 0) - v)
+        for c, v in big[b]:
+            if c != a:
+                w = one.get(c, 0)
+                other += min(v, w)
+                if -2 <= c[0] - i <= 2:
+                    gaps.append(w - v)
+        r, z = peak[i], peak[j]
+        yield (p, x, y, s[1] + s[2], t[1] + t[2], p - x, p - y, whole[a] - p, whole[b] - p, max(both, default=0), sum(both), other,
+               min(gaps, default=0), sum(gaps) / len(gaps) if gaps else 0,
+               get(((i, k + 1), (j, m + 1)), -1), get(((i, k - 1), (j, m - 1)), -1), get(((i, k + 2), (j, m + 2)), -1), get(((i, k - 2), (j, m - 2)), -1),
+               get(((i, k + 1), (j, m + 2)), 0), get(((i, k + 2), (j, m + 1)), 0),
+               r[k + 1] if k + 1 < len(r) else -1, r[k - 1] if k else -1, z[m + 1] if m + 1 < len(z) else -1, z[m - 1] if m else -1,
+               thick[i], thick[j], mean, close.get((i, j), 0), close.get((i - 1, i), 0), close.get((j, j + 1), 0), close.get((i - 2, i), 0),
+               close.get((j, j + 2), 0), links.get((i, j), 0), max(shape.get((i + 1, q), 0), shape.get((i - 1, q), 0)),
+               max(shape.get((i + 2, q), 0), shape.get((i - 2, q), 0)), tail[a], tail[b])
+
+
+def _around(pairs, odds):
+    """{syllable: {syllable: odds}}"""
+    out = {}
+    for (a, b, _), p in zip(pairs, odds):
+        out.setdefault(a, {})[b] = p
+        out.setdefault(b, {})[a] = p
+    return out
+
+
+def _stretches(lines, pairs, odds, around, least):
+    """[(line, first, stop, group)]: syllables joined strongest pair first, where a whole group agrees."""
+    group, members = {}, {}
+    good = sorted((-p, a, b) for (a, b, _), p in zip(pairs, odds) if p >= least)
+    for _, a, b in good:
+        g, h = group.get(a), group.get(b)
+        if g is not None and g == h:
             continue
-        p = odds[a[:2], b[:2]] = _odds("likely", _clues(lines, a, b, owned, crowd, thick) + (_fit(lines, a, b),) + setting.clues(a, b))
-        if p >= least:
-            pairs.append((-p, a, b))
-    for _, a, b in sorted(pairs):
-        ids = [{groups.owner[i][c] for c in range(k, k + n)} for i, k, n in (a, b)]
-        if len(ids[0]) > 1 or len(ids[1]) > 1:
-            continue
-        one, two = (x.pop() for x in ids)
-        if one is not None and two is not None:
-            continue
-        if one is None and two is None:
-            group = groups.new()
-        else:
-            home = groups.members[groups.spans[two if one is None else one][3]]
-            if not sure and len(home) < 2:  # its partners were undone, so it is a close call too
-                groups.spans[home[0]][4] = False
-                groups.close.add(home[0])
-            group, at = groups.spans[two if one is None else one][3], (a if one is None else b)[:2]
-            fits = [max(odds.get(tuple(sorted((at, (line, k)))), 0) for k in range(first, stop))
-                    for line, first, stop, *_ in (groups.spans[s] for s in groups.members[group]) if abs(line - at[0]) <= 1]
-            if fits and sum(fits) / len(fits) < least * BLEND:
+        one, two = members.get(g, [a]), members.get(h, [b])
+        if len(one) > 1 or len(two) > 1:
+            fits = [around[u].get(w, .02) for u in one for w in two if -2 <= u[0] - w[0] <= 2]
+            if fits and sum(fits) / len(fits) < least * AGREE:
                 continue
-        for sid, (i, k, n) in ((one, a), (two, b)):
-            if sid is None:
-                sid = groups.add(group, i, k, k + n, sure)
-                if not sure:
-                    groups.close.add(sid)
-
-
-WIDER = .61  # stricter than SURE, as these pairs are real less often
-
-
-def _wide_pairs(lines, groups):
-    """Vowel matches the other steps never weigh: inside longer words, on a light syllable, or closing on other sounds.
-    (a, b, whether a is colored, whether b is, others like a, rhymes around)."""
-    seen = {(a[:2], b[:2]) for a, b, *_ in _near_pairs(lines, groups)}
-    thick = [sum(o is not None for o in row) / max(1, len(row)) for row in groups.owner]
+        new = len(group) + len(good) * (len(members) + 1) if g is None and h is None else g if h is None else h if g is None else min(g, h)
+        members.pop(g, None), members.pop(h, None)
+        members[new] = one + two
+        for u in members[new]:
+            group[u] = new
+    joined = set()  # neighbors that rhyme with neighbors make one longer rhyme
+    for (a, b, _), p in zip(pairs, odds):
+        if p >= least * .8 and a in group and group[a] == group.get(b):
+            c, d = (a[0], a[1] + 1), (b[0], b[1] + 1)
+            if c in group and group[c] == group.get(d) or around.get(c, {}).get(d, 0) >= least * .8:
+                joined |= {a, b}
+    out = []
     for i, line in enumerate(lines):
-        x = line.syllables
-        for k, s in enumerate(x):
-            if not s.mask:
-                continue
-            found = []
-            for j in range(i, min(i + 2, len(lines))):
-                y = lines[j].syllables
-                for m in range(k + 1 if i == j else 0, len(y)):
-                    t = y[m]
-                    if not s.mask & t.mask or s.stress < 1 and t.stress < 1 or ((i, k), (j, m)) in seen or _same_word(s.word, t.word):
-                        continue
-                    tails = k + 1 == len(x) and m + 1 == len(y)
-                    if not tails and any(z.stress < 1 and z.word in FUNCTION_WORDS for z in (s, t)):
-                        continue
-                    one, two = groups.owner[i][k], groups.owner[j][m]
-                    if one is not None and two is not None:
-                        continue
-                    n = 1
-                    while (n < 3 and k + n < len(x) and m + n < len(y) and (i != j or k + n < m) and x[k + n].mask & y[m + n].mask
-                           and groups.owner[i][k + n] == one and groups.owner[j][m + n] == two):
-                        n += 1
-                    found.append((j, m, n, one, two))
-            for j, m, n, one, two in found:
-                yield (i, k, n), (j, m, n), one, two, len(found) - 1, (thick[i] + thick[j]) / 2
+        x, k = line.syllables, 0
+        while k < len(x):
+            if (i, k) in group:
+                first = k
+                while (i, k) in joined and k + 1 < len(x) and not (  # two rhymes in a row stay two
+                        x[k + 1].first and x[k + 1].stress >= 1 and group.get((i, k + 1)) == group[i, first]
+                        and around[i, first].get((i, k + 1), 0) >= APART):
+                    k += 1
+                if x[k].end > x[first].start and any(s.stress >= .5 for s in x[first:k + 1]):
+                    top = max(range(first, k + 1), key=lambda n: ((i, n) in group, x[n].stress, x[n].word not in FUNCTION_WORDS))
+                    out.append((i, first, k + 1, group.get((i, top), group[i, first])))  # filed under its strongest syllable
+            k += 1
+    return out
 
 
-def _wide_clues(lines, groups, a, b, one, two, crowd, thick):
-    (i, k, n), (j, m, _) = a, b
-    x, y = lines[i].syllables, lines[j].syllables
-    s, t = x[k], y[m]
-    con = _consonants(s, t)
-    gap = m - k if i == j else len(x) - k + m
-    ends = (k + n == len(x)) + (m + n == len(y))
-    before = k > 0 and m > 0 and bool(x[k - 1].mask & y[m - 1].mask)
-    owned = one is not None or two is not None
-    size = len(groups.members[groups.spans[one if one is not None else two][3]]) if owned else 0
-    shut = [all(c for _, c in z.options) for z in (s, t)]
-    inside = (not s.last) + (not t.last)
-    small = (s.word in FUNCTION_WORDS) + (t.word in FUNCTION_WORDS)
-    return (1, n == 2, n > 2, con, con >= .95, con < .4, not any(shut), sum(shut) == 1,
-            i == j, min(gap, 24) / 10, gap < 3, gap > 12, ends == 1, ends == 2, ends == 2 and con < .4,
-            inside == 1, inside == 2, inside == 2 and con >= .95, inside == 1 and con >= .95, inside and n > 1,
-            s.stress < 1 or t.stress < 1, small == 1, small == 2, s.first and t.first, before, s.pause and t.pause,
-            owned, min(size, 6) / 6, min(crowd, 6) / 3, thick, _same_word(x[k + n - 1].word, y[m + n - 1].word),
-            *(bool(s.mask & t.mask & bit) for bit in VOWELS.values()))
+def _shaped(lines, found, groups):
+    """Stretches take the shape the rules gave them, so "baker" is colored and not just "ba". What only the rules found is added."""
+    rules = [(sid, *groups.spans[sid][:4]) for ids in groups.members.values() if len(ids) > 1 for sid in ids]
+    at = {(i, k): n for n, (i, first, stop, _) in enumerate(found) for k in range(first, stop)}
+    touch = {sid: list(dict.fromkeys(at[i, k] for k in range(first, stop) if (i, k) in at)) for sid, i, first, stop, _ in rules}
+    met, homes, out = Counter(n for ns in touch.values() for n in ns), {}, dict(enumerate(found))
+    for sid, i, first, stop, group in rules:
+        ns = touch[sid]
+        for n in ns:
+            homes.setdefault(group, Counter())[found[n][3]] += 1
+        if ns and len({found[n][3] for n in ns}) == 1 and all(met[n] == 1 for n in ns):
+            out[ns[0]] = i, min(first, *(found[n][1] for n in ns)), max(stop, *(found[n][2] for n in ns)), found[ns[0]][3]
+            for n in ns[1:]:
+                del out[n]
+    for sid, i, first, stop, group in rules:
+        if not touch[sid]:
+            home = homes.get(group)
+            out[len(found) + sid] = i, first, stop, home.most_common(1)[0][0] if home else -1 - group
+    return _tidied(lines, sorted(out.values()))
 
 
-def _link_wide(lines, groups):
-    """Rhymes between syllables the stricter steps never look at, kept only when the clues make a real one likely."""
-    setting, pairs, least = _Setting(lines, groups), [], WIDER + groups.stricter
-    for a, b, one, two, crowd, thick in list(_wide_pairs(lines, groups)):
-        p = _odds("wide", _wide_clues(lines, groups, a, b, one, two, crowd, thick) + (_fit(lines, a, b),) + setting.clues(a, b), least)
-        if p >= least:
-            pairs.append((-p, a, b))
-    for _, a, b in sorted(pairs):
-        one, two = (groups.owner[i][k] for i, k, _ in (a, b))
-        if one is not None and two is not None:
+def _tidied(lines, found):
+    """No stretch trails off on a small word, and one that stops inside a word runs to its end where a partner's word ends alike."""
+    taken, groups, out = {(i, k) for i, first, stop, _ in found for k in range(first, stop)}, {}, []
+    for i, first, stop, group in found:
+        x = lines[i].syllables
+        while stop - first > 1 and x[stop - 1].word in LEANING and stop < len(x):
+            stop -= 1
+        end = stop
+        while end < len(x) and not x[end - 1].last and x[end].stress < 1 and (i, end) not in taken:
+            end += 1
+        rest = x[stop:end] if x[end - 1].last else []
+        out.append([i, first, stop, group])
+        groups.setdefault(group, []).append((i, stop, rest, out[-1]))
+    for members in groups.values():
+        while True:  # "by the cold river, by the gold sliver": the repeated words are not the rhyme
+            opens = Counter(lines[i].syllables[one[1]].word for i, _, _, one in members if one[2] - one[1] > 1)
+            again = [one for i, _, _, one in members if one[2] - one[1] > 1 and opens[lines[i].syllables[one[1]].word] > 1
+                     and lines[i].syllables[one[1]].word in FUNCTION_WORDS]
+            if not again:
+                break
+            for one in again:
+                one[1] += 1
+        for i, stop, rest, one in members:
+            if rest and any(one is not other and -3 <= i - j <= 3 and len(rest) == len(more) and all(s.mask & t.mask for s, t in zip(rest, more))
+                            for j, _, more, other in members):
+                one[2] = stop + len(rest)
+    return [tuple(z) for z in out]
+
+
+def _grade_clues(lines, found, around, words, own):
+    """What speaks for each stretch being a rhyme: (its number, clues). One with no partner within three lines is left out."""
+    groups, crowd = {}, Counter(z[0] for z in found)
+    for n, z in enumerate(found):
+        groups.setdefault(z[3], []).append(n)
+    for n, (i, first, stop, group) in enumerate(found):
+        near = [found[t] for t in groups[group] if t != n and -3 <= found[t][0] - i <= 3]
+        if not near:
             continue
-        owned = one if one is not None else two
-        group = groups.new() if owned is None else groups.spans[owned][3]
-        for sid, (i, k, n) in ((one, a), (two, b)):
-            if sid is None:
-                stop = k + 1
-                while stop < k + n and groups.owner[i][stop] is None:
-                    stop += 1
-                groups.add(group, i, k, stop)
+        x, fits = lines[i].syllables, []
+        for j, start, end, _ in near:
+            best = [max((around.get((i, k), {}).get((j, m), 0) for m in range(start, end)), default=0) for k in range(first, stop)]
+            fits.append((max(best), sum(best) / len(best), sum(p > .3 for p in best)))
+        fits.sort(reverse=True)
+        miss = 1
+        for p, *_ in fits[:4]:
+            miss *= 1 - p
+        k = max(range(first, stop), key=lambda k: x[k].stress)
+        home = {(found[t][0], m) for t in groups[group] for m in range(found[t][1], found[t][2])}
+        rule = next((g for g in own[i][first:stop] if g is not None), None)
+        yield n, (rule is not None, sum(rule is not None and rule in own[j][start:end] for j, start, end, _ in near), *fits[0], fits[1][0] if len(fits) > 1 else 0, 1 - miss, len(near), len(groups[group]), stop - first, stop >= len(x) - 1,
+                  sum(z[2] >= len(lines[z[0]].syllables) - 1 for z in near), min(abs(z[0] - i) for z in near),
+                  max((p for w, p in around.get((i, k), {}).items() if w not in home), default=0), x[k].stress, crowd[i] / len(x), len(x), k / len(x),
+                  words.get(x[k].word, 0), x[k].word in FUNCTION_WORDS, sum(f[0] for f in fits) / len(fits),
+                  sum(max(around.get((i, k), {0: 0}).values()) for k in range(first, stop)) / (stop - first))
+
+
+def _weigh(lines, groups):
+    """Every pair of syllables is judged by its own clues, then again by what its surroundings look like, and at last each
+    stretch as a whole. The rules' links are one clue among many. Returns new groups."""
+    judge, linked = _trees(), _linked(groups)
+    words, quick, first, second = judge["words"], judge["quick"], judge["first"], judge["second"]
+    pairs = [p for p in _candidates(lines, linked) if quick(p[2]) >= HOPELESS]
+    clues = list(_first_clues(lines, linked, pairs, _delivery(lines), words, judge["habits"]))
+    odds = [first(c) for c in clues]
+    odds = [second(c + d) for c, d in zip(clues, _second_clues(lines, pairs, odds))]
+    around = _around(pairs, odds)
+    found = _shaped(lines, _stretches(lines, pairs, odds, around, JOIN), groups)
+    grades = {n: judge["grade"](c) for n, c in _grade_clues(lines, found, around, words, linked[0])}
+    out = _Groups(lines)
+    sure = _kept(found, {n for n, p in grades.items() if p >= SURE + groups.stricter})
+    close = _kept(found, sure | {n for n, p in grades.items() if p >= SURE + groups.stricter - CLOSE}) - sure
+    names = {}
+    for n in sorted(sure) + sorted(close):
+        i, start, stop, group = found[n]
+        if group not in names:
+            names[group] = out.new()
+        sid = out.add(names[group], i, start, stop, n in sure)
+        if n not in sure:
+            out.close.add(sid)
+    return out
+
+
+def _kept(found, good):
+    """The stretches that still have a partner within three lines once the others are gone."""
+    while True:
+        lines = {}
+        for n in good:
+            lines.setdefault(found[n][3], []).append(found[n][0])
+        left = {n for n in good if sum(-3 <= i - found[n][0] <= 3 for i in lines[found[n][3]]) > 1}
+        if left == good:
+            return good
+        good = left
 
 
 def _link_possible(lines, others, groups):
@@ -1709,12 +1773,9 @@ def analyse(lines, accent="standard", corrections=None, strictness="balanced"):
     _merge_groups(used, groups)
     _link_falling(used, groups)
     _link_singles(used, groups)
-    _drop_doubtful(used, groups)
     _link_near_vowels(used, groups)
-    _link_likely(used, groups)
-    _link_wide(used, groups)
+    groups = _weigh(used, groups)
     _link_possible(used, [[_Line(lines[i], speaker, a) for i in real] for a in ACCENTS if a != accent], groups)
-    _link_likely(used, groups, CLOSE, sure=False)
 
     kept = {g for g, ids in groups.members.items() if len(ids) > 1}
     spans = []
