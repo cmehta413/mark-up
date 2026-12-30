@@ -216,7 +216,7 @@ Only versions that changed how rhymes are found. All were run again on 30 Dec 20
 Newest first. Click one to open it.
 
 <details>
-<summary><b>1.9.0</b> · Not released yet · Finds more inside lines: 59%, up from 49%</summary>
+<summary><b>1.9.0</b> · 30 Dec 2026 · Finds more inside lines: 59%, up from 49%</summary>
 <br>
 
 The app now looks harder for rhymes inside lines. They need less support than before, perfect rhymes close together need the least, and it learned which sounds tend to share a line from the same 5,047 unmarked songs. On artists it had not learned from:
@@ -235,6 +235,8 @@ The app now looks harder for rhymes inside lines. They need less support than be
 - **The "Usually" ranges in the song stats were measured again.** They had been out of date since before 1.0.0.
 
 [Details](docs/rhyme-weak-points.md#finding-more-inside-lines)
+
+[Release notes](https://github.com/cmehta413/mark-up/releases/tag/v1.9.0)
 
 </details>
 
