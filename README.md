@@ -207,7 +207,7 @@ Only versions that changed how rhymes are found. All were run again on 30 Dec 20
 | **1.8.0** | Learns and grades the whole rhyme | **89.2%** | 70.8% | 93.7% / **86.9%** | **80.4%** / 49.2% |
 
 - **Up to 1.5.0 it mostly found more. 1.8.0 mostly makes fewer mistakes,** and gives up some rhymes inside lines to do it.
-- **The real gain is probably a little larger.** 1.3.0 and later were tested only on artists they had not learned from. 1.0.0 to 1.2.0 had learned from some of these verses, which helps them. On the 334 verses 1.0.0 never saw, right / found went from 86.7% / 66.5% to 89.2% / 70.8% in 1.8.0.
+- **The gain holds on verses 1.0.0 never saw.** 1.3.0 and later were tested only on artists they had not learned from, but 1.0.0 to 1.2.0 had learned from some of these verses. On the 334 that 1.0.0 had not, right / found went from 86.7% / 66.5% in 1.0.0 to 89.2% / 70.8% in 1.8.0.
 - **Newer songs do not show the same gain in right.** On the 27 songs marked by an AI, right / found went 85.0% / 72.5%, 83.9% / 74.3%, 83.7% / 75.6%, 83.2% / 78.2%, 84.0% / 78.8% and 81.0% / 79.6%, in the same order. That is a small set, and its marks are not a researcher's.
 
 ### What changed in each version
