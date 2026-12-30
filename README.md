@@ -355,7 +355,7 @@ Scholars' handbooks and reference works, not peer-reviewed papers. [How the app 
 | Gummere, F. B. (1885). *A Handbook of Poetics*. Ginn. [scan of the 1913 printing](https://archive.org/details/ahandbookpoetic04gummgoog) | Alliteration going by the stressed syllable, and what is not a simile |
 | Wilstach, F. J. (1924). *A Dictionary of Similes* (rev. ed.). Grosset & Dunlap. [scan](https://archive.org/details/dictionaryofsimi0000fran) | How similes are worded |
 
-† Only the abstract was read. ‡ Not read directly: Alim is used as described by Hirjee and Brown, and Katz as described by later work. § The data was used; the paper or book was not read. Neither [MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow) nor Ohriner's data states a licence, so none of either is in this repository. The rest were read in full or in the parts relied on.
+† Only the abstract was read. ‡ Not read directly: Alim is used as described by Hirjee and Brown, and Katz as described by later work. § The data was used; the paper or book was not read. Neither [MCFlow](https://github.com/Computational-Cognitive-Musicology-Lab/MCFlow) nor Ohriner's data states a licence, so none of their lyrics or marks are in this repository. It does hold numbers worked out from them: [how often some words were said each way](dictionary/spoken.txt), and the [learned odds](dictionary/odds.json.gz). The rest were read in full or in the parts relied on.
 
 **Not backed by a paper yet**
 
