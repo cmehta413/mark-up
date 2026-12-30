@@ -104,13 +104,13 @@ Line endings linked to a rhyme within two lines, against the same endings shuffl
 
 ### Typical rhyme stats
 
-The middle half of the same 45 songs, counted by `rhyme_stats.py`. The app shows these as "Usually". Measure them again if the matching rules in `rhymes.py` change.
+The middle half of the same 45 songs, counted by `rhyme_stats.py` on 30 Dec 2026 for 1.9.0. About 300 other songs gave similar ranges. The app shows these as "Usually". Measure them again if the matching rules in `rhymes.py` change.
 
 | | Lower quarter | Middle | Upper quarter |
 |---|---|---|---|
-| Syllables that rhyme (rhyme density) | 13% | 16% | 21% |
-| Lines with an end rhyme | 52% | 63% | 73% |
-| Internal rhymes per line | 0.23 | 0.32 | 0.45 |
+| Syllables that rhyme (rhyme density) | 18% | 23% | 28% |
+| Lines with an end rhyme | 66% | 74% | 87% |
+| Internal rhymes per line | 0.41 | 0.53 | 0.78 |
 
 Rhyme density has no single definition. Here it is rhyming syllables divided by all syllables, as [Hirjee and Brown (2010)](https://doi.org/10.18061/1811/48548) define it. Totals still differ between tools, because each finds different rhymes. The DopeLearning paper ([Malmi and others 2016](https://doi.org/10.1145/2939672.2939679)) uses the same words for the average length of the longest rhyme at each word, so the two cannot be compared.
 

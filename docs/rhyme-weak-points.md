@@ -474,5 +474,53 @@ The unmarked lyrics came from LRCLIB. Only counts of words and sounds from them 
 
 - The cutoffs, and how syllables are joined into stretches, were chosen looking at these same scores, so they are probably a little kind.
 - It finds fewer rhymes inside lines, which are still where most misses are.
-- A lone pair inside one line, with nothing around it ("a cat ran past the other hat"), is now shown as possible and not colored.
+- A lone pair inside one line, with nothing around it ("a cat ran past the other hat"), was shown as possible and not colored. 1.9.0 colors it if the rhyme is perfect.
 - An 80-line song takes about 0.6 seconds, up from about 0.2.
+
+## Finding more inside lines
+
+*30 Dec 2026, in 1.9.0.*
+
+1.8.0 found 49% of the rhymes researchers marked inside lines. The aim was 70%.
+
+**How far it could go.** On the eight verses both researchers marked, one found 68.5% of the other's inside rhymes, with 74.8% right. So 70% is about as well as one expert predicts another. Perfect rhymes between two stressed words close together in a line, like "hips / lips", were marked only 65% of the time.
+
+**Where the misses were.** Of 3,656 missed inside rhymes, 38% were found but graded too low, 31% had middling odds, 22% had very low odds, and the rest were never compared or were grouped apart.
+
+**What changed**
+
+1. A lower cutoff inside lines than at line ends.
+2. Perfect rhymes in the same line or the next need much less support.
+3. New counts from the 5,047 unmarked songs: which sounds share a line or meet in the next, and how often each word has a rhyme close by.
+4. Weaker pairs may join a group. A rhyme whose two halves landed in different groups used to vanish; now they are brought together.
+
+**Result, on artists it had not learned from.** Each cell shows right / found.
+
+| 657 verses | 1.8.0 | 1.9.0 |
+|---|---|---|
+| All | 89.2% / 70.8% | 85.4% / 76.2% |
+| At the ends of lines | 93.7% / 86.9% | 93.7% / 88.8% |
+| Inside lines | 80.4% / 49.2% | 73.4% / 59.4% |
+| Inside lines, "More rhymes, less sure" | 76.2% / 56.3% | 66.1% / 68.7% |
+| Inside lines, "Fewer, surer rhymes" | 84.6% / 41.0% | 77.4% / 52.9% |
+| Ohriner's verses | 85.8% / 68.7% | 81.3% / 74.8% |
+| Condit-Schultz's songs | 92.0% / 72.5% | 89.1% / 77.4% |
+| Syllable stretches colored per ten lines | 13.0 | 14.7 |
+| The same, with the words shuffled (lower is better) | **4.2** | 5.9 |
+
+- **Inside lines this is mostly a trade.** Loosening 1.8.0 until it is right equally often finds about as much there: 58% against 59%. The model itself gained about 2 points of found at line ends, with right unchanged.
+- **Half the inside "mistakes" are fair.** Counting perfect rhymes the researcher left unmarked as right, inside lines are 89.5% right, about the same as before (89.7%).
+- **How sure it is.** Resampling the artists puts the change in right at 2.9 to 4.3 points down, and in found at 4.5 to 6.1 up.
+- **27 AI-marked songs:** 81.0% / 79.6% before, 80.1% / 83.5% now.
+- **By era,** found rose in all four. Inside lines, songs from 1979 to 1989 are still the least reliable (60% right).
+
+**30 more songs, marked by an AI.** Six from each of five eras, 1979 to now, marked before seeing the app's answers. On six verses a researcher had marked, those marks were 69% right and found 76% inside lines, so this is a weaker check. Half the songs were held back until the model was finished. They were scored at a looser default first, then at this one; the model did not change in between.
+
+| 15 held-back songs, inside lines | 1.8.0 | 1.9.0 |
+|---|---|---|
+| All marked rhymes | 73.8% / 53.6% | 67.5% / 58.3% |
+| Found, counting only the clear ones | 62.3% | 69.8% |
+
+**What did not help:** telling the model which researcher it is compared with, and a third look at each pair.
+
+**Limits:** the cutoffs were chosen looking at the 657 verses, so those scores are probably a little kind. The two sets of AI-marked songs are now used up as fresh tests.
