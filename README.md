@@ -193,9 +193,34 @@ On artists it had not learned from, about **89% of the rhymes it colors** match 
 - **Newer songs may do worse.** On 27 songs marked by an AI, which include newer styles, 81% were right.
 - **Why it misses rhymes.** A [study of its mistakes](docs/rhyme-weak-points.md) points mostly to things lyrics do not show: which syllables were stressed and how words were pronounced. More songs to learn from would probably not help much, and experts disagree on many of the same rhymes.
 
+### How the model has improved
+
+Only versions that changed how rhymes are found. All were run again on 30 Dec 2026, on the same 657 verses with the same counting rules.
+
+| Version | What changed in the model | Right | Found | Line ends: right / found | Inside lines: right / found |
+|---|---|---|---|---|---|
+| 1.0.0 | Weighs several clues, not one rule at a time | 86.2% | 66.6% | 94.1% / 79.1% | 73.3% / 49.9% |
+| 1.1.0 | Compares looser kinds of rhyme | 86.1% | 69.5% | 93.9% / 83.4% | 73.0% / 50.9% |
+| 1.2.0 | Weighs different ways of saying a word | 86.2% | 70.6% | 93.8% / 84.5% | 73.3% / 51.9% |
+| 1.3.0 | Uses small decision trees and more clues inside lines | 86.8% | 70.9% | 93.9% / 85.0% | 74.5% / 51.9% |
+| 1.5.0 | Guesses which syllables are stressed or held | 87.1% | **71.5%** | **94.2%** / 85.6% | 74.9% / **52.7%** |
+| **1.8.0** | Learns and grades the whole rhyme | **89.2%** | 70.8% | 93.7% / **86.9%** | **80.4%** / 49.2% |
+
+- **Up to 1.5.0 it mostly found more. 1.8.0 mostly makes fewer mistakes,** and gives up some rhymes inside lines to do it.
+- **The gain holds on verses 1.0.0 never saw.** 1.3.0 and later were tested only on artists they had not learned from, but 1.0.0 to 1.2.0 had learned from some of these verses. On the 334 that 1.0.0 had not, right / found went from 86.7% / 66.5% in 1.0.0 to 89.2% / 70.8% in 1.8.0.
+- **Newer songs do not show the same gain in right.** On the 27 songs marked by an AI, right / found went 85.0% / 72.5%, 83.9% / 74.3%, 83.7% / 75.6%, 83.2% / 78.2%, 84.0% / 78.8% and 81.0% / 79.6%, in the same order. That is a small set, and its marks are not a researcher's.
+
 ### What changed in each version
 
 Newest first. Click one to open it.
+
+<details>
+<summary><b>1.8.2</b> · 30 Dec 2026 · A table of how the model has improved</summary>
+<br>
+
+Every version of the model was scored again the same way, for the [table above](#how-the-model-has-improved). The app has not changed, so the 1.8.0 scores still apply.
+
+</details>
 
 <details>
 <summary><b>1.8.1</b> · 30 Dec 2026 · A shorter README</summary>
@@ -359,7 +384,7 @@ Tracing each miss showed kinds of rhyme the app never compared, such as "house /
 <summary><b>Every release side by side</b> · 1.0.0 to 1.5.0</summary>
 <br>
 
-All were run on the same material on 28 and 29 Dec 2026. Each cell shows right / found.
+All were run on the same material on 28 and 29 Dec 2026. Each cell shows right / found. These use an older count that marked spelled-out letters ("G", "T") as wrong, so they are about a point lower than [the table above](#how-the-model-has-improved). Compare them only with each other.
 
 | Test | 1.0.0 | 1.1.0 | 1.2.0 | 1.3.0 | 1.3.0, unseen artists | 1.5.0, unseen artists |
 |---|---|---|---|---|---|---|
