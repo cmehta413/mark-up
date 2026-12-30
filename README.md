@@ -17,7 +17,7 @@
   <a href="#sources">Sources</a>
 </p>
 
-> **A personal tool.** Mark Up is a free, non-commercial project for one person's own listening and study. It runs only on your own Mac. No song lyrics or recordings are in this repository, and lyrics belong to their writers and publishers. [Copyright and personal use](#copyright-and-personal-use)
+> **A personal research project.** More than anything else, Mark Up is one person's study of how rap rhymes, and a tool for their own listening. It is free, non-commercial and not a product. It runs only on your own Mac. No song lyrics or recordings are in this repository, and lyrics belong to their writers and publishers. [Copyright and personal use](#copyright-and-personal-use)
 
 <picture>
   <img alt="Mark Up following a song. Lyrics are on the left and notes on the right, with a bar between them. The line being heard is outlined, rhyming words share a colored bubble, and a strip at the top spells out the rhyme scheme." src="docs/images/hero.jpg">
@@ -167,7 +167,7 @@ Covers load from Spotify, as they do in the app. The optional library talks to S
 
 ## Copyright and personal use
 
-Mark Up is for private listening, note-taking and study. It is not a lyrics site or a service: nothing is hosted, sold or supported by ads.
+Mark Up is first of all a personal research project: how well can a computer hear the rhymes in rap, and where does it fall short? The [method, scores and mistakes](#how-far-to-trust-the-rhymes) are all written up here. The app is for private listening, note-taking and study. It is not a product, a lyrics site or a service: nothing is hosted, sold or supported by ads.
 
 - **Lyrics belong to their writers and publishers.** None are in this repository. The app looks up the song you are playing on LRCLIB and saves the lyrics on your Mac so you can write on them. LRCLIB's guide does not say its lyrics are licensed, and this project gives you no rights to them.
 - **Music plays in your own Spotify app.** Mark Up does not record, copy or download it.

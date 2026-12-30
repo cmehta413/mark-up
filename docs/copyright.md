@@ -1,6 +1,6 @@
 # Copyright and personal use
 
-Mark Up is a personal, non-commercial tool. It is made for one person to listen, take notes and study rhyme on their own Mac. This page says plainly what is in the repository, where it came from, and what is not settled. It is not legal advice, and a notice like this does not give anyone permission to use lyrics.
+Mark Up is, more than anything else, a personal research project. It studies how rap rhymes and how well a computer can find those rhymes, and it is a tool for one person to listen and take notes on their own Mac. It is independent and non-commercial, and not tied to any university or company. What was tried, what worked and what did not is in [the study of its mistakes](rhyme-weak-points.md). This page says plainly what is in the repository, where it came from, and what is not settled. It is not legal advice, and a notice like this does not give anyone permission to use lyrics.
 
 ## What the app does with songs
 
