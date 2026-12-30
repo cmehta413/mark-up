@@ -12,9 +12,12 @@
   <a href="#everyday-use">Everyday use</a> ·
   <a href="#if-something-goes-wrong">If something goes wrong</a> ·
   <a href="#your-privacy">Your privacy</a> ·
+  <a href="#copyright-and-personal-use">Copyright</a> ·
   <a href="#how-far-to-trust-the-rhymes">How far to trust the rhymes</a> ·
   <a href="#sources">Sources</a>
 </p>
+
+> **A personal tool.** Mark Up is a free, non-commercial project for one person's own listening and study. It runs only on your own Mac. No song lyrics or recordings are in this repository, and lyrics belong to their writers and publishers. [Copyright and personal use](#copyright-and-personal-use)
 
 <picture>
   <img alt="Mark Up following a song. Lyrics are on the left and notes on the right, with a bar between them. The line being heard is outlined, rhyming words share a colored bubble, and a strip at the top spells out the rhyme scheme." src="docs/images/hero.jpg">
@@ -161,6 +164,18 @@ Two outside services are asked for information:
 | [MusicBrainz](https://musicbrainz.org) | The artist's name, while **Show rhymes** is on, as it is at first | Suggesting an accent from where they were born. It is never applied by itself, and each answer is kept for 90 days. |
 
 Covers load from Spotify, as they do in the app. The optional library talks to Spotify directly.
+
+## Copyright and personal use
+
+Mark Up is for private listening, note-taking and study. It is not a lyrics site or a service: nothing is hosted, sold or supported by ads.
+
+- **Lyrics belong to their writers and publishers.** None are in this repository. The app looks up the song you are playing on LRCLIB and saves the lyrics on your Mac so you can write on them. LRCLIB's guide does not say its lyrics are licensed, and this project gives you no rights to them.
+- **Music plays in your own Spotify app.** Mark Up does not record, copy or download it.
+- **Please don't publish lyrics from it.** Keep them on your Mac, and quote only a line or two when you share a collection.
+- **Not affiliated** with Spotify, LRCLIB, MusicBrainz, or any artist, label or publisher.
+- **Something of yours here that shouldn't be?** [Open an issue](https://github.com/cmehta413/mark-up/issues) and it will be looked at promptly.
+
+[What is in this repository, where it came from, and how the rhymes were learned](docs/copyright.md)
 
 ## How far to trust the rhymes
 
@@ -369,6 +384,7 @@ Scholars' handbooks and reference works, not peer-reviewed papers. [How the app 
 ## More
 
 - [Rhyme and rap reference](docs/rap-reference.md): the terms, accents and measurements behind the rhyme features
+- [Copyright and personal use](docs/copyright.md): what is in this repository and where it came from
 - [Design notes](docs/design.md) and [credits](docs/credits.md)
 
 To run the tests:
