@@ -179,114 +179,37 @@ Mark Up is first of all a personal research project: how well can a computer hea
 
 ## How far to trust the rhymes
 
-*Work in progress. Every version is scored the same way, so changes for better or worse show up here.*
+*Work in progress. Changes for better or worse are written down here.*
 
-**In short, for 1.8.0:** on artists it had not learned from, about 89% of the rhymes it colors match a researcher's marks, and it finds about 71% of the rhymes that researcher marked. Newer songs may do worse: on 27 songs marked by an AI, 81% were right. [What changed](docs/rhyme-weak-points.md#learning-the-whole-rhyme). Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
+On artists it had not learned from, about **89% of the rhymes it colors** match a researcher's marks, and it **finds about 71%** of the rhymes that researcher marked. Researchers differ too: on eight verses marked by two of them, about 78% of one's rhymes matched the other's.
 
-**How the releases compare.** All were run on the same material on 28 and 29 Dec 2026. Each cell shows right / found.
-
-| Test | 1.0.0 | 1.1.0 | 1.2.0 | 1.3.0 | 1.3.0, unseen artists | 1.5.0, unseen artists |
-|---|---|---|---|---|---|---|
-| Ohriner's 265 verses | 81.3% / 63.6% | 81.1% / 66.6% | 81.1% / 67.7% | 82.9% / 69.3% | 81.8% / 68.2% | **81.9% / 68.3%** |
-| Condit-Schultz's 124 songs | 87.8% / 67.2% | 87.9% / 70.0% | 88.1% / 71.1% | 89.5% / 72.6% | 88.6% / 71.2% | **88.7% / 72.2%** |
-| Both, at the ends of lines | 93.7% / 77.9% | 93.4% / 82.2% | 93.4% / 83.4% | 93.5% / 84.5% | 93.4% / 83.8% | **93.8% / 84.4%** |
-| Both, inside lines | 70.8% / 49.1% | 70.6% / 50.1% | 70.8% / 51.1% | 74.6% / 53.2% | 72.1% / 51.1% | **72.1% / 51.8%** |
-| 27 songs marked by an AI | 85.0% / 72.5% | 83.9% / 74.3% | 83.7% / 75.6% | 83.2% / 78.2% | the same: never learned from | **84.0% / 78.8%** |
-| Shuffled words colored (lower is better) | 6.1% | 6.3% | 6.4% | 6.3% | 6.6% | 6.5% |
-| Scholars' examples of poetic devices found | 51 of 113 | 75 of 113 | 75 of 113 | 75 of 113 | the same | the same |
-
-- **1.4.0 scores the same as 1.3.0** on its default setting, and 1.6.0 and 1.7.0 the same as 1.5.0, so they have no columns. 1.8.0 was scored later, beside 1.7.0, further down.
-- **Go by the "unseen artists" columns.** Every release learned from many of these verses, which flatters its scores, and those from 1.3.0 on learned the most from them. These columns score each artist with odds learned only from the others. For 1.1.0 and 1.2.0 the difference was under a point.
-- **It finds more with each release.** Right held steady up to 1.2.0 and rose in 1.3.0, mostly inside lines.
-- **On the 27 songs,** found is up 6.3 points since 1.0.0 and right is down 1.0. Inside lines both rose, from 73.3% / 64.2% to 76.1% / 72.0%. At line ends right fell from 92.2% to 88.7%, the result to watch. The cutoffs of 1.3.0 and 1.5.0 were chosen after seeing these songs.
-
-**The test used up to 1.0.0.** Music researcher Nathaniel Condit-Schultz marked the rhymes in 124 charting rap songs from 1979 to 2014 ([MCFlow](#sources)). Mark Up's rules were chosen on 59 of them and scored on the other 65.
-
-| Version | Right: colored rhymes the researcher also marked | Found: the researcher's rhymes that were colored |
+| 1.8.0, on 657 verses | Right: colored rhymes the researcher also marked | Found: the researcher's rhymes that were colored |
 |---|---|---|
-| Before testing on MCFlow | 89% | 55% |
-| 27 Dec 2026: more rhymes inside lines | 88.3% | 61.4% |
-| 27 Dec 2026: dense verses | 88.1% | 62.6% |
-| 28 Dec 2026: fixes to words and endings | 88.0% | 62.4% |
-| **1.0.0, 28 Dec 2026: weighs several clues** | **88.2%** | **66.5%** |
+| All | 89.2% | 70.8% |
+| At the ends of lines | 93.7% | 86.9% |
+| Inside lines | 80.4% | 49.2% |
 
-**Where it is strong and weak**
+- **Trust line endings most.** Inside a line, about one colored rhyme in five is not one the researcher marked, and about half of theirs are missed.
+- **Newer songs may do worse.** On 27 songs marked by an AI, which include newer styles, 81% were right.
+- **Why it misses rhymes.** A [study of its mistakes](docs/rhyme-weak-points.md) points mostly to things lyrics do not show: which syllables were stressed and how words were pronounced. More songs to learn from would probably not help much, and experts disagree on many of the same rhymes.
 
-| 1.0.0 | Right | Found |
-|---|---|---|
-| At the ends of lines | 95% | 78% |
-| Inside lines | 77% | 50% |
+### What changed in each version
 
-- **Trust line endings most.** Inside a line, about one colored rhyme in four is not one the researcher marked, and about half of theirs are missed.
-- **Newer songs are harder.** It finds 77% of rhymes in songs from before 1993 and 60% in songs from 2004 to 2014.
-- **What changed.** A rhyme inside a line used to pass or fail on one rule at a time. 1.0.0 weighed about 30 clues instead, and later versions weigh about 70, such as distance, matching consonants, pauses and nearby rhymes. How much each counts was learned from the two researchers' marks. Only those numbers are in this repository, no lyrics or marks.
+Newest first. Click one to open it.
 
-**A fresh test, by a second researcher**
+<details>
+<summary><b>1.8.1</b> · 30 Dec 2026 · A shorter README</summary>
+<br>
 
-Mitchell Ohriner marked the rhymes in about 300 verses for the book [*Flow*](#sources). Songs used in any earlier test were left out and the counting rules were written down first. The new version learned from 142 of those verses. The other 123 stayed unopened until it was finished, and were then scored once:
+This page is shorter: what changed in each version, and how it was tested, now open when you click them. The app has not changed, so the 1.8.0 scores still apply.
 
-| 123 unseen verses, 2,114 lines | Right: before | Right: now | Found: before | Found: now |
-|---|---|---|---|---|
-| All | 80% | **81%** | 59% | **64%** |
-| At the ends of lines | 92% | 91% | 73% | 76% |
-| Inside lines | 63% | 67% | 43% | 49% |
+</details>
 
-Resampling the verses gives a range of 79% to 84% right and 61% to 67% found for the new version. 96 of the 123 verses are by the five artists Ohriner studied most.
+<details>
+<summary><b>1.8.0</b> · 30 Dec 2026 · Learns the whole rhyme: 89% right, up from 87%</summary>
+<br>
 
-**How far two researchers agree.** Eight verses were marked by both Ohriner and Condit-Schultz. With Condit-Schultz's marks as the answer key:
-
-| 8 verses | Right | Found |
-|---|---|---|
-| Ohriner | 78% | 79% |
-| Mark Up, before 1.0.0 | 81% | 47% |
-
-So what the app colors holds up about as well as a second expert's marks, but it misses far more. Eight verses is a small sample.
-
-**A third check, on 27 newer and older songs**
-
-These run from 1984 to today, and include drill, melodic rap and two UK artists, which the researchers' sets mostly lack. Nobody has published rhyme markings for them, so Claude, the AI that helped build this app, marked the rhymes in one verse of each before seeing the app's answers. That makes it a useful check but a weaker one than a researcher's. The songs were picked to cover eras and styles, not at random.
-
-| 28 Dec 2026 | Right | Found |
-|---|---|---|
-| 27 new songs, 374 lines | 85% | 73% |
-| At the ends of lines | 92% | 78% |
-| Inside lines | 73% | 64% |
-| 9 of them from 2015 on | 80% | 67% |
-
-The version before scored 86% and 69%, so here it finds more but is right slightly less often.
-
-- **How reliable that marking is.** On six verses the researcher had already marked, Claude's marks agreed with 94% right and 86% found. Two careful readers differ, so 100% is not the target.
-- **Where the app does worst.** On three dense Kendrick Lamar passages charted by Wadsworth and Needle ([2022](#sources)), only 72% was right and 31% found. They also count repeated phrases, alliteration and looser vowel matches, which the app leaves out, but it does miss a lot in verses like these.
-
-**Why it misses rhymes.** A [study of its mistakes](docs/rhyme-weak-points.md) points mostly to things lyrics do not show: which syllables were stressed and how words were pronounced. More songs to learn from would probably not help much, and experts disagree on many of the same rhymes.
-
-**New in 1.1.0, 28 Dec 2026.** Tracing each miss showed kinds of rhyme the app never compared, such as "house / out" at line ends and "matrix / naked". It now weighs them. On artists those weights had not learned from, rhymes found rose from 66% to 68%, with 85% right before and after. The tables above that name no version are for 1.0.0. [Details](docs/rhyme-weak-points.md#learning-from-each-miss)
-
-**New in 1.2.0, 28 Dec 2026.** The app weighs how likely each way of saying a word is, such as "ten" as "tin", from the pronunciations Condit-Schultz wrote down. On Ohriner's verses, whose pronunciations it did not learn from, rhymes found rose from 66.6% to 67.7%, with 81% right before and after. [Details](docs/rhyme-weak-points.md#how-likely-each-pronunciation-is)
-
-**New in 1.3.0, 28 Dec 2026.** Rhymes inside lines are judged with more to go on, such as how often a word is rhymed at all and whether nearby line endings share its sound. On artists it had not learned from, right inside lines rose from 70.5% to 72.1% and found from 50.3% to 51.1%. Counting possible rhymes, it now finds 60%. [Details](docs/rhyme-weak-points.md#rhymes-inside-lines)
-
-**New in 1.4.0, 28 Dec 2026.** You choose how strict the app is. On "Balanced", the default, it colors exactly what 1.3.0 did, so the 1.3.0 scores still apply. On artists it had not learned from:
-
-| How strict | Right | Found |
-|---|---|---|
-| Fewer, surer rhymes | 88.4% | 65.4% |
-| Balanced | 85.5% | 69.9% |
-| More rhymes, less sure | 81.9% | 73.5% |
-
-Most of the difference is inside lines. [Every version at each level](docs/rhyme-weak-points.md#how-strict-the-app-is-across-every-version)
-
-**New in 1.5.0, 29 Dec 2026.** The app also guesses the delivery from the words: which syllables are stressed, held or followed by a pause. The gain is small. On artists it had not learned from:
-
-| How strict | Right: 1.4.0 | Right: 1.5.0 | Found: 1.4.0 | Found: 1.5.0 |
-|---|---|---|---|---|
-| Fewer, surer rhymes | 88.4% | 88.5% | 65.4% | 66.0% |
-| Balanced | 85.5% | 85.6% | 69.9% | 70.4% |
-| More rhymes, less sure | 81.9% | 82.5% | 73.5% | 74.0% |
-
-[Details](docs/rhyme-weak-points.md#what-predicts-how-a-word-is-rapped)
-
-**New in 1.8.0, 30 Dec 2026.** What counts as a rhyme is now learned as a whole, in place of three separate corrections to hand-written rules. The app weighs every nearby pair of syllables twice, the second time knowing what rhymes around it, then grades each whole rhyme. It also learned which sounds tend to meet at line ends from 5,047 songs nobody had marked, an idea from [Reddy and Knight (2011)](#sources). On artists it had not learned from:
+What counts as a rhyme is now learned as a whole, in place of three separate corrections to hand-written rules. The app weighs every nearby pair of syllables twice, the second time knowing what rhymes around it, then grades each whole rhyme. It also learned which sounds tend to meet at line ends from 5,047 songs nobody had marked, an idea from [Reddy and Knight (2011)](#sources). On artists it had not learned from:
 
 | 657 verses | Right: 1.7.0 | Right: 1.8.0 | Found: 1.7.0 | Found: 1.8.0 |
 |---|---|---|---|---|
@@ -302,6 +225,214 @@ Most of the difference is inside lines. [Every version at each level](docs/rhyme
 
 [Details](docs/rhyme-weak-points.md#learning-the-whole-rhyme)
 
+**Also new:** a highlight stays exactly as you drew it, and [a page on copyright](docs/copyright.md) says what is in this repository and where it came from.
+
+[Release notes](https://github.com/cmehta413/mark-up/releases/tag/v1.8.0)
+
+</details>
+
+<details>
+<summary><b>1.7.0</b> · 29 Dec 2026 · Highlighter ink and a table of highlights</summary>
+<br>
+
+- Highlights look like real highlighter ink and follow your cursor as you drag, so no two are the same.
+- **Highlights**, above the lyrics, lists everything you have marked in the song.
+- Labels are capitalized and every box has rounded corners.
+
+How the app finds rhymes did not change, so the 1.5.0 scores still apply.
+
+[Release notes](https://github.com/cmehta413/mark-up/releases/tag/v1.7.0)
+
+</details>
+
+<details>
+<summary><b>1.6.0</b> · 29 Dec 2026 · A new look, performers and your own highlight colors</summary>
+<br>
+
+- A new look: tea green, with the lyrics on cream paper, and no separate dark mode.
+- You can name who is performing from any line on.
+- You can rename your highlight colors and have up to five. Purple replaced green.
+- Rhymes and wordplay are on at first.
+
+How the app finds rhymes did not change, so the 1.5.0 scores still apply.
+
+[Release notes](https://github.com/cmehta413/mark-up/releases/tag/v1.6.0)
+
+</details>
+
+<details>
+<summary><b>1.5.0</b> · 29 Dec 2026 · Guesses which syllables are stressed or held</summary>
+<br>
+
+The app also guesses the delivery from the words: which syllables are stressed, held or followed by a pause. The gain is small. On artists it had not learned from:
+
+| How strict | Right: 1.4.0 | Right: 1.5.0 | Found: 1.4.0 | Found: 1.5.0 |
+|---|---|---|---|---|
+| Fewer, surer rhymes | 88.4% | 88.5% | 65.4% | 66.0% |
+| Balanced | 85.5% | 85.6% | 69.9% | 70.4% |
+| More rhymes, less sure | 81.9% | 82.5% | 73.5% | 74.0% |
+
+[Details](docs/rhyme-weak-points.md#what-predicts-how-a-word-is-rapped)
+
+[Release notes](https://github.com/cmehta413/mark-up/releases/tag/v1.5.0)
+
+</details>
+
+<details>
+<summary><b>1.4.0</b> · 28 Dec 2026 · You choose how strict it is</summary>
+<br>
+
+You choose how strict the app is. On "Balanced", the default, it colors exactly what 1.3.0 did, so the 1.3.0 scores still apply. On artists it had not learned from:
+
+| How strict | Right | Found |
+|---|---|---|
+| Fewer, surer rhymes | 88.4% | 65.4% |
+| Balanced | 85.5% | 69.9% |
+| More rhymes, less sure | 81.9% | 73.5% |
+
+Most of the difference is inside lines. [Every version at each level](docs/rhyme-weak-points.md#how-strict-the-app-is-across-every-version)
+
+[Release notes](https://github.com/cmehta413/mark-up/releases/tag/v1.4.0)
+
+</details>
+
+<details>
+<summary><b>1.3.0</b> · 28 Dec 2026 · Better inside lines</summary>
+<br>
+
+Rhymes inside lines are judged with more to go on, such as how often a word is rhymed at all and whether nearby line endings share its sound. On artists it had not learned from, right inside lines rose from 70.5% to 72.1% and found from 50.3% to 51.1%. Counting possible rhymes, it now finds 60%. [Details](docs/rhyme-weak-points.md#rhymes-inside-lines)
+
+[Release notes](https://github.com/cmehta413/mark-up/releases/tag/v1.3.0)
+
+</details>
+
+<details>
+<summary><b>1.2.0</b> · 28 Dec 2026 · Weighs different ways of saying a word</summary>
+<br>
+
+The app weighs how likely each way of saying a word is, such as "ten" as "tin", from the pronunciations Condit-Schultz wrote down. On Ohriner's verses, whose pronunciations it did not learn from, rhymes found rose from 66.6% to 67.7%, with 81% right before and after. [Details](docs/rhyme-weak-points.md#how-likely-each-pronunciation-is)
+
+[Release notes](https://github.com/cmehta413/mark-up/releases/tag/v1.2.0)
+
+</details>
+
+<details>
+<summary><b>1.1.0</b> · 28 Dec 2026 · Finds looser rhymes, shows close calls as possible</summary>
+<br>
+
+Tracing each miss showed kinds of rhyme the app never compared, such as "house / out" at line ends and "matrix / naked". It now weighs them. On artists those weights had not learned from, rhymes found rose from 66% to 68%, with 85% right before and after. [Details](docs/rhyme-weak-points.md#learning-from-each-miss)
+
+[Release notes](https://github.com/cmehta413/mark-up/releases/tag/v1.1.0)
+
+</details>
+
+<details>
+<summary><b>1.0.0</b> · 28 Dec 2026 · Weighs several clues instead of one rule at a time</summary>
+<br>
+
+**The test used up to 1.0.0.** Music researcher Nathaniel Condit-Schultz marked the rhymes in 124 charting rap songs from 1979 to 2014 ([MCFlow](#sources)). Mark Up's rules were chosen on 59 of them and scored on the other 65.
+
+| Version | Right: colored rhymes the researcher also marked | Found: the researcher's rhymes that were colored |
+|---|---|---|
+| Before testing on MCFlow | 89% | 55% |
+| 27 Dec 2026: more rhymes inside lines | 88.3% | 61.4% |
+| 27 Dec 2026: dense verses | 88.1% | 62.6% |
+| 28 Dec 2026: fixes to words and endings | 88.0% | 62.4% |
+| **1.0.0, 28 Dec 2026: weighs several clues** | **88.2%** | **66.5%** |
+
+**Where 1.0.0 was strong and weak**
+
+| 1.0.0 | Right | Found |
+|---|---|---|
+| At the ends of lines | 95% | 78% |
+| Inside lines | 77% | 50% |
+
+- **Trust line endings most.** Inside a line, about one colored rhyme in four is not one the researcher marked, and about half of theirs are missed.
+- **Newer songs are harder.** It finds 77% of rhymes in songs from before 1993 and 60% in songs from 2004 to 2014.
+- **What changed.** A rhyme inside a line used to pass or fail on one rule at a time. 1.0.0 weighed about 30 clues instead, and later versions weigh about 70, such as distance, matching consonants, pauses and nearby rhymes. How much each counts was learned from the two researchers' marks. Only those numbers are in this repository, no lyrics or marks.
+
+</details>
+
+### How it was tested
+
+<details>
+<summary><b>Every release side by side</b> · 1.0.0 to 1.5.0</summary>
+<br>
+
+All were run on the same material on 28 and 29 Dec 2026. Each cell shows right / found.
+
+| Test | 1.0.0 | 1.1.0 | 1.2.0 | 1.3.0 | 1.3.0, unseen artists | 1.5.0, unseen artists |
+|---|---|---|---|---|---|---|
+| Ohriner's 265 verses | 81.3% / 63.6% | 81.1% / 66.6% | 81.1% / 67.7% | 82.9% / 69.3% | 81.8% / 68.2% | **81.9% / 68.3%** |
+| Condit-Schultz's 124 songs | 87.8% / 67.2% | 87.9% / 70.0% | 88.1% / 71.1% | 89.5% / 72.6% | 88.6% / 71.2% | **88.7% / 72.2%** |
+| Both, at the ends of lines | 93.7% / 77.9% | 93.4% / 82.2% | 93.4% / 83.4% | 93.5% / 84.5% | 93.4% / 83.8% | **93.8% / 84.4%** |
+| Both, inside lines | 70.8% / 49.1% | 70.6% / 50.1% | 70.8% / 51.1% | 74.6% / 53.2% | 72.1% / 51.1% | **72.1% / 51.8%** |
+| 27 songs marked by an AI | 85.0% / 72.5% | 83.9% / 74.3% | 83.7% / 75.6% | 83.2% / 78.2% | the same: never learned from | **84.0% / 78.8%** |
+| Shuffled words colored (lower is better) | 6.1% | 6.3% | 6.4% | 6.3% | 6.6% | 6.5% |
+| Scholars' examples of poetic devices found | 51 of 113 | 75 of 113 | 75 of 113 | 75 of 113 | the same | the same |
+
+- **1.4.0 scores the same as 1.3.0** on its default setting, and 1.6.0 and 1.7.0 the same as 1.5.0, so they have no columns. 1.8.0 was scored later, beside 1.7.0, under [1.8.0](#what-changed-in-each-version).
+- **Go by the "unseen artists" columns.** Every release learned from many of these verses, which flatters its scores, and those from 1.3.0 on learned the most from them. These columns score each artist with odds learned only from the others. For 1.1.0 and 1.2.0 the difference was under a point.
+- **It finds more with each release.** Right held steady up to 1.2.0 and rose in 1.3.0, mostly inside lines.
+- **On the 27 songs,** found is up 6.3 points since 1.0.0 and right is down 1.0. Inside lines both rose, from 73.3% / 64.2% to 76.1% / 72.0%. At line ends right fell from 92.2% to 88.7%, the result to watch. The cutoffs of 1.3.0 and 1.5.0 were chosen after seeing these songs.
+
+</details>
+
+<details>
+<summary><b>Two researchers against each other</b></summary>
+<br>
+
+Eight verses were marked by both Ohriner and Condit-Schultz. With Condit-Schultz's marks as the answer key:
+
+| 8 verses | Right | Found |
+|---|---|---|
+| Ohriner | 78% | 79% |
+| Mark Up, before 1.0.0 | 81% | 47% |
+
+So what the app colors holds up about as well as a second expert's marks, but it misses far more. Eight verses is a small sample.
+
+</details>
+
+<details>
+<summary><b>A fresh test, by a second researcher</b> · 1.0.0 on 123 unseen verses</summary>
+<br>
+
+Mitchell Ohriner marked the rhymes in about 300 verses for the book [*Flow*](#sources). Songs used in any earlier test were left out and the counting rules were written down first. 1.0.0 learned from 142 of those verses. The other 123 stayed unopened until it was finished, and were then scored once:
+
+| 123 unseen verses, 2,114 lines | Right: before | Right: 1.0.0 | Found: before | Found: 1.0.0 |
+|---|---|---|---|---|
+| All | 80% | **81%** | 59% | **64%** |
+| At the ends of lines | 92% | 91% | 73% | 76% |
+| Inside lines | 63% | 67% | 43% | 49% |
+
+Resampling the verses gives a range of 79% to 84% right and 61% to 67% found for 1.0.0. 96 of the 123 verses are by the five artists Ohriner studied most.
+
+</details>
+
+<details>
+<summary><b>27 newer and older songs, marked by an AI</b> · A weaker check, for styles the researchers' sets lack</summary>
+<br>
+
+These run from 1984 to today, and include drill, melodic rap and two UK artists, which the researchers' sets mostly lack. Nobody has published rhyme markings for them, so Claude, the AI that helped build this app, marked the rhymes in one verse of each before seeing the app's answers. That makes it a useful check but a weaker one than a researcher's. The songs were picked to cover eras and styles, not at random.
+
+| 1.0.0, 28 Dec 2026 | Right | Found |
+|---|---|---|
+| 27 new songs, 374 lines | 85% | 73% |
+| At the ends of lines | 92% | 78% |
+| Inside lines | 73% | 64% |
+| 9 of them from 2015 on | 80% | 67% |
+
+The version before scored 86% and 69%, so here it finds more but is right slightly less often.
+
+- **How reliable that marking is.** On six verses the researcher had already marked, Claude's marks agreed with 94% right and 86% found. Two careful readers differ, so 100% is not the target.
+- **Where the app does worst.** On three dense Kendrick Lamar passages charted by Wadsworth and Needle ([2022](#sources)), only 72% was right and 31% found. They also count repeated phrases, alliteration and looser vowel matches, which the app leaves out, but it does miss a lot in verses like these.
+
+</details>
+
+<details>
+<summary><b>Other checks</b> · An independent rescore, line breaks, poetic devices, other methods and possible rhymes</summary>
+<br>
+
 **An independent check.** A separate AI agent rescored 1.4.0 with its own code and confirmed the figures. It also found that "right" is a kind measure: a rhyme passes if it matches any one partner within three lines. Counting every linked pair, 77% are right. [What it found](docs/rhyme-weak-points.md#an-independent-check-of-the-scores)
 
 **Real line breaks.** The lyrics the app reads are not always broken into lines where the researchers broke them. On 445 verses broken the way the app gets them, it did as well: 87.0% right and 72.2% found, from 86.7% and 71.4%. [Details](docs/rhyme-weak-points.md#do-the-apps-own-line-breaks-hurt)
@@ -312,14 +443,20 @@ Most of the difference is inside lines. [Every version at each level](docs/rhyme
 
 **Possible rhymes.** Close calls get a dashed outline, about 2 for every ten lines on Balanced. They are not counted in the scores above, the rhyme scheme or the stats. The two researchers marked about 4 in 10 of them as rhymes. With them included, the app finds about 60% of rhymes inside lines instead of 51%, on artists it had not learned from.
 
-**What the scores cannot tell you**
+</details>
+
+<details>
+<summary><b>What the scores cannot tell you</b></summary>
+<br>
 
 - Each score compares with one reader's marks. Listeners can fairly disagree about a rhyme.
 - The 65 songs have been scored more than once, so they are no longer a fresh test. Ohriner's verses are now used up too, so the next version will need new ones.
-- Condit-Schultz's songs are chart hits from before 2015, and Ohriner's include few newer ones. Newer songs rest mostly on the third check. Only the General American accent was scored.
+- Condit-Schultz's songs are chart hits from before 2015, and Ohriner's include few newer ones. Newer songs rest mostly on the 27 songs marked by an AI. Only the General American accent was scored.
 - The app reads written lyrics. It cannot hear a word bent to fit, or where the beat falls.
 
 The [reference](docs/rap-reference.md#scored-against-a-researchers-answer-key) has the counting rules, scores by era, and trials that did not help.
+
+</details>
 
 ## Sources
 
